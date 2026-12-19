@@ -169,9 +169,21 @@ r.get("/", (req, res, next) => sendPage(req, res, next, "hjem"));
 r.get("/portefolje", (req, res, next) =>
   sendPage(req, res, next, "portefolje"),
 );
-r.get("/portefolje/:slug", (req, res, next) =>
-  sendPage(req, res, next, "portefolje", req.params.slug),
-);
+// A project with an external address has no page of its own: send visitors there.
+const externalUrl = (it) =>
+  /^https?:\/\//i.test(String((it && it.externalUrl) || "").trim())
+    ? it.externalUrl.trim()
+    : "";
+r.get("/portefolje/:slug", async (req, res, next) => {
+  try {
+    const items = ((await getContent()).portfolio || {}).items || [];
+    const to = externalUrl(items[slugsOf(items).indexOf(req.params.slug)]);
+    if (to) return res.redirect(302, to);
+    sendPage(req, res, next, "portefolje", req.params.slug);
+  } catch (e) {
+    next(e);
+  }
+});
 r.get("/kontakt", (req, res, next) => sendPage(req, res, next, "kontakt"));
 r.get(["/hjem", "/blogg", "/index.html"], (req, res) => res.redirect(301, "/"));
 
@@ -201,9 +213,9 @@ r.get("/sitemap.xml", async (req, res, next) => {
     const urls = [
       "/",
       "/portefolje",
-      ...slugsOf((D.portfolio && D.portfolio.items) || []).map(
-        (s) => "/portefolje/" + s,
-      ),
+      ...slugsOf((D.portfolio && D.portfolio.items) || [])
+        .filter((s, k) => !externalUrl(D.portfolio.items[k]))
+        .map((s) => "/portefolje/" + s),
       "/kontakt",
     ];
     res

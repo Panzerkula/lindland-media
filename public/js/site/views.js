@@ -8,6 +8,7 @@ import {
   section,
   heroImages,
   videoHtml,
+  isExternal,
 } from "./templates.js";
 
 function projectView(slug) {
@@ -30,6 +31,11 @@ function projectView(slug) {
         "</p>",
     );
   var it = p.items[i];
+  // Old links to a project that now lives on another site go straight there.
+  if (isExternal(it.externalUrl)) {
+    location.replace(it.externalUrl.trim());
+    return "";
+  }
   var paras = String(it.body || "")
     .split(/\n\s*\n/)
     .map(function (t) {
@@ -222,7 +228,9 @@ export var views = {
                 text: i.text,
                 image: catImage(i, n),
                 color: i.color,
-                href: "/portefolje/" + ss[n],
+                href: isExternal(i.externalUrl)
+                  ? i.externalUrl.trim()
+                  : "/portefolje/" + ss[n],
               },
               p.buttonLabel,
             );

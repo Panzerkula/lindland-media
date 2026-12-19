@@ -67,6 +67,7 @@ export var LABELS = {
   images: "More banner images",
   interval: "Seconds per banner image",
   slug: "Page address",
+  externalUrl: "Link to another website",
   body: "Page text",
   gallery: "Photos",
   videos: "Videos",
@@ -99,6 +100,8 @@ export var HINTS = {
   faviconDark:
     "Same, for browsers in dark mode (usually a light-coloured icon). If you only set one, it is used for both.",
   slug: "Short name used in the web address, e.g. webutvikling. Leave empty to create it from the title.",
+  externalUrl:
+    "Optional. A full address starting with https://. If filled in, the cards for this project open that site in a new tab instead of the project page, and the page, text, photos and videos below are not used.",
   body: "The text on this project\u2019s page. Leave a blank line between paragraphs.",
   videos: "Paste YouTube or Vimeo links.",
   gallery: "Photos shown on this project\u2019s page, in this order.",
@@ -144,6 +147,7 @@ export var TEMPLATES = {
     image: "",
     color: "",
     slug: "",
+    externalUrl: "",
     body: "",
     gallery: [],
     videos: [],
@@ -162,7 +166,13 @@ export var DEFAULTS = {
     notFound: "Fant ikke dette prosjektet.",
   },
 };
-export var ITEM_DEFAULTS = { slug: "", body: "", gallery: [], videos: [] }; // for every portfolio item
+export var ITEM_DEFAULTS = {
+  slug: "",
+  externalUrl: "",
+  body: "",
+  gallery: [],
+  videos: [],
+}; // for every portfolio item
 export var SERVICE_DEFAULTS = { image: "" }; // for every front-page service card
 export var HIDE = { "portfolio.items.href": 1 }; // old field, no longer used
 
@@ -184,6 +194,7 @@ export var ORDER = {
     "text",
     "image",
     "color",
+    "externalUrl",
     "slug",
     "body",
     "gallery",

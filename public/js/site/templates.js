@@ -17,10 +17,21 @@ export function media(item) {
         esc(item.title) +
         "</div>";
 }
+// Full web addresses (https://...) open in a new tab; page addresses stay in the site.
+export function isExternal(h) {
+  return /^https?:\/\//i.test(String(h || "").trim());
+}
+function newTab(h) {
+  return isExternal(h) ? ' target="_blank" rel="noopener"' : "";
+}
 export function card(item, btnLabel, whole) {
   return (
     (whole && item.href
-      ? '<a class="card link" href="' + esc(link(item.href)) + '">'
+      ? '<a class="card link" href="' +
+        esc(link(item.href)) +
+        '"' +
+        newTab(item.href) +
+        ">"
       : '<div class="card">') +
     media(item) +
     '<div class="t"><h3>' +
@@ -31,7 +42,9 @@ export function card(item, btnLabel, whole) {
     (btnLabel
       ? '<a class="btn" href="' +
         esc(link(item.href || "#kontakt")) +
-        '">' +
+        '"' +
+        newTab(item.href) +
+        ">" +
         esc(btnLabel) +
         "</a>"
       : "") +
@@ -50,7 +63,10 @@ export function portfolioLink(cat, n) {
     })
     .indexOf(t);
   if (k < 0) k = n < its.length ? n : -1;
-  return k >= 0 ? "#portefolje/" + ss[k] : "";
+  if (k < 0) return "";
+  return isExternal(its[k].externalUrl)
+    ? its[k].externalUrl.trim()
+    : "#portefolje/" + ss[k];
 }
 export function section(cls, inner) {
   return (
