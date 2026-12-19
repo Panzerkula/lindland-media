@@ -825,7 +825,7 @@ async function sendPage(req, res, next, id, slug) {
     ]
       .filter(Boolean)
       .join("\n");
-    const html = INDEX_HTML.replace(/<link rel="icon"[^>]*>\s*/g, "") // the file ships with default icons; the saved ones replace them
+    const html = INDEX_HTML.replace(/<link\s[^>]*\brel="icon"[^>]*>\s*/g, "") // the file ships with default icons; the saved ones replace them
       .replace(
         /<title>[\s\S]*?<\/title>/,
         () => "<title>" + escHtml(m.title) + "</title>",
