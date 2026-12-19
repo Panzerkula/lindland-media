@@ -5,9 +5,9 @@
 @font-face{font-family:"Lora";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/lora-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"Lora";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/lora-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Lora";font-style:italic;font-weight:700;font-display:swap;src:url(../fonts/lora-latin-700-italic.woff2) format("woff2")}
-:root{box-sizing:border-box;--on-acc:#fff;--bg:#fff;--alt:#d9d9d9;--fg:#111827;--mute:#5b6472;--acc:#1a4f8a;--card:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--on-acc:#0b1220;--bg:#171717;--alt:#232323;--fg:#ededed;--mute:#a6a6a6;--acc:#6aa5e6;--card:#1e1e1e;color-scheme:dark}}
-:root[data-theme="dark"]{--on-acc:#0b1220;--bg:#171717;--alt:#232323;--fg:#ededed;--mute:#a6a6a6;--acc:#6aa5e6;--card:#1e1e1e;color-scheme:dark}
+:root{box-sizing:border-box;--sw-r:999px;--sw-track:#e4e4e4;--sw-ring:#cfcfcf;--sw-knob:#2b2b2b;--sw-x:28px;--sw-sun:1;--sw-moon:0;--on-acc:#fff;--bg:#fff;--alt:#d9d9d9;--fg:#111827;--mute:#5b6472;--acc:#1a4f8a;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sw-track:#0b0b0b;--sw-ring:#3a3a3a;--sw-knob:#fff;--sw-x:0px;--sw-sun:0;--sw-moon:1;--on-acc:#0b1220;--bg:#171717;--alt:#232323;--fg:#ededed;--mute:#a6a6a6;--acc:#6aa5e6;--card:#1e1e1e;color-scheme:dark}}
+:root[data-theme="dark"]{--sw-track:#0b0b0b;--sw-ring:#3a3a3a;--sw-knob:#fff;--sw-x:0px;--sw-sun:0;--sw-moon:1;--on-acc:#0b1220;--bg:#171717;--alt:#232323;--fg:#ededed;--mute:#a6a6a6;--acc:#6aa5e6;--card:#1e1e1e;color-scheme:dark}
 *,*:before,*:after{box-sizing:inherit}
 html{scrollbar-gutter:stable}
 @supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
@@ -25,7 +25,11 @@ header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--
 nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 nav a{color:var(--mute);text-decoration:none;text-transform:uppercase;font-size:14px;padding:8px 10px;border-bottom:2px solid transparent}
 nav a.on{color:var(--fg);border-color:var(--acc)}
-#th{background:var(--fg);color:var(--bg);border:0;width:34px;height:34px;cursor:pointer;font-size:16px}
+#th{position:relative;flex:none;width:58px;height:30px;padding:0;border:2px solid var(--sw-ring);border-radius:var(--sw-r);background:var(--sw-track);box-shadow:inset 0 1px 3px rgba(0,0,0,.25);cursor:pointer;margin-left:6px;transition:background-color .3s,border-color .3s}
+#th .knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:var(--sw-r);background:var(--sw-knob);box-shadow:0 1px 3px rgba(0,0,0,.4);transform:translateX(var(--sw-x));transition:transform .3s ease,background-color .3s}
+#th .ic{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;transition:opacity .3s}
+#th .sun{left:7px;color:#2b2b2b;opacity:var(--sw-sun)}#th .moon{right:7px;color:#fff;opacity:var(--sw-moon)}
+#th:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 h1,h2,h3,h4,.logo,nav a,#links a,.btn,.card .t .btn,button{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
 h1,h2{letter-spacing:2px;margin:0 0 10px}
 h1{font-size:40px}

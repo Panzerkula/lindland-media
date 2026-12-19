@@ -306,10 +306,14 @@
   }
 
   // ---------- theme ----------
+  function isDark() {
+    var t = document.documentElement.getAttribute("data-theme");
+    return t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches);
+  }
+  function syncSwitch() { var b = $("th"); if (b) b.setAttribute("aria-checked", isDark() ? "true" : "false"); }
   function toggleTheme() {
-    var r = document.documentElement, t = r.getAttribute("data-theme");
-    var dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches);
-    var apply = function () { r.setAttribute("data-theme", dark ? "light" : "dark"); };
+    var r = document.documentElement, dark = isDark();
+    var apply = function () { r.setAttribute("data-theme", dark ? "light" : "dark"); syncSwitch(); };
     if (reduceMotion) return apply();
     // Best: the browser crossfades the whole page (also the logo swap). Fallback: fade the colours.
     if (document.startViewTransition) { document.startViewTransition(apply); return; }
@@ -324,6 +328,8 @@
   function start() {
     renderShell();
     $("th").onclick = toggleTheme;
+    syncSwitch();
+    try { matchMedia("(prefers-color-scheme:dark)").addEventListener("change", syncSwitch); } catch (e) {}
     $("mb").onclick = function (e) { e.stopPropagation(); setMenu(!$("links").classList.contains("open")); };
     document.addEventListener("click", function (e) { if (!$("links").contains(e.target)) setMenu(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
