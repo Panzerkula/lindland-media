@@ -34,7 +34,7 @@ h2:after{content:"";display:block;width:70px;height:3px;background:var(--acc);ma
 .hero .cap{padding:32px 20px}
 .hero p{margin:6px 0 16px;opacity:.9;max-width:560px}
 section{padding:40px 0}
-.alt{background:var(--alt)}
+#app>:nth-child(even){background:var(--alt)} /* the page elements alternate: 1st plain, 2nd tinted, 3rd plain, ... */
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .card{display:flex;flex-direction:column;background:var(--card);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .ph{aspect-ratio:25/16;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:linear-gradient(135deg,#1a4f8a,#3474b6)}

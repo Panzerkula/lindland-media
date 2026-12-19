@@ -99,7 +99,7 @@
           (a.image ? '<img class="ph" src="' + esc(a.image) + '" alt="' + esc(a.imageAlt) + '" style="object-fit:cover">' : '<div class="ph">' + esc(a.imageAlt) + '</div>') +
           '<div class="x"><h2>' + esc(a.title) + '</h2>' + a.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("") +
           '<a class="btn" href="' + esc(link(a.cta.href)) + '">' + esc(a.cta.label) + '</a></div></div>') +
-        section("alt", '<h2>' + esc(s.title) + '</h2><div class="grid">' + s.items.map(function (i, n) { return card({ title: i.title, text: i.text, image: i.image, color: i.color, href: portfolioLink(i, n) }, "", true); }).join("") + '</div>') +
+        section("", '<h2>' + esc(s.title) + '</h2><div class="grid">' + s.items.map(function (i, n) { return card({ title: i.title, text: i.text, image: i.image, color: i.color, href: portfolioLink(i, n) }, "", true); }).join("") + '</div>') +
         section("", '<blockquote>“' + esc(q.text) + '”<br><b>– ' + esc(q.author) + '</b></blockquote>');
     },
     portefolje: function (slug) {
