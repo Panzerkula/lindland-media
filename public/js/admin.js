@@ -101,9 +101,27 @@
     href: "Where the button goes, e.g. /kontakt (a page on this site) or https://example.com",
     image:
       "Optional. A photo used as the background of the box (the title is shown on top).",
+    "hero.image": "The first photo in the front-page banner.",
+    "hero.images.image":
+      "Another banner photo. It fades in after the one before it.",
+    "about.image": "The portrait shown next to the About text.",
+    "portfolio.items.text":
+      "Short line shown on this project\u2019s card in the portfolio list. It is not shown on the project\u2019s own page.",
+    "portfolio.items.image":
+      "Optional. Background photo of this project\u2019s card in the portfolio list (title on top). Also the wide banner at the top of the project\u2019s own page.",
+    "portfolio.items.gallery.image":
+      "A photo on this project\u2019s page. Visitors can click it to see it full size, so upload the full-resolution file.",
+    "portfolio.items.gallery.caption":
+      "Optional. Shown when the visitor hovers over the photo, and under it in the full-size view.",
     color: "Colour of the box shown when there is no image",
     endpoint:
       "Leave empty: messages are saved here in the editor under Messages. Only fill in to use Formspree/Netlify instead.",
+  };
+  // What an untitled entry in a list is called ("Photo 3" instead of "Item 3").
+  var ITEM_NAME = {
+    "portfolio.items.gallery": "Photo",
+    "portfolio.items.videos": "Video",
+    "hero.images": "Photo",
   };
   var COLORS = { "": "Blue", b: "Purple", c: "Green", d: "Orange" };
   var TEMPLATES = {
@@ -485,7 +503,8 @@
       };
       f.appendChild(inp);
     }
-    if (HINTS[name]) f.appendChild(el("div", "hint", HINTS[name]));
+    var hint = HINTS[path] || HINTS[name]; // a hint for this exact spot wins over one for the field name
+    if (hint) f.appendChild(el("div", "hint", hint));
     return f;
   }
 
@@ -499,9 +518,11 @@
       var box = el("div", "item"),
         h = el("div", "h");
       var title =
-        (item && typeof item === "object" && (item.title || item.label)) ||
+        (item &&
+          typeof item === "object" &&
+          (item.title || item.label || item.caption || item.url)) ||
         (typeof item === "string" ? item.slice(0, 30) : "") ||
-        "Item " + (i + 1);
+        (ITEM_NAME[path] || "Item") + " " + (i + 1);
       h.appendChild(el("b", 0, i + 1 + ". " + title));
       if (!fixed) {
         h.appendChild(
