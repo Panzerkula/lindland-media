@@ -232,7 +232,7 @@ export var views = {
                   ? i.externalUrl.trim()
                   : "/portefolje/" + ss[n],
               },
-              p.buttonLabel,
+              "",
               true,
             );
           })
