@@ -339,12 +339,20 @@ function pageMeta(D, id, slug) { // -> { title, desc, image, status }
   return { title: name + (brand.tagline ? " – " + brand.tagline : ""), desc: clip((D.hero && D.hero.text) || "", 200), image: hero || logo, status: 200 };
 }
 
+function iconTags(req, brand) { // <link rel="icon"> from the editor; light = default, dark only when the browser is in dark mode
+  const L = (brand && brand.faviconLight) || "", Dk = (brand && brand.faviconDark) || "";
+  const tag = (u, media) => '<link rel="icon" href="' + escHtml(absUrl(req, u)) + '"' + (media ? ' media="(prefers-color-scheme: dark)"' : "") + ">";
+  if (L && Dk) return [tag(L), tag(Dk, true)];
+  return L || Dk ? [tag(L || Dk)] : [];
+}
+
 async function sendPage(req, res, next, id, slug) {
   try {
     const D = await getContent(), m = pageMeta(D, id, slug);
     const url = baseUrl(req) + (id === "hjem" ? "/" : "/" + id + (slug ? "/" + encodeURIComponent(slug) : ""));
     const img = absUrl(req, m.image);
     const tags = [
+      ...iconTags(req, D.brand),
       m.desc && '<meta name="description" content="' + escHtml(m.desc) + '">',
       '<link rel="canonical" href="' + escHtml(url) + '">',
       '<meta property="og:type" content="website">', '<meta property="og:locale" content="nb_NO">',
@@ -356,6 +364,7 @@ async function sendPage(req, res, next, id, slug) {
       '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '">',
     ].filter(Boolean).join("\n");
     const html = INDEX_HTML
+      .replace(/<link rel="icon"[^>]*>\s*/g, "")   // the file ships with default icons; the saved ones replace them
       .replace(/<title>[\s\S]*?<\/title>/, () => "<title>" + escHtml(m.title) + "</title>")
       .replace("</head>", () => tags + "\n</head>")
       .replace('<main id="app"></main>', () => '<main id="app"><noscript><h1>' + escHtml(m.title) + "</h1><p>" + escHtml(m.desc) + "</p></noscript></main>");
@@ -368,6 +377,9 @@ app.get("/portefolje/:slug", (req, res, next) => sendPage(req, res, next, "porte
 app.get("/kontakt", (req, res, next) => sendPage(req, res, next, "kontakt"));
 app.get(["/hjem", "/blogg", "/index.html"], (req, res) => res.redirect(301, "/"));   // old addresses
 
+app.get("/favicon.ico", async (req, res, next) => { // some browsers and crawlers ask for this address no matter what the page says
+  try { const b = (await getContent()).brand || {}, u = b.faviconLight || b.faviconDark; u ? res.redirect(302, u) : res.sendStatus(404); } catch (e) { next(e); }
+});
 app.get("/robots.txt", (req, res) => res.type("text/plain").send("User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: " + baseUrl(req) + "/sitemap.xml\n"));
 app.get("/sitemap.xml", async (req, res, next) => {
   try {
