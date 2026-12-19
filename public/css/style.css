@@ -652,11 +652,6 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
 .back:hover {
   text-decoration: underline;
 }
-.pf-lead {
-  color: var(--mute);
-  font-size: 18px;
-  max-width: 760px;
-}
 .pf-cover {
   display: block;
   width: 100%;
@@ -676,22 +671,59 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   background: #000;
 }
 .pf-gallery {
-  columns: 2 320px;
-  column-gap: 16px;
+  --rh: 240px; /* row height */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
   margin: 18px 0;
 }
+.pf-gallery::after {
+  content: ""; /* keeps the last row from stretching */
+  flex-grow: 1000000;
+}
 .pf-gallery figure {
-  margin: 0 0 16px;
-  break-inside: avoid;
+  --ar: 1.5; /* width / height, set from the real photo in app.js */
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  min-width: 0;
+  /* width follows the photo's proportions, so every photo in a row ends up the same height without cropping */
+  flex: var(--ar) 1 calc(var(--ar) * var(--rh));
 }
 .pf-gallery img {
   display: block;
   width: 100%;
+  height: auto;
+  max-height: calc(var(--rh) * 1.8); /* a lone tall photo is cropped instead of taking over the page */
+  object-fit: cover;
 }
 .pf-gallery figcaption {
-  color: var(--mute);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 32px 12px 10px;
+  color: #fff;
   font-size: 14px;
-  margin-top: 4px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.pf-gallery figure:hover figcaption,
+.pf-gallery figure:focus figcaption {
+  opacity: 1;
+}
+.pf-gallery figure:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+@media (max-width: 720px) {
+  .pf-gallery {
+    --rh: 150px;
+    gap: 6px;
+  }
 }
 @media (max-width: 720px) {
   .card .ph,

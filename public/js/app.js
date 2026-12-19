@@ -189,7 +189,6 @@
         "<h2>" +
         esc(it.title) +
         "</h2>" +
-        (it.text ? '<p class="pf-lead">' + esc(it.text) + "</p>" : "") +
         (it.image
           ? '<img class="pf-cover" src="' +
             esc(it.image) +
@@ -216,7 +215,9 @@
             gal
               .map(function (x) {
                 return (
-                  '<figure><img src="' +
+                  "<figure" +
+                  (x.caption ? ' tabindex="0"' : "") +
+                  '><img src="' +
                   esc(x.image) +
                   '" alt="' +
                   esc(x.caption || it.title) +
@@ -626,6 +627,21 @@
       else im.onload = ok;
     });
   }
+  // Project photos sit in even rows: each one is as wide as its own proportions need, so rows fill the page width.
+  function galleryLayout() {
+    document.querySelectorAll(".pf-gallery img").forEach(function (im) {
+      var fig = im.parentNode;
+      var set = function () {
+        if (im.naturalWidth && im.naturalHeight)
+          fig.style.setProperty(
+            "--ar",
+            (im.naturalWidth / im.naturalHeight).toFixed(3),
+          );
+      };
+      if (im.complete) set();
+      else im.addEventListener("load", set);
+    });
+  }
   function route(skipFx) {
     setMenu(false);
     var parts = location.pathname.split("/").filter(Boolean),
@@ -658,6 +674,7 @@
     $("app").innerHTML = views[id](param);
     guardHero();
     cardPhotos();
+    galleryLayout();
     startSlides();
     if (!skipFx) reveal(); // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
     if (dir) swipe(dir);
