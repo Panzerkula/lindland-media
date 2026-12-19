@@ -683,6 +683,7 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   flex-grow: 1000000;
 }
 .pf-gallery figure {
+  cursor: zoom-in;
   --ar: 1.5; /* width / height, set from the real photo in app.js */
   position: relative;
   overflow: hidden;
@@ -712,7 +713,7 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   pointer-events: none;
 }
 .pf-gallery figure:hover figcaption,
-.pf-gallery figure:focus figcaption {
+.pf-gallery figure:focus-visible figcaption {
   opacity: 1;
 }
 .pf-gallery figure:focus-visible {
@@ -757,4 +758,134 @@ a.card.link:hover {
 #cs:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+/* ---- photo viewer ---- */
+#lb {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  background: rgba(0, 0, 0, 0.97);
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+#lb.open {
+  display: block;
+  animation: lb-in 0.2s ease-out;
+}
+@keyframes lb-in {
+  from {
+    opacity: 0;
+  }
+}
+.lb-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 80px 76px;
+}
+.lb-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 0.2s ease;
+}
+#lb.loading .lb-stage img {
+  opacity: 0;
+}
+.lb-x,
+.lb-nav {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font: 300 34px/1 Roboto, Arial, sans-serif;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.lb-x:hover,
+.lb-nav:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.lb-x:focus-visible,
+.lb-nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.lb-x {
+  top: 12px;
+  right: 12px;
+}
+.lb-nav {
+  top: 50%;
+  margin-top: -24px;
+}
+.lb-prev {
+  left: 12px;
+}
+.lb-next {
+  right: 12px;
+}
+#lb.single .lb-nav {
+  display: none;
+}
+.lb-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 80px 20px;
+  text-align: center;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.lb-cap.empty {
+  display: none;
+}
+.lb-n {
+  display: block;
+  color: #c8c8c8;
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .lb-stage {
+    padding: 64px 8px 84px;
+  }
+  .lb-nav {
+    top: auto;
+    bottom: 14px;
+    margin-top: 0;
+  }
+  .lb-prev {
+    left: 12px;
+  }
+  .lb-next {
+    right: 12px;
+  }
+  .lb-cap {
+    padding: 14px 72px 18px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lb.open {
+    animation: none;
+  }
+  .lb-stage img {
+    transition: none;
+  }
 }
