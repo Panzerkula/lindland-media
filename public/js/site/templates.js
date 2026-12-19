@@ -24,9 +24,11 @@ export function isExternal(h) {
 function newTab(h) {
   return isExternal(h) ? ' target="_blank" rel="noopener"' : "";
 }
+// whole = the entire card is the link (the button then is only a look, since links cannot sit inside links).
 export function card(item, btnLabel, whole) {
+  var all = whole && item.href;
   return (
-    (whole && item.href
+    (all
       ? '<a class="card link" href="' +
         esc(link(item.href)) +
         '"' +
@@ -39,17 +41,19 @@ export function card(item, btnLabel, whole) {
     "</h3><p>" +
     esc(item.text) +
     "</p>" +
-    (btnLabel
-      ? '<a class="btn" href="' +
-        esc(link(item.href || "#kontakt")) +
-        '"' +
-        newTab(item.href) +
-        ">" +
-        esc(btnLabel) +
-        "</a>"
-      : "") +
+    (btnLabel && all
+      ? '<span class="btn">' + esc(btnLabel) + "</span>"
+      : btnLabel
+        ? '<a class="btn" href="' +
+          esc(link(item.href || "#kontakt")) +
+          '"' +
+          newTab(item.href) +
+          ">" +
+          esc(btnLabel) +
+          "</a>"
+        : "") +
     "</div>" +
-    (whole && item.href ? "</a>" : "</div>")
+    (all ? "</a>" : "</div>")
   );
 }
 // The portfolio page that belongs to a front-page category: same title, otherwise same position.

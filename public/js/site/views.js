@@ -233,6 +233,7 @@ export var views = {
                   : "/portefolje/" + ss[n],
               },
               p.buttonLabel,
+              true,
             );
           })
           .join("") +
