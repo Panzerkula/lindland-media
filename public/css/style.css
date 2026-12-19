@@ -6,8 +6,8 @@
 @font-face{font-family:"Lora";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/lora-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Lora";font-style:italic;font-weight:700;font-display:swap;src:url(../fonts/lora-latin-700-italic.woff2) format("woff2")}
 :root{box-sizing:border-box;--on-acc:#fff;--bg:#fff;--alt:#d9d9d9;--fg:#111827;--mute:#5b6472;--acc:#1a4f8a;--card:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--on-acc:#0b1220;--bg:#10141b;--alt:#1a212c;--fg:#e8edf3;--mute:#9aa6b5;--acc:#6aa5e6;--card:#151b25;color-scheme:dark}}
-:root[data-theme="dark"]{--on-acc:#0b1220;--bg:#10141b;--alt:#1a212c;--fg:#e8edf3;--mute:#9aa6b5;--acc:#6aa5e6;--card:#151b25;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--on-acc:#0b1220;--bg:#171717;--alt:#232323;--fg:#ededed;--mute:#a6a6a6;--acc:#6aa5e6;--card:#1e1e1e;color-scheme:dark}}
+:root[data-theme="dark"]{--on-acc:#0b1220;--bg:#171717;--alt:#232323;--fg:#ededed;--mute:#a6a6a6;--acc:#6aa5e6;--card:#1e1e1e;color-scheme:dark}
 *,*:before,*:after{box-sizing:inherit}
 html{scrollbar-gutter:stable}
 @supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
