@@ -1,0 +1,169 @@
+// Motion and image loading: page swipe, fade-in while scrolling, banner slideshow, photo fade-in, gallery rows.
+import { $, reduceMotion } from "./dom.js";
+
+// Swipe direction between pages follows the order of the menu.
+// Moving to a page further right in the menu: new content slides in from the right (and vice versa).
+// To flip it, change SWIPE_FLIP to true.
+var SWIPE_FLIP = false;
+export function swipe(dir) {
+  var m = $("app");
+  m.classList.remove("in-right", "in-left");
+  void m.offsetWidth; // restart the animation
+  m.classList.add(dir > 0 !== SWIPE_FLIP ? "in-right" : "in-left");
+  m.addEventListener("animationend", function done() {
+    m.classList.remove("in-right", "in-left");
+    m.removeEventListener("animationend", done);
+  });
+}
+
+// ---------- fade in from the left while scrolling ----------
+var REVEAL =
+  ".hero .cap, .hero-bg, .pf-cover, .pf-body p, .pf-video, .pf-gallery figure, section .w > h2, section .w > p, .card, .two .ph, .two .x, blockquote";
+var io = null,
+  revealToken = 0;
+// Resolves true when an image is downloaded and decoded, false if it fails or takes longer than 4 s.
+// Successful loads are remembered; failures are retried next time.
+var preloaded = {};
+export function preload(url) {
+  if (preloaded[url]) return preloaded[url];
+  return (preloaded[url] = new Promise(function (resolve) {
+    var im = new Image(),
+      t = setTimeout(function () {
+        finish(false);
+      }, 4000);
+    function finish(ok) {
+      clearTimeout(t);
+      if (!ok) delete preloaded[url];
+      resolve(ok);
+    }
+    im.onload = function () {
+      (im.decode ? im.decode() : Promise.resolve()).then(
+        function () {
+          finish(true);
+        },
+        function () {
+          finish(true);
+        },
+      );
+    };
+    im.onerror = function () {
+      finish(false);
+    };
+    im.src = url;
+  }));
+}
+// The banner shows only the page background while its photo loads. If the photo can't be loaded,
+// fall back to the blue gradient so the white banner text stays readable.
+export function guardHero() {
+  var bg = $("app").querySelector(".hero-bg");
+  if (!bg) return;
+  var hero = bg.parentNode.parentNode;
+  preload(bg.getAttribute("data-src")).then(function (ok) {
+    if (!ok && hero.isConnected) hero.classList.add("no-img");
+  });
+}
+export function reveal() {
+  if (io) io.disconnect();
+  var token = ++revealToken;
+  if (reduceMotion || !("IntersectionObserver" in window)) return;
+  var obs = (io = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        obs.unobserve(el);
+        el.classList.add("shown");
+        el.addEventListener("transitionend", function done(e) {
+          if (e.target !== el) return;
+          el.classList.remove("rv", "shown");
+          el.style.transitionDelay = "";
+          el.removeEventListener("transitionend", done);
+        });
+      });
+    },
+    { threshold: 0.01, rootMargin: "0px 0px -8% 0px" },
+  ));
+  var app = $("app"),
+    bg = app.querySelector(".hero-bg");
+  // The banner photo and its text start fading together, once the photo is ready.
+  var gate = bg ? preload(bg.getAttribute("data-src")) : null; // (same promise guardHero() uses)
+  app.querySelectorAll(REVEAL).forEach(function (el) {
+    el.classList.add("rv");
+    if (el.classList.contains("card")) {
+      // small stagger between neighbouring cards
+      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
+    }
+    if (gate && (el === bg || el.matches(".hero .cap"))) {
+      gate.then(function () {
+        if (token === revealToken) obs.observe(el);
+      });
+    } else obs.observe(el);
+  });
+}
+
+// ---------- banner slideshow (crossfade) ----------
+var slideTimer = null,
+  slideGen = 0;
+export function startSlides() {
+  clearInterval(slideTimer);
+  slideTimer = null;
+  var gen = ++slideGen,
+    app = $("app"),
+    bg = app.querySelector(".hero-bg");
+  var slides = app.querySelectorAll(".hero-slide");
+  if (!bg || slides.length < 2 || reduceMotion) return;
+  var secs = parseFloat(bg.getAttribute("data-interval"));
+  secs = secs >= 2 ? Math.min(secs, 60) : 5;
+  var n = slides.length,
+    cur = 0,
+    want = 1,
+    busy = false;
+  preload(slides[0].getAttribute("data-src")).then(function () {
+    // start counting once the first photo is up
+    if (gen !== slideGen) return;
+    for (var i = 1; i < n; i++) preload(slides[i].getAttribute("data-src")); // warm the cache for the rest
+    slideTimer = setInterval(function () {
+      if (gen !== slideGen) return clearInterval(slideTimer);
+      if (document.hidden || busy) return;
+      busy = true;
+      var target = want;
+      preload(slides[target].getAttribute("data-src")).then(function (ok) {
+        busy = false;
+        if (gen !== slideGen) return;
+        want = (target + 1) % n;
+        if (want === cur) want = (want + 1) % n;
+        if (!ok) return; // broken photo: skip it
+        slides[cur].classList.remove("on");
+        slides[target].classList.add("on");
+        cur = target;
+      });
+    }, secs * 1000);
+  });
+}
+
+// Card photos fade in once loaded; until then (or if one fails) the card shows its plain colour.
+export function cardPhotos() {
+  document.querySelectorAll(".ph.photo img").forEach(function (im) {
+    var ok = function () {
+      im.classList.add("on");
+    };
+    if (im.complete && im.naturalWidth) ok();
+    else im.onload = ok;
+  });
+}
+// Project photos sit in even rows: each one is as wide as its own proportions need, so rows fill the page width.
+export function galleryLayout() {
+  document.querySelectorAll(".pf-gallery img").forEach(function (im) {
+    var fig = im.parentNode;
+    var set = function () {
+      if (im.naturalWidth && im.naturalHeight)
+        fig.style.setProperty(
+          "--ar",
+          (im.naturalWidth / im.naturalHeight).toFixed(3),
+        );
+    };
+    if (im.complete) set();
+    else im.addEventListener("load", set);
+  });
+}

@@ -4,9 +4,7 @@
     <meta charset="utf-8" />
     <title>Lindland Media | Grafisk design, foto og video</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script>
-      if (location.protocol !== "file:") document.write('<base href="/">');
-    </script>
+    <base href="/" />
     <link rel="icon" type="image/png" href="img/favicon-light.png" />
     <link
       rel="icon"
@@ -15,6 +13,18 @@
       media="(prefers-color-scheme: dark)"
     />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="modulepreload" href="js/site/main.js" />
+    <link rel="modulepreload" href="js/site/state.js" />
+    <link rel="modulepreload" href="js/site/dom.js" />
+    <link rel="modulepreload" href="js/site/slugs.js" />
+    <link rel="modulepreload" href="js/site/templates.js" />
+    <link rel="modulepreload" href="js/site/views.js" />
+    <link rel="modulepreload" href="js/site/shell.js" />
+    <link rel="modulepreload" href="js/site/effects.js" />
+    <link rel="modulepreload" href="js/site/viewer.js" />
+    <link rel="modulepreload" href="js/site/contact.js" />
+    <link rel="modulepreload" href="js/site/theme.js" />
+    <link rel="modulepreload" href="js/site/router.js" />
   </head>
   <body>
     <header>
@@ -67,6 +77,6 @@
     <main id="app"></main>
     <footer><div class="w" id="foot"></div></footer>
     <script src="js/data.js"></script>
-    <script src="js/app.js"></script>
+    <script type="module" src="js/site/main.js"></script>
   </body>
 </html>

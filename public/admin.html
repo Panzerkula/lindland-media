@@ -13,6 +13,19 @@
       media="(prefers-color-scheme: dark)"
     />
     <link rel="stylesheet" href="css/admin.css" />
+    <link rel="modulepreload" href="js/editor/main.js" />
+    <link rel="modulepreload" href="js/editor/util.js" />
+    <link rel="modulepreload" href="js/editor/schema.js" />
+    <link rel="modulepreload" href="js/editor/state.js" />
+    <link rel="modulepreload" href="js/editor/preview.js" />
+    <link rel="modulepreload" href="js/editor/media.js" />
+    <link rel="modulepreload" href="js/editor/form.js" />
+    <link rel="modulepreload" href="js/editor/toolbar.js" />
+    <link rel="modulepreload" href="js/editor/login.js" />
+    <link rel="modulepreload" href="js/editor/api.js" />
+    <link rel="modulepreload" href="js/editor/accounts.js" />
+    <link rel="modulepreload" href="js/editor/inbox.js" />
+    <link rel="modulepreload" href="js/editor/session.js" />
   </head>
   <body>
     <div class="login" id="login" hidden>
@@ -91,6 +104,6 @@
       </div>
     </div>
     <script src="js/data.js"></script>
-    <script src="js/admin.js"></script>
+    <script type="module" src="js/editor/main.js"></script>
   </body>
 </html>

@@ -1,0 +1,195 @@
+// What the editor knows about the site's content: names, hints, defaults, ordering. Edit freely;
+// when you add a field to js/data.js, give it a name/hint here (and a default if old saved content lacks it).
+
+// ---- editor settings ----
+export var DRAFT = "site-editor-draft"; // browser storage key for unsaved changes
+export var IMAGE = { maxPx: 1600, quality: 0.85 }; // uploads are shrunk to this many pixels on the longest side
+export var PREVIEW_DELAY_MS = 150; // wait this long after typing before the preview updates
+
+export var SECTIONS = {
+  brand: "Site name & footer",
+  nav: "Menu",
+  hero: "Front page banner",
+  about: "About me (front page)",
+  services: "Services (front page)",
+  quote: "Quote",
+  portfolio: "Portfolio page",
+  contact: "Contact page",
+  ui: "Button and screen-reader texts",
+  seo: "Search engine & link preview texts",
+};
+export var VIEW = {
+  brand: "hjem",
+  nav: "hjem",
+  hero: "hjem",
+  about: "hjem",
+  services: "hjem",
+  quote: "hjem",
+  portfolio: "portefolje",
+  contact: "kontakt",
+};
+export var LABELS = {
+  name: "Name",
+  tagline: "Tagline",
+  footer: "Footer text",
+  label: "Text",
+  title: "Title",
+  text: "Text",
+  cta: "Button",
+  href: "Link",
+  paragraphs: "Paragraphs",
+  image: "Image",
+  imageAlt: "Image description",
+  items: "Items",
+  intro: "Intro text",
+  buttonLabel: "Button text on cards",
+  posts: "Posts",
+  emptyTitle: "Title when empty",
+  emptyText: "Text when empty",
+  phone: "Phone",
+  email: "E-mail",
+  links: "Links",
+  form: "Contact form",
+  author: "Author",
+  color: "Placeholder colour",
+  endpoint: "Form service URL (optional)",
+  invalid: "Message: invalid input",
+  tooManyLinks: "Message: too many links",
+  wait: "Message: wait a moment",
+  limit: "Message: too many sent",
+  ok: "Message: sent",
+  demo: "Message: demo mode",
+  missing: "Message: missing fields",
+  error: "Message: error",
+  submit: "Send button",
+  message: "Message field label",
+  id: "Page id (do not change)",
+  images: "More banner images",
+  interval: "Seconds per banner image",
+  slug: "Page address",
+  body: "Page text",
+  gallery: "Photos",
+  videos: "Videos",
+  caption: "Caption",
+  url: "Video link",
+  backLabel: "Back-link text (from portfolio page)",
+  backLabelHome: "Back-link text (from front page)",
+  notFound: "Text if page is missing",
+  logoLight: "Logo (light mode)",
+  logoDark: "Logo (dark mode)",
+  logoAlt: "Logo description",
+  faviconLight: "Favicon (light mode)",
+  faviconDark: "Favicon (dark mode)",
+  phoneLabel: "Word before the phone number",
+  mailLabel: "Word before the e-mail address",
+  photoOpen: "Photo (screen readers): open",
+  viewerLabel: "Photo viewer (screen readers)",
+  close: "Close button",
+  prevPhoto: "Previous photo button",
+  nextPhoto: "Next photo button",
+  videoTitle: "Video (screen readers)",
+  honeypotLabel: "Hidden spam-trap field",
+  locale: "Language code",
+  notFoundTitle: "Page not found",
+  contactIntro: "Contact page description starts with",
+};
+export var HINTS = {
+  faviconLight:
+    "The little icon in the browser tab, used when the visitor\u2019s browser is in light mode. Square image, at least 256 px; a PNG with a transparent background works best. Trim away empty space around the logo so it stays readable at 16 px.",
+  faviconDark:
+    "Same, for browsers in dark mode (usually a light-coloured icon). If you only set one, it is used for both.",
+  slug: "Short name used in the web address, e.g. webutvikling. Leave empty to create it from the title.",
+  body: "The text on this project\u2019s page. Leave a blank line between paragraphs.",
+  videos: "Paste YouTube or Vimeo links.",
+  gallery: "Photos shown on this project\u2019s page, in this order.",
+  images:
+    "Add more photos here and the banner fades between them (together with image 1).",
+  interval: "How long each photo is shown, 2–60 seconds.",
+  href: "Where the button goes, e.g. /kontakt (a page on this site) or https://example.com",
+  image:
+    "Optional. A photo used as the background of the box (the title is shown on top).",
+  "hero.image": "The first photo in the front-page banner.",
+  "hero.images.image":
+    "Another banner photo. It fades in after the one before it.",
+  "about.image": "The portrait shown next to the About text.",
+  "portfolio.items.text":
+    "Short line shown on this project\u2019s card in the portfolio list. It is not shown on the project\u2019s own page.",
+  "portfolio.items.image":
+    "Optional. Background photo of this project\u2019s card in the portfolio list (title on top). Also the wide banner at the top of the project\u2019s own page.",
+  "portfolio.items.gallery.image":
+    "A photo on this project\u2019s page. Visitors can click it to see it larger. Uploads are shrunk to " +
+    IMAGE.maxPx +
+    " px on the longest side.",
+  "portfolio.items.gallery.caption":
+    "Optional. Shown when the visitor hovers over the photo, and under it in the full-size view.",
+  color: "Colour of the box shown when there is no image",
+  endpoint:
+    "Leave empty: messages are saved here in the editor under Messages. Only fill in to use Formspree/Netlify instead.",
+};
+// What an untitled entry in a list is called ("Photo 3" instead of "Item 3").
+export var ITEM_NAME = {
+  "portfolio.items.gallery": "Photo",
+  "portfolio.items.videos": "Video",
+  "hero.images": "Photo",
+};
+export var COLORS = { "": "Blue", b: "Purple", c: "Green", d: "Orange" };
+export var TEMPLATES = {
+  "portfolio.items.gallery": { image: "", caption: "" },
+  "portfolio.items.videos": { url: "" },
+  "hero.images": { image: "" },
+  "services.items": { title: "", text: "", image: "", color: "" },
+  "portfolio.items": {
+    title: "",
+    text: "",
+    image: "",
+    color: "",
+    slug: "",
+    body: "",
+    gallery: [],
+    videos: [],
+  },
+  "contact.links": { label: "", href: "" },
+  "about.paragraphs": "",
+};
+// Fields the editor always offers, even if the saved content / data.js on the server predates them.
+// (When you add a new field to data.js, add it here too.)
+export var DEFAULTS = {
+  brand: { faviconLight: "", faviconDark: "" },
+  hero: { images: [], interval: "5" },
+  portfolio: {
+    backLabelHome: "\u2190 Hjem",
+    backLabel: "\u2190 Portef\u00f8lje",
+    notFound: "Fant ikke dette prosjektet.",
+  },
+};
+export var ITEM_DEFAULTS = { slug: "", body: "", gallery: [], videos: [] }; // for every portfolio item
+export var SERVICE_DEFAULTS = { image: "" }; // for every front-page service card
+export var HIDE = { "portfolio.items.href": 1 }; // old field, no longer used
+
+// Display order of fields inside a section (the database returns keys in its own order).
+export var ORDER = {
+  hero: ["title", "text", "image", "images", "interval", "cta"],
+  portfolio: [
+    "title",
+    "intro",
+    "buttonLabel",
+    "backLabel",
+    "backLabelHome",
+    "notFound",
+    "items",
+  ],
+  "services.items": ["title", "text", "image", "color"],
+  "portfolio.items": [
+    "title",
+    "text",
+    "image",
+    "color",
+    "slug",
+    "body",
+    "gallery",
+    "videos",
+  ],
+};
+
+export var FIXED = { nav: 1 };
+export var LONG = { text: 1, intro: 1, emptyText: 1, body: 1 };

@@ -1,0 +1,102 @@
+// Pieces of HTML that several pages use: cards, sections, banner photos, video embeds.
+import { D } from "./state.js";
+import { esc, link } from "./dom.js";
+import { slugs } from "./slugs.js";
+
+// A card with a photo shows only the photo (no title on it); without a photo it shows a coloured box with the title.
+export function media(item) {
+  return item.image
+    ? '<div class="ph photo"><img src="' +
+        esc(item.image) +
+        '" alt="' +
+        esc(item.title) +
+        '"></div>'
+    : '<div class="ph ' +
+        esc(item.color || "") +
+        '">' +
+        esc(item.title) +
+        "</div>";
+}
+export function card(item, btnLabel, whole) {
+  return (
+    (whole && item.href
+      ? '<a class="card link" href="' + esc(link(item.href)) + '">'
+      : '<div class="card">') +
+    media(item) +
+    '<div class="t"><h3>' +
+    esc(item.title) +
+    "</h3><p>" +
+    esc(item.text) +
+    "</p>" +
+    (btnLabel
+      ? '<a class="btn" href="' +
+        esc(link(item.href || "#kontakt")) +
+        '">' +
+        esc(btnLabel) +
+        "</a>"
+      : "") +
+    "</div>" +
+    (whole && item.href ? "</a>" : "</div>")
+  );
+}
+// The portfolio page that belongs to a front-page category: same title, otherwise same position.
+export function portfolioLink(cat, n) {
+  var its = D.portfolio.items,
+    ss = slugs(its),
+    t = String(cat.title).trim().toLowerCase();
+  var k = its
+    .map(function (x) {
+      return String(x.title).trim().toLowerCase();
+    })
+    .indexOf(t);
+  if (k < 0) k = n < its.length ? n : -1;
+  return k >= 0 ? "#portefolje/" + ss[k] : "";
+}
+export function section(cls, inner) {
+  return (
+    '<section class="' + cls + '"><div class="w">' + inner + "</div></section>"
+  );
+}
+
+// All banner photos, in order: the "image" field first, then the extra "images" list.
+export function heroImages(h) {
+  return [h.image]
+    .concat(
+      (h.images || []).map(function (o) {
+        return o && o.image;
+      }),
+    )
+    .filter(Boolean);
+}
+
+// ---------- video embeds ----------
+export function videoHtml(url) {
+  url = String(url || "").trim();
+  if (!url) return "";
+  var m,
+    src = "";
+  if (
+    (m =
+      /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(
+        url,
+      ))
+  )
+    src = "https://www.youtube-nocookie.com/embed/" + m[1];
+  else if ((m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url)))
+    src = "https://player.vimeo.com/video/" + m[1];
+  if (src)
+    return (
+      '<iframe class="pf-video" src="' +
+      src +
+      '" loading="lazy" allowfullscreen title="' +
+      esc(D.ui.videoTitle) +
+      '" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+    );
+  return /^https?:\/\//i.test(url)
+    ? '<p><a class="l" href="' +
+        esc(url) +
+        '" target="_blank" rel="noopener">' +
+        esc(url) +
+        "</a></p>"
+    : "";
+}

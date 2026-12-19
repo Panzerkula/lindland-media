@@ -696,7 +696,9 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(var(--rh) * 1.8); /* a lone tall photo is cropped instead of taking over the page */
+  max-height: calc(
+    var(--rh) * 1.8
+  ); /* a lone tall photo is cropped instead of taking over the page */
   object-fit: cover;
 }
 .pf-gallery figcaption {
@@ -809,7 +811,10 @@ a.card.link:hover {
   align-items: center;
   justify-content: center;
   color: #fff;
-  font: 300 34px/1 Roboto, Arial, sans-serif;
+  font:
+    300 34px/1 Roboto,
+    Arial,
+    sans-serif;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.4);
   cursor: pointer;

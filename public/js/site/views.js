@@ -1,0 +1,282 @@
+// The three pages (home, portfolio, contact) and the project pages. Each returns HTML.
+import { D, fromHome } from "./state.js";
+import { esc, cssUrl, link } from "./dom.js";
+import { slugs } from "./slugs.js";
+import {
+  card,
+  portfolioLink,
+  section,
+  heroImages,
+  videoHtml,
+} from "./templates.js";
+
+function projectView(slug) {
+  var p = D.portfolio,
+    i = slugs(p.items).indexOf(slug);
+  // Back goes to the front page if the visitor came from there, otherwise to the portfolio list.
+  var back = fromHome
+    ? '<a class="back" href="/">' + esc(p.backLabelHome || "← Hjem") + "</a>"
+    : '<a class="back" href="/portefolje">' +
+      esc(p.backLabel || "← Portefølje") +
+      "</a>";
+  if (i < 0)
+    return section(
+      "",
+      back +
+        "<h2>" +
+        esc(p.title) +
+        "</h2><p>" +
+        esc(p.notFound || "Fant ikke dette prosjektet.") +
+        "</p>",
+    );
+  var it = p.items[i];
+  var paras = String(it.body || "")
+    .split(/\n\s*\n/)
+    .map(function (t) {
+      return t.trim();
+    })
+    .filter(Boolean);
+  var gal = (it.gallery || []).filter(function (x) {
+    return x && x.image;
+  });
+  return section(
+    "",
+    back +
+      "<h2>" +
+      esc(it.title) +
+      "</h2>" +
+      (it.image
+        ? '<img class="pf-cover" src="' +
+          esc(it.image) +
+          '" alt="' +
+          esc(it.title) +
+          '">'
+        : "") +
+      (paras.length
+        ? '<div class="pf-body">' +
+          paras
+            .map(function (t) {
+              return "<p>" + esc(t).replace(/\n/g, "<br>") + "</p>";
+            })
+            .join("") +
+          "</div>"
+        : "") +
+      (it.videos || [])
+        .map(function (v) {
+          return videoHtml(v && v.url);
+        })
+        .join("") +
+      (gal.length
+        ? '<div class="pf-gallery">' +
+          gal
+            .map(function (x) {
+              return (
+                '<figure tabindex="0" role="button" aria-label="' +
+                esc(D.ui.photoOpen + (x.caption ? ": " + x.caption : "")) +
+                '"><img src="' +
+                esc(x.image) +
+                '" alt="' +
+                esc(x.caption || it.title) +
+                '" loading="lazy">' +
+                (x.caption
+                  ? "<figcaption>" + esc(x.caption) + "</figcaption>"
+                  : "") +
+                "</figure>"
+              );
+            })
+            .join("") +
+          "</div>"
+        : "") +
+      '<p><a class="btn" href="' +
+      esc(link(D.about.cta.href)) +
+      '">' +
+      esc(D.about.cta.label) +
+      "</a></p>",
+  );
+}
+
+export var views = {
+  hjem: function () {
+    var h = D.hero,
+      a = D.about,
+      s = D.services,
+      q = D.quote;
+    return (
+      '<div class="w"><div class="hero' +
+      (heroImages(h).length ? " has-img" : "") +
+      '">' +
+      (heroImages(h).length
+        ? '<div class="hero-clip"><div class="hero-bg" data-src="' +
+          esc(heroImages(h)[0]) +
+          '" data-interval="' +
+          esc(h.interval) +
+          '">' +
+          heroImages(h)
+            .map(function (u, i) {
+              return (
+                '<div class="hero-slide' +
+                (i ? "" : " on") +
+                '" data-src="' +
+                esc(u) +
+                '" style="--hero-img:' +
+                esc(cssUrl(u)) +
+                '"></div>'
+              );
+            })
+            .join("") +
+          "</div></div>"
+        : "") +
+      '<div class="cap"><h1>' +
+      esc(h.title) +
+      "</h1><p>" +
+      esc(h.text) +
+      '</p><a class="btn" href="' +
+      esc(link(h.cta.href)) +
+      '">' +
+      esc(h.cta.label) +
+      "</a></div></div></div>" +
+      section(
+        "",
+        '<div class="two">' +
+          (a.image
+            ? '<img class="ph" src="' +
+              esc(a.image) +
+              '" alt="' +
+              esc(a.imageAlt) +
+              '" style="object-fit:cover">'
+            : '<div class="ph">' + esc(a.imageAlt) + "</div>") +
+          '<div class="x"><h2>' +
+          esc(a.title) +
+          "</h2>" +
+          a.paragraphs
+            .map(function (p) {
+              return "<p>" + esc(p) + "</p>";
+            })
+            .join("") +
+          '<a class="btn" href="' +
+          esc(link(a.cta.href)) +
+          '">' +
+          esc(a.cta.label) +
+          "</a></div></div>",
+      ) +
+      section(
+        "",
+        "<h2>" +
+          esc(s.title) +
+          '</h2><div class="grid">' +
+          s.items
+            .map(function (i, n) {
+              return card(
+                {
+                  title: i.title,
+                  text: i.text,
+                  image: i.image,
+                  color: i.color,
+                  href: portfolioLink(i, n),
+                },
+                "",
+                true,
+              );
+            })
+            .join("") +
+          "</div>",
+      ) +
+      section(
+        "",
+        "<blockquote>“" +
+          esc(q.text) +
+          "”<br><b>– " +
+          esc(q.author) +
+          "</b></blockquote>",
+      )
+    );
+  },
+  portefolje: function (slug) {
+    var p = D.portfolio;
+    if (slug) return projectView(slug);
+    var ss = slugs(p.items),
+      cats = D.services.items;
+    // The portfolio cards mirror the front-page categories: same title (or same position) = same photo.
+    var catImage = function (i, n) {
+      var c =
+        cats.filter(function (x) {
+          return (
+            String(x.title).trim().toLowerCase() ===
+            String(i.title).trim().toLowerCase()
+          );
+        })[0] || cats[n];
+      return (c && c.image) || i.image;
+    };
+    return section(
+      "",
+      "<h2>" +
+        esc(p.title) +
+        '</h2><p style="color:var(--mute)">' +
+        esc(p.intro) +
+        '</p><div class="grid">' +
+        p.items
+          .map(function (i, n) {
+            return card(
+              {
+                title: i.title,
+                text: i.text,
+                image: catImage(i, n),
+                color: i.color,
+                href: "/portefolje/" + ss[n],
+              },
+              p.buttonLabel,
+            );
+          })
+          .join("") +
+        "</div>",
+    );
+  },
+  kontakt: function () {
+    var c = D.contact,
+      f = c.form;
+    return section(
+      "",
+      '<div class="two"><div class="x"><h2>' +
+        esc(c.title) +
+        "</h2><p>" +
+        esc(c.phoneLabel) +
+        ': <a class="l" href="tel:' +
+        esc(c.phone.replace(/\s/g, "")) +
+        '">' +
+        esc(c.phone) +
+        "</a><br>" +
+        esc(c.mailLabel) +
+        ': <a class="l" href="mailto:' +
+        esc(c.email) +
+        '">' +
+        esc(c.email) +
+        "</a><br>" +
+        c.links
+          .map(function (l) {
+            return (
+              '<a class="l" href="' +
+              esc(link(l.href)) +
+              '">' +
+              esc(l.label) +
+              "</a>"
+            );
+          })
+          .join(" · ") +
+        "</p></div>" +
+        '<div class="x"><label>' +
+        esc(f.name) +
+        '<input id="cn"></label><label>' +
+        esc(f.email) +
+        '<input id="ce" type="email" autocomplete="email"></label>' +
+        '<div class="hp" aria-hidden="true"><label>' +
+        esc(D.ui.honeypotLabel) +
+        '<input id="ch" tabindex="-1" autocomplete="off"></label></div>' +
+        "<label>" +
+        esc(f.message) +
+        '<textarea id="cm" rows="4"></textarea></label>' +
+        '<button class="btn" id="cs" style="border:0;cursor:pointer">' +
+        esc(f.submit) +
+        '</button><p id="cx" style="color:var(--acc)"></p></div></div>',
+    );
+  },
+};

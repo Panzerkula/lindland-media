@@ -139,6 +139,8 @@ window.SITE_DATA = {
       },
       { label: "Instagram", href: "https://www.instagram.com/evenlindland/" },
     ],
+    phoneLabel: "Telefon",
+    mailLabel: "Mail",
     form: {
       name: "Navn",
       email: "E-post",
@@ -155,5 +157,23 @@ window.SITE_DATA = {
       limit: "Du har sendt for mange meldinger. Prøv igjen senere.",
       error: "Noe gikk galt. Prøv igjen senere.",
     },
+  },
+
+  // Wording that isn't page content: labels for screen readers and the photo viewer.
+  ui: {
+    photoOpen: "Åpne bilde",
+    viewerLabel: "Bildevisning",
+    close: "Lukk",
+    prevPhoto: "Forrige bilde",
+    nextPhoto: "Neste bilde",
+    videoTitle: "Video",
+    honeypotLabel: "Nettsted", // a hidden field that only spam bots fill in; visitors never see it
+  },
+
+  // Wording for search engines and link previews (page titles use the menu labels above).
+  seo: {
+    locale: "nb_NO",
+    notFoundTitle: "Fant ikke siden",
+    contactIntro: "Ta kontakt med",
   },
 };
