@@ -1,51 +1,96 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Site editor</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="img/favicon-light.png">
-<link rel="icon" type="image/png" href="img/favicon-dark.png" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="css/admin.css">
-</head>
-<body>
-<div class="login" id="login" hidden>
-  <form id="lf"><h2>Site editor</h2><input id="un" type="text" placeholder="Username (empty = main admin)" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
-  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
-  <button style="width:100%">Log in</button><div class="err" id="le"></div></form>
-</div>
-<div class="modal" id="lib" hidden><div class="box">
-  <div class="mh"><b>Media library</b><label class="btn" style="cursor:pointer">Upload<input id="lu" type="file" accept="image/*" multiple hidden></label><button class="g" id="lc">Close</button></div>
-  <div class="lib" id="lg"></div>
-</div></div>
-<div class="modal" id="usr" hidden><div class="box" style="width:min(640px,100%)">
-  <div class="mh"><b id="ut">Users</b><button class="g" id="uc">Close</button></div>
-  <div class="ub" id="ub"></div>
-</div></div>
-<div class="modal" id="msg" hidden><div class="box" style="width:min(720px,100%)">
-  <div class="mh"><b>Messages from the contact form</b><button class="g" id="mc">Close</button></div>
-  <div class="ub" id="msgbox"></div>
-</div></div>
-<div class="top">
-  <h1>Site editor</h1>
-  <small id="status"></small>
-  <small id="who"></small>
-  <button class="g" id="msgbtn" hidden>Messages</button>
-  <button class="g" id="libbtn" hidden>Media library</button>
-  <button class="g" id="usersbtn" hidden>Users</button>
-  <button class="g" id="pwbtn" hidden>My password</button>
-  <button class="g" id="bk" hidden>Download backup</button>
-  <button class="g" id="reset">Discard changes</button>
-  <button id="save">Save</button>
-  <button class="g" id="out" hidden>Log out</button>
-</div>
-<div class="help" id="help"></div>
-<div class="wrap">
-  <div id="form"></div>
-  <div class="pv"><iframe id="pv" src="index.html" title="Preview"></iframe></div>
-</div>
-<script src="js/data.js"></script>
-<script src="js/admin.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Site editor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="img/favicon-light.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="img/favicon-dark.png"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <div class="login" id="login" hidden>
+      <form id="lf">
+        <h2>Site editor</h2>
+        <input
+          id="un"
+          type="text"
+          placeholder="Username (empty = main admin)"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          autofocus
+        />
+        <input
+          id="pw"
+          type="password"
+          placeholder="Password"
+          autocomplete="current-password"
+        />
+        <button style="width: 100%">Log in</button>
+        <div class="err" id="le"></div>
+      </form>
+    </div>
+    <div class="modal" id="lib" hidden>
+      <div class="box">
+        <div class="mh">
+          <b>Media library</b
+          ><label class="btn" style="cursor: pointer"
+            >Upload<input
+              id="lu"
+              type="file"
+              accept="image/*"
+              multiple
+              hidden /></label
+          ><button class="g" id="lc">Close</button>
+        </div>
+        <div class="lib" id="lg"></div>
+      </div>
+    </div>
+    <div class="modal" id="usr" hidden>
+      <div class="box" style="width: min(640px, 100%)">
+        <div class="mh">
+          <b id="ut">Users</b><button class="g" id="uc">Close</button>
+        </div>
+        <div class="ub" id="ub"></div>
+      </div>
+    </div>
+    <div class="modal" id="msg" hidden>
+      <div class="box" style="width: min(720px, 100%)">
+        <div class="mh">
+          <b>Messages from the contact form</b
+          ><button class="g" id="mc">Close</button>
+        </div>
+        <div class="ub" id="msgbox"></div>
+      </div>
+    </div>
+    <div class="top">
+      <h1>Site editor</h1>
+      <small id="status"></small>
+      <small id="who"></small>
+      <button class="g" id="msgbtn" hidden>Messages</button>
+      <button class="g" id="libbtn" hidden>Media library</button>
+      <button class="g" id="usersbtn" hidden>Users</button>
+      <button class="g" id="pwbtn" hidden>My password</button>
+      <button class="g" id="bk" hidden>Download backup</button>
+      <button class="g" id="reset">Discard changes</button>
+      <button id="save">Save</button>
+      <button class="g" id="out" hidden>Log out</button>
+    </div>
+    <div class="help" id="help"></div>
+    <div class="wrap">
+      <div id="form"></div>
+      <div class="pv">
+        <iframe id="pv" src="index.html" title="Preview"></iframe>
+      </div>
+    </div>
+    <script src="js/data.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
 </html>
