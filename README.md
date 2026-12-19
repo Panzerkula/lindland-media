@@ -1,67 +1,89 @@
-# Lindland Media – site with built-in editor
+# Lindland Media
 
-A single-page site (real addresses like `/portefolje/foto`, no page reloads) served by a tiny Node server. Content and uploaded images live in Postgres,
-so edits go live the moment you press **Save & publish** — no file swapping.
+My site, lindlandmedia.no. One small Node server, one Postgres database, and an editor at `/admin`, so I can change text and images without touching code.
+
+The site is a single-page app with real addresses (`/`, `/portefolje`, `/portefolje/foto`, `/kontakt`). Content and uploaded images live in the database, so a change goes live the moment I press **Save & publish**.
 
 ```
-server.js          Express server: API, login, image storage, serves /public
-public/            The website (index.html, css/, js/app.js) + the editor (admin.html)
-public/js/data.js  Starting content. Used once to seed the database, and as an offline fallback.
+server.js          Express server: API, login, image storage, page routes, sitemap
+public/            The site (index.html, css/, js/app.js) and the editor (admin.html)
+public/js/data.js  Starting content. Seeds the database once, and is the offline fallback.
+public/fonts/      Roboto and Lora, self-hosted
 ```
 
-## Using the editor
-1. Go to `https://YOUR-SITE/admin` and log in with the admin password.
-2. Open a section, edit text, and use **Upload** (or **Library**) on any Image field.
-3. Press **Save & publish**. The live site updates immediately.
-`Media library` (top bar) lets you upload several images at once and delete old ones.
+## Editing the site
+1. Go to `/admin` and log in.
+2. Open a section, change the text, and use **Upload** (or **Library**) on any image field.
+3. Press **Save & publish**.
+
+**Media library** in the top bar uploads several images at once and deletes old ones.
 
 ## Accounts
-- The main login (empty username or `admin`, plus `ADMIN_PASSWORD`) always works and can't be deleted.
-- In the editor, **Users** (owners only) creates accounts for other people. **Editor** = can change content and upload
-  images. **Owner** = can also manage accounts. There is no public sign-up; only owners create accounts.
-- Passwords are stored as salted scrypt hashes (min. 10 characters). Changing or resetting a password logs that
-  person out everywhere; deleting an account logs them out immediately. Everyone can change their own password
-  under **My password**.
+- The main login is an empty username (or `admin`) plus `ADMIN_PASSWORD`. It always works and can't be deleted.
+- **Users** (owners only) makes accounts for other people. An **Editor** can change content and upload images. An **Owner** can also manage accounts. There is no public sign-up.
+- Passwords are stored as salted scrypt hashes, 10 characters minimum. Changing or resetting a password logs that person out everywhere. Deleting an account logs them out immediately.
+- Everyone can change their own password under **My password**.
 
-## Contact form (inbox)
-Messages from the contact page are saved in the database and show up in the editor under **Messages** (the button
-shows how many are unread). Each message has Reply (opens your mail program), Mark read/unread and Delete.
-Nothing external is involved, so there is no e-mail service to set up, and it works on Render's free plan.
-Spam protection: hidden trap field, signed "form was open >= 3 s" token, max 5 messages/hour per visitor and 40/day
-in total, max 2 links per message, same-site only. Messages are shown as plain text, never as HTML.
-Messages contain personal data (name, e-mail): delete them when you no longer need them.
+## The contact form
+Messages go into the database and show up in the editor under **Messages**, with a count of unread ones. Each message has Reply (opens my mail program), Mark read/unread and Delete.
 
-## Deploy on Render (using your existing Postgres)
-1. Put this folder in a GitHub repository (Render deploys from Git).
-2. Render dashboard → **New → Web Service** → pick the repo.
-   - Runtime: **Node**   Build command: `npm install`   Start command: `npm start`
-   - Region: the **same region as your Postgres** (needed for the internal URL).
-3. Add environment variables:
-   | Name | Value |
-   |---|---|
-   | `DATABASE_URL` | the **Internal Database URL** from your Postgres page |
-   | `ADMIN_PASSWORD` | a long password only you know |
-   | `SESSION_SECRET` | (optional) any long random string |
-4. Deploy. On first start the server creates two tables (`site_content`, `site_media`) and fills
-   them from `public/js/data.js`. Existing tables in that database are not touched.
-5. Custom domain: Web Service → **Settings → Custom Domains** → add `lindlandmedia.no` and follow
-   the DNS instructions. HTTPS is automatic.
+I did this on purpose. No email service means one less thing to set up, pay for or lose, and Render's free web services block outgoing mail ports anyway.
 
-## Addresses, search engines and link previews
-- Pages have real addresses: `/`, `/portefolje`, `/portefolje/<name>`, `/kontakt`. Old `#`-addresses are redirected.
-- For each address the server adds its own title, description and preview picture, so Google and link
-  previews (LinkedIn, Facebook, iMessage) show the right text. `/sitemap.xml` and `/robots.txt` are generated.
-- Optional env variable `SITE_URL` (e.g. `https://lindlandmedia.no`): the address used in canonical links,
-  previews and the sitemap. Set it once the domain points at the site; otherwise the address of the request is used.
+Spam protection:
+- a hidden trap field that only bots fill in
+- a signed token that proves the form was open for at least 3 seconds
+- 5 messages per hour per visitor, 40 per day in total
+- at most 2 links per message
+- same-site requests only
+
+Messages are shown as plain text, never as HTML. They contain names and email addresses, so I delete them when I'm done with them.
+
+## Where it lives
+- Code: GitHub, `Panzerkula/lindland-media`
+- Hosting: a Render web service called `lindland-media` (Frankfurt, Node)
+- Database: the existing Postgres `App2_Project_v3_db`, shared with the game tracker. My tables all start with `site_`, so nothing collides.
+
+To publish a change: commit and push to `main`. Render redeploys by itself.
+
+### Environment variables (Render → service → Environment)
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | the **Internal** Database URL from the Postgres page |
+| `ADMIN_PASSWORD` | a long password only I know |
+| `SITE_URL` | `https://www.lindlandmedia.no` |
+| `SESSION_SECRET` | optional, any long random string |
+
+These stay in Render and in a local `.env`. Never in the repo, never in chat. The repo is public.
+
+On the first start the server creates four tables (`site_content`, `site_media`, `site_users`, `site_messages`) and fills `site_content` from `data.js`. Other tables in the database are not touched.
+
+## Domain and DNS
+The domain, DNS and email are all at Pro ISP. The old WordPress hosting is a separate product there.
+
+What I changed in Pro ISP's DNS screen:
+- `lindlandmedia.no` is an **A** record to `216.24.57.1` (Render's address; if it ever stops working, check the Custom Domains page in Render for the current one)
+- `www` is a **CNAME** to `lindland-media.onrender.com`
+
+What I left alone: the three MX records and the SPF and DKIM records (that's my email), `_acme-challenge`, and the `app` CNAME (the game tracker).
+
+Render sends `lindlandmedia.no` to `www.lindlandmedia.no`, so `www` is the real address. That's why `SITE_URL` has the `www`.
+
+Things I learned the hard way:
+- My Render workspace includes **2** custom domains. One is `app.lindlandmedia.no`. The root and `www` together use the other.
+- The HTTPS certificate takes a while after a domain switch. Mine took a few hours of flipping between Pending and Error. DNS was already correct, so the answer was to wait.
+- On Pro ISP's **Subscriptions** page, the domain registration is listed next to the web hosting. Cancelling the wrong one would take the domain, email and DNS with it. Never touch it.
+- The old WordPress site's images are in a zip on my computer. The old hosting package stays until I'm sure everything has moved.
+
+## Search engines and link previews
+Every address gets its own title, description and preview picture from the server, so Google and link previews (LinkedIn, Facebook, iMessage) show the right text. `/sitemap.xml` and `/robots.txt` are generated. Old `#` addresses redirect to the new paths.
 
 ## Good to know
-- Free Render web services sleep when idle (first visit after a pause can take ~30 s), and free
-  Postgres databases may expire — check your plan, and back up (`pg_dump`) if it matters.
-- Images are resized in the browser (max 1600 px) and limited to 6 MB. Allowed: JPEG, PNG, WebP, GIF.
-- Login is a signed cookie valid for 7 days; 10 wrong passwords per 15 minutes per IP are blocked.
-- If the server is unreachable, the public site falls back to `public/js/data.js`.
-- Opening `admin.html` straight from disk (no server) still works in offline mode: images are embedded and
-  you download a new `data.js`.
+- A service on Render's Free instance type sleeps when idle and takes a while to wake up. Check the instance type of both services.
+- Free Postgres databases can expire. Back up with `pg_dump` if the content matters.
+- Images are resized in the browser (max 1600 px) and limited to 6 MB. JPEG, PNG, WebP and GIF.
+- Login is a signed cookie valid for 7 days. After 10 wrong passwords in 15 minutes, that IP is blocked for a while.
+- If the server is down, the public site falls back to `public/js/data.js`.
+- Opening `admin.html` straight from disk still works in offline mode: images are embedded and I download a new `data.js`.
 
 ## Run locally
 ```
@@ -70,7 +92,7 @@ DATABASE_URL=postgres://user:pass@localhost/dbname DATABASE_SSL=false ADMIN_PASS
 ```
 Then open http://localhost:3000 and http://localhost:3000/admin.
 
-## Changing the look / adding pages (developers)
-Colours: CSS variables at the top of `public/css/style.css`.
-New page: add it to `nav` in `data.js`, add a function to `views` in `public/js/app.js`, and (optionally)
-name it in `SECTIONS`/`VIEW` in `public/js/admin.js`.
+## Changing the look or adding a page
+Colours are CSS variables at the top of `public/css/style.css`.
+
+For a new page: add it to `nav` in `data.js`, add a function to `views` in `public/js/app.js`, and (optionally) name it in `SECTIONS` and `VIEW` in `public/js/admin.js`.
