@@ -762,13 +762,19 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   justify-content: flex-end; /* title and text sit at the bottom left of the card */
   text-align: left;
 }
+.pf-cards .card img {
+  /* the whole image is shown in its own proportions; only a very tall one is cut off, at the bottom */
+  aspect-ratio: auto;
+  height: auto;
+  max-height: 460px;
+  object-fit: cover;
+  object-position: top;
+}
 @media (max-width: 720px) {
   .pf-cards .card img {
-    height: 200px;
+    height: auto;
+    max-height: 420px;
   }
-}
-.pf-cards .card img {
-  object-position: top; /* screenshots keep their top edge; any cropping happens at the bottom */
 }
 .pf-cards figure.card {
   margin: 0;
