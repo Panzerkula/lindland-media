@@ -753,6 +753,12 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
     height: 160px;
   }
 }
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
 .pf-cards {
   margin: 18px 0;
   /* auto-fill (not auto-fit): one or two cards keep the same size as in a full row instead of stretching */

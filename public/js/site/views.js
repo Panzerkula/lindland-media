@@ -128,20 +128,22 @@ function projectView(slug) {
               .join("") +
             "</div>"
           : "") +
+      // The buttons sit side by side; the contact button always comes last.
+      '<div class="pf-actions">' +
       (isExternal(it.linkUrl)
-        ? '<p><a class="btn ' +
+        ? '<a class="btn ' +
           (/(?:youtube\.com|youtu\.be)\//i.test(it.linkUrl) ? "yt" : "o") +
           '" href="' +
           esc(it.linkUrl.trim()) +
           '" target="_blank" rel="noopener">' +
           esc(it.linkLabel || it.linkUrl) +
-          "</a></p>"
+          "</a>"
         : "") +
-      '<p><a class="btn" href="' +
+      '<a class="btn" href="' +
       esc(link(D.about.cta.href)) +
       '">' +
       esc(D.about.cta.label) +
-      "</a></p>",
+      "</a></div>",
   );
 }
 
