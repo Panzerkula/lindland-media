@@ -769,6 +769,8 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   object-fit: contain;
   object-position: center;
   background: var(--alt);
+  box-sizing: border-box;
+  padding: 9%; /* margin around the picture: bigger number = smaller picture */
 }
 .pf-cards figure.card {
   margin: 0;
