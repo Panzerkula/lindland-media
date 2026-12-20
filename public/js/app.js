@@ -341,7 +341,6 @@
       if (slug) return projectView(slug);
       var ss = slugs(p.items),
         cats = D.services.items;
-      // The portfolio cards mirror the front-page categories: same title (or same position) = same photo.
       var catImage = function (i, n) {
         var c =
           cats.filter(function (x) {
