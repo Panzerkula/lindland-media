@@ -763,18 +763,12 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   text-align: left;
 }
 .pf-cards .card img {
-  /* the whole image is shown in its own proportions; only a very tall one is cut off, at the bottom */
-  aspect-ratio: auto;
+  /* every card gets the same picture box; the whole image fits inside it, never cut off (logos, screenshots, anything) */
+  aspect-ratio: 16/10;
   height: auto;
-  max-height: 460px;
-  object-fit: cover;
-  object-position: top;
-}
-@media (max-width: 720px) {
-  .pf-cards .card img {
-    height: auto;
-    max-height: 420px;
-  }
+  object-fit: contain;
+  object-position: center;
+  background: var(--alt);
 }
 .pf-cards figure.card {
   margin: 0;
