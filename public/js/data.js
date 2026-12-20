@@ -84,12 +84,15 @@ window.SITE_DATA = {
     // Every item gets its own page at /portefolje/<slug>. Fill it in from the editor:
     //   slug: page address (empty = made from the title)   body: page text (blank line = new paragraph)
     //   gallery: [{ image, caption }]   videos: [{ url }]  (YouTube or Vimeo links)
+    //   linkLabel + linkUrl: an optional button under the project's content (e.g. a link to a channel)
     //   externalUrl: a full web address (https://...). If set, the cards send visitors there instead of to the project page.
     items: [
       {
         title: "Grafisk design",
         text: "Profilering og visuell identitet.",
         externalUrl: "",
+        linkLabel: "",
+        linkUrl: "",
         image: "",
         color: "",
         slug: "",
@@ -101,6 +104,8 @@ window.SITE_DATA = {
         title: "Foto",
         text: "Arrangement og bedriftsfoto.",
         externalUrl: "",
+        linkLabel: "",
+        linkUrl: "",
         image: "",
         color: "b",
         slug: "",
@@ -111,7 +116,9 @@ window.SITE_DATA = {
       {
         title: "Video",
         text: "Videoproduksjon og redigering.",
-        externalUrl: "https://www.youtube.com/@LindlandMedia",
+        externalUrl: "",
+        linkLabel: "Se flere videoer på YouTube",
+        linkUrl: "https://www.youtube.com/@LindlandMedia",
         image: "",
         color: "c",
         slug: "",
@@ -123,6 +130,8 @@ window.SITE_DATA = {
         title: "Webutvikling",
         text: "Nettsider og webapplikasjoner.",
         externalUrl: "https://github.com/Panzerkula",
+        linkLabel: "",
+        linkUrl: "",
         image: "",
         color: "d",
         slug: "",

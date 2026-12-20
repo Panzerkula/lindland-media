@@ -93,6 +93,13 @@ function projectView(slug) {
             .join("") +
           "</div>"
         : "") +
+      (isExternal(it.linkUrl)
+        ? '<p><a class="btn o" href="' +
+          esc(it.linkUrl.trim()) +
+          '" target="_blank" rel="noopener">' +
+          esc(it.linkLabel || it.linkUrl) +
+          "</a></p>"
+        : "") +
       '<p><a class="btn" href="' +
       esc(link(D.about.cta.href)) +
       '">' +

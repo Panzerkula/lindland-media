@@ -68,6 +68,8 @@ export var LABELS = {
   interval: "Seconds per banner image",
   slug: "Page address",
   externalUrl: "Link to another website",
+  linkLabel: "Button text (under the content)",
+  linkUrl: "Button link (under the content)",
   body: "Page text",
   gallery: "Photos",
   videos: "Videos",
@@ -100,6 +102,9 @@ export var HINTS = {
   faviconDark:
     "Same, for browsers in dark mode (usually a light-coloured icon). If you only set one, it is used for both.",
   slug: "Short name used in the web address, e.g. webutvikling. Leave empty to create it from the title.",
+  linkUrl:
+    "Optional. A full address starting with https://. Shows a button under the videos and photos that opens this address in a new tab, e.g. your YouTube channel.",
+  linkLabel: "Optional. The words on that button.",
   externalUrl:
     "Optional. A full address starting with https://. If filled in, the cards for this project open that site in a new tab instead of the project page, and the page, text, photos and videos below are not used.",
   body: "The text on this project\u2019s page. Leave a blank line between paragraphs.",
@@ -151,6 +156,8 @@ export var TEMPLATES = {
     body: "",
     gallery: [],
     videos: [],
+    linkLabel: "",
+    linkUrl: "",
   },
   "contact.links": { label: "", href: "" },
   "about.paragraphs": "",
@@ -172,6 +179,8 @@ export var ITEM_DEFAULTS = {
   body: "",
   gallery: [],
   videos: [],
+  linkLabel: "",
+  linkUrl: "",
 }; // for every portfolio item
 export var SERVICE_DEFAULTS = { image: "" }; // for every front-page service card
 export var HIDE = { "portfolio.items.href": 1 }; // old field, no longer used
@@ -199,6 +208,8 @@ export var ORDER = {
     "body",
     "gallery",
     "videos",
+    "linkLabel",
+    "linkUrl",
   ],
 };
 

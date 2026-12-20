@@ -3,7 +3,7 @@ const { pool } = require("./db");
 const { SEED, fillMissing } = require("./seed");
 
 // Saved portfolio items that predate a field get the default from the item with the same title in data.js
-// (this is how older saved content picks up externalUrl).
+// (this is how older saved content picks up new fields such as externalUrl or linkUrl).
 function topUpItems(D) {
   const seed = (SEED.portfolio && SEED.portfolio.items) || [],
     items = (D.portfolio && D.portfolio.items) || [];
@@ -16,7 +16,7 @@ function topUpItems(D) {
       .toLowerCase();
   items.forEach((it) => {
     const d = seed.find((x) => same(x, it));
-    if (d && it.externalUrl === undefined) it.externalUrl = d.externalUrl || "";
+    if (d) fillMissing(it, d);
   });
   return D;
 }
