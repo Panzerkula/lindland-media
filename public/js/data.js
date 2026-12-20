@@ -129,7 +129,7 @@ window.SITE_DATA = {
       {
         title: "Webutvikling",
         text: "Nettsider og webapplikasjoner.",
-        externalUrl: "https://github.com/Panzerkula",
+        externalUrl: "https://github.com/Panzerkula?tab=repositories",
         linkLabel: "",
         linkUrl: "",
         image: "",
