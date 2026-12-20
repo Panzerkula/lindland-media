@@ -755,6 +755,11 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
 }
 .pf-cards {
   margin: 18px 0;
+  /* auto-fill (not auto-fit): one or two cards keep the same size as in a full row instead of stretching */
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.pf-cards .card img {
+  object-position: top; /* screenshots keep their top edge; any cropping happens at the bottom */
 }
 .pf-cards figure.card {
   margin: 0;
