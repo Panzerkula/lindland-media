@@ -390,6 +390,24 @@ section {
   border: 2px solid var(--acc);
   color: var(--acc);
 }
+/* Button that links to YouTube: red, white text, small play triangle after the label. */
+.btn.yt {
+  background: #cc0000;
+  color: #fff;
+  transition: background 0.2s;
+}
+.btn.yt::after {
+  content: "";
+  display: inline-block;
+  width: 0.65em;
+  height: 0.75em;
+  margin-left: 0.6em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.btn.yt:hover {
+  background: #a80000;
+}
 .two {
   display: flex;
   gap: 28px;

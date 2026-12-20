@@ -94,7 +94,9 @@ function projectView(slug) {
           "</div>"
         : "") +
       (isExternal(it.linkUrl)
-        ? '<p><a class="btn o" href="' +
+        ? '<p><a class="btn ' +
+          (/(?:youtube\.com|youtu\.be)\//i.test(it.linkUrl) ? "yt" : "o") +
+          '" href="' +
           esc(it.linkUrl.trim()) +
           '" target="_blank" rel="noopener">' +
           esc(it.linkLabel || it.linkUrl) +
