@@ -1,13 +1,14 @@
-Swindow.SITE_DATA = {
+// All site content lives here. Edit this file to change text, links and projects.
+window.SITE_DATA = {
   brand: {
     name: "Lindland Media",
     tagline: "grafisk design · foto · video",
     footer: "© Lindland Media",
-    logoLight: "",
-    logoDark: "",
+    logoLight: "", // logo shown in light mode, e.g. "/media/…" or "img/logo-lys.png"
+    logoDark: "", // logo shown in dark mode
     logoAlt: "Lindland Media",
-    faviconLight: "/img/favicon-light.png",
-    faviconDark: "/img/favicon-dark.png",
+    faviconLight: "/img/favicon-light.png", // tab icon when the browser is in light mode (square image)
+    faviconDark: "/img/favicon-dark.png", // tab icon when the browser is in dark mode
   },
 
   nav: [
@@ -19,9 +20,9 @@ Swindow.SITE_DATA = {
   hero: {
     title: "Even Lindland",
     text: "Multimedieprodusent – grafisk design, foto, video og webutvikling.",
-    image: "",
-    images: [],
-    interval: "5",
+    image: "", // first banner photo, e.g. "/media/…" or "img/banner.jpg"
+    images: [], // more banner photos: { image: "" }. With 2+ photos in total the banner fades between them.
+    interval: "5", // seconds each photo is shown (2–60)
     cta: { label: "Se portefølje", href: "/portefolje" },
   },
 
@@ -32,7 +33,7 @@ Swindow.SITE_DATA = {
       "I løpet av studietiden har jeg arbeidet for studentorganisasjoner som Align Racing UiA, først som grafisk designer og fotograf, deretter som markedsføringsleder, og MediaConnect, først som grafisk designer og teknisk ansvarlig, deretter som styreleder.",
       "Jeg har lært hvordan din bedrift, arrangement eller foretak kan bli synlig, på en profesjonell og effektiv måte. Er dette noe du kunne trenge hjelp med, har du funnet rette mann!",
     ],
-    image: "",
+    image: "", // e.g. "img/portrett.jpg"
     imageAlt: "Portrettbilde",
     cta: { label: "Kontakt meg", href: "/kontakt" },
   },
@@ -76,11 +77,15 @@ Swindow.SITE_DATA = {
     title: "Portefølje",
     intro: "Et utvalg av arbeid innen design, foto, video og webutvikling.",
     buttonLabel: "Se mer her",
-
+    // image: path to a photo, e.g. "img/prosjekt1.jpg" (leave "" for a coloured placeholder)
     backLabelHome: "← Hjem",
     backLabel: "← Portefølje",
     notFound: "Fant ikke dette prosjektet.",
-
+    // Every item gets its own page at /portefolje/<slug>. Fill it in from the editor:
+    //   slug: page address (empty = made from the title)   body: page text (blank line = new paragraph)
+    //   gallery: [{ image, caption }]   videos: [{ url }]  (YouTube or Vimeo links)
+    //   linkLabel + linkUrl: an optional button under the project's content (e.g. a link to a channel)
+    //   externalUrl: a full web address (https://...). If set, the cards send visitors there instead of to the project page.
     items: [
       {
         title: "Grafisk design",
@@ -155,7 +160,7 @@ Swindow.SITE_DATA = {
       email: "E-post",
       message: "Melding",
       submit: "Send",
-      endpoint: "",
+      endpoint: "", // leave empty: messages are saved in the editor under "Messages". Or paste a Formspree/Netlify URL instead.
       ok: "Takk! Meldingen er sendt.",
       demo: "Takk! (Demo: skjemaet er ikke koblet til e-post ennå.)",
       missing: "Fyll ut navn og melding.",
@@ -168,6 +173,7 @@ Swindow.SITE_DATA = {
     },
   },
 
+  // Wording that isn't page content: labels for screen readers and the photo viewer.
   ui: {
     photoOpen: "Åpne bilde",
     viewerLabel: "Bildevisning",
@@ -175,9 +181,10 @@ Swindow.SITE_DATA = {
     prevPhoto: "Forrige bilde",
     nextPhoto: "Neste bilde",
     videoTitle: "Video",
-    honeypotLabel: "Nettsted",
+    honeypotLabel: "Nettsted", // a hidden field that only spam bots fill in; visitors never see it
   },
 
+  // Wording for search engines and link previews (page titles use the menu labels above).
   seo: {
     locale: "nb_NO",
     notFoundTitle: "Fant ikke siden",
