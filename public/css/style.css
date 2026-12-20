@@ -756,7 +756,16 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
 .pf-cards {
   margin: 18px 0;
   /* auto-fill (not auto-fit): one or two cards keep the same size as in a full row instead of stretching */
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+}
+.pf-cards .card .t {
+  justify-content: flex-end; /* title and text sit at the bottom left of the card */
+  text-align: left;
+}
+@media (max-width: 720px) {
+  .pf-cards .card img {
+    height: 200px;
+  }
 }
 .pf-cards .card img {
   object-position: top; /* screenshots keep their top edge; any cropping happens at the bottom */
