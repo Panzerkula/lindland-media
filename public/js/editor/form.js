@@ -6,7 +6,7 @@ import {
   LABELS,
   HINTS,
   ITEM_NAME,
-  COLORS,
+  CHOICES,
   TEMPLATES,
   DEFAULTS,
   ITEM_DEFAULTS,
@@ -33,6 +33,9 @@ export function normalize(d) {
   });
   ((d.portfolio && d.portfolio.items) || []).forEach(function (it) {
     fillMissing(it, ITEM_DEFAULTS);
+    (it.gallery || []).forEach(function (g) {
+      fillMissing(g, TEMPLATES["portfolio.items.gallery"]);
+    });
   });
   return d;
 }
@@ -120,10 +123,10 @@ export function field(parent, key, path, label) {
         }),
       );
     f.appendChild(box);
-  } else if (name === "color") {
+  } else if (CHOICES[name]) {
     var sel = el("select");
-    Object.keys(COLORS).forEach(function (k) {
-      var o = el("option", 0, COLORS[k]);
+    Object.keys(CHOICES[name]).forEach(function (k) {
+      var o = el("option", 0, CHOICES[name][k]);
       o.value = k;
       if (k === v) o.selected = true;
       sel.appendChild(o);

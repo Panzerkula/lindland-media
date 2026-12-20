@@ -68,6 +68,8 @@ export var LABELS = {
   interval: "Seconds per banner image",
   slug: "Page address",
   externalUrl: "Link to another website",
+  galleryStyle: "Photo style",
+  link: "Web address the card opens",
   linkLabel: "Button text (under the content)",
   linkUrl: "Button link (under the content)",
   body: "Page text",
@@ -102,6 +104,12 @@ export var HINTS = {
   faviconDark:
     "Same, for browsers in dark mode (usually a light-coloured icon). If you only set one, it is used for both.",
   slug: "Short name used in the web address, e.g. webutvikling. Leave empty to create it from the title.",
+  galleryStyle:
+    "Mosaic: photos in tidy rows, caption on hover. Cards: every photo becomes a card with a title and text, like on the Portfolio page.",
+  "portfolio.items.gallery.title":
+    "Cards style only: the heading on the card (e.g. the project name).",
+  "portfolio.items.gallery.link":
+    "Cards style only. Optional. A full address starting with https://. If filled in, clicking the card opens it in a new tab; otherwise the photo opens larger.",
   linkUrl:
     "Optional. A full address starting with https://. Shows a button under the videos and photos that opens this address in a new tab, e.g. your YouTube channel.",
   linkLabel: "Optional. The words on that button.",
@@ -141,8 +149,13 @@ export var ITEM_NAME = {
   "hero.images": "Photo",
 };
 export var COLORS = { "": "Blue", b: "Purple", c: "Green", d: "Orange" };
+// Fields shown as a dropdown instead of a text box: field name -> { saved value: label }.
+export var CHOICES = {
+  color: COLORS,
+  galleryStyle: { "": "Photo mosaic", cards: "Cards" },
+};
 export var TEMPLATES = {
-  "portfolio.items.gallery": { image: "", caption: "" },
+  "portfolio.items.gallery": { image: "", title: "", caption: "", link: "" },
   "portfolio.items.videos": { url: "" },
   "hero.images": { image: "" },
   "services.items": { title: "", text: "", image: "", color: "" },
@@ -174,6 +187,7 @@ export var DEFAULTS = {
   },
 };
 export var ITEM_DEFAULTS = {
+  galleryStyle: "",
   slug: "",
   externalUrl: "",
   body: "",
@@ -198,6 +212,7 @@ export var ORDER = {
     "items",
   ],
   "services.items": ["title", "text", "image", "color"],
+  "portfolio.items.gallery": ["image", "title", "caption", "link"],
   "portfolio.items": [
     "title",
     "text",
@@ -206,6 +221,7 @@ export var ORDER = {
     "externalUrl",
     "slug",
     "body",
+    "galleryStyle",
     "gallery",
     "videos",
     "linkLabel",

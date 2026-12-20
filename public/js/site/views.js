@@ -72,27 +72,62 @@ function projectView(slug) {
           return videoHtml(v && v.url);
         })
         .join("") +
-      (gal.length
-        ? '<div class="pf-gallery">' +
+      (gal.length && it.galleryStyle === "cards"
+        ? '<div class="grid pf-cards">' +
           gal
             .map(function (x) {
-              return (
-                '<figure tabindex="0" role="button" aria-label="' +
-                esc(D.ui.photoOpen + (x.caption ? ": " + x.caption : "")) +
-                '"><img src="' +
+              var inner =
+                '<img src="' +
                 esc(x.image) +
                 '" alt="' +
-                esc(x.caption || it.title) +
-                '" loading="lazy">' +
-                (x.caption
-                  ? "<figcaption>" + esc(x.caption) + "</figcaption>"
-                  : "") +
-                "</figure>"
-              );
+                esc(x.title || x.caption || it.title) +
+                '" loading="lazy"><div class="t">' +
+                (x.title ? "<h3>" + esc(x.title) + "</h3>" : "") +
+                (x.caption ? "<p>" + esc(x.caption) + "</p>" : "") +
+                "</div>";
+              // With a link the whole card opens that address; without one it opens the photo viewer.
+              return isExternal(x.link)
+                ? '<a class="card link" href="' +
+                    esc(x.link.trim()) +
+                    '" target="_blank" rel="noopener">' +
+                    inner +
+                    "</a>"
+                : '<figure class="card zoom" tabindex="0" role="button" aria-label="' +
+                    esc(
+                      D.ui.photoOpen +
+                        (x.title || x.caption
+                          ? ": " + (x.title || x.caption)
+                          : ""),
+                    ) +
+                    '" data-caption="' +
+                    esc(x.title || x.caption || "") +
+                    '">' +
+                    inner +
+                    "</figure>";
             })
             .join("") +
           "</div>"
-        : "") +
+        : gal.length
+          ? '<div class="pf-gallery">' +
+            gal
+              .map(function (x) {
+                return (
+                  '<figure tabindex="0" role="button" aria-label="' +
+                  esc(D.ui.photoOpen + (x.caption ? ": " + x.caption : "")) +
+                  '"><img src="' +
+                  esc(x.image) +
+                  '" alt="' +
+                  esc(x.caption || it.title) +
+                  '" loading="lazy">' +
+                  (x.caption
+                    ? "<figcaption>" + esc(x.caption) + "</figcaption>"
+                    : "") +
+                  "</figure>"
+                );
+              })
+              .join("") +
+            "</div>"
+          : "") +
       (isExternal(it.linkUrl)
         ? '<p><a class="btn ' +
           (/(?:youtube\.com|youtu\.be)\//i.test(it.linkUrl) ? "yt" : "o") +

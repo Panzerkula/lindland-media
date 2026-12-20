@@ -137,6 +137,7 @@ export function lbClose() {
   if (lbFrom && document.body.contains(lbFrom)) lbFrom.focus();
   lbFrom = null;
 }
+var FIG = ".pf-gallery figure, .pf-cards figure.card"; // everything that opens the viewer
 export function galleryClicks() {
   var app = $("app");
   var open = function (fig) {
@@ -148,18 +149,18 @@ export function galleryClicks() {
         var c = f.querySelector("figcaption");
         return {
           src: f.querySelector("img").getAttribute("src"),
-          caption: c ? c.textContent : "",
+          caption: c ? c.textContent : f.getAttribute("data-caption") || "",
         };
       }),
       figs.indexOf(fig),
     );
   };
   app.addEventListener("click", function (e) {
-    var f = e.target.closest && e.target.closest(".pf-gallery figure");
+    var f = e.target.closest && e.target.closest(FIG);
     if (f) open(f);
   });
   app.addEventListener("keydown", function (e) {
-    var f = e.target.closest && e.target.closest(".pf-gallery figure");
+    var f = e.target.closest && e.target.closest(FIG);
     if (f && e.target === f && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       open(f);

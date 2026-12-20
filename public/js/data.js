@@ -83,7 +83,8 @@ window.SITE_DATA = {
     notFound: "Fant ikke dette prosjektet.",
     // Every item gets its own page at /portefolje/<slug>. Fill it in from the editor:
     //   slug: page address (empty = made from the title)   body: page text (blank line = new paragraph)
-    //   gallery: [{ image, caption }]   videos: [{ url }]  (YouTube or Vimeo links)
+    //   gallery: [{ image, caption, title, link }]  (title and link are only used in the "cards" style)   videos: [{ url }]  (YouTube or Vimeo links)
+    //   galleryStyle: "" = photo mosaic (default), "cards" = every photo is a card with a title, text and optional link
     //   linkLabel + linkUrl: an optional button under the project's content (e.g. a link to a channel)
     //   externalUrl: a full web address (https://...). If set, the cards send visitors there instead of to the project page.
     items: [
@@ -99,6 +100,7 @@ window.SITE_DATA = {
         body: "",
         gallery: [],
         videos: [],
+        galleryStyle: "",
       },
       {
         title: "Foto",
@@ -112,6 +114,7 @@ window.SITE_DATA = {
         body: "",
         gallery: [],
         videos: [],
+        galleryStyle: "",
       },
       {
         title: "Video",
@@ -125,19 +128,21 @@ window.SITE_DATA = {
         body: "",
         gallery: [],
         videos: [],
+        galleryStyle: "",
       },
       {
         title: "Webutvikling",
         text: "Nettsider og webapplikasjoner.",
-        externalUrl: "https://github.com/Panzerkula?tab=repositories",
-        linkLabel: "",
-        linkUrl: "",
+        externalUrl: "",
+        linkLabel: "Se alle prosjektene på GitHub",
+        linkUrl: "https://github.com/Panzerkula?tab=repositories",
         image: "",
         color: "d",
         slug: "",
         body: "",
         gallery: [],
         videos: [],
+        galleryStyle: "cards",
       },
     ],
   },
