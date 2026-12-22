@@ -21,7 +21,8 @@ window.SITE_DATA = {
     title: "Even Lindland",
     text: "Multimedieprodusent – grafisk design, foto, video og webutvikling.",
     image: "", // first banner photo or short video, e.g. "/media/….mp4" or "img/banner.jpg"
-    images: [], // more banner photos or videos: { image: "" }. With 2+ in total the banner fades between them.
+    mobileImage: "", // optional: what phones get instead of image (e.g. a taller video)
+    images: [], // more banner photos or videos: { image: "", mobileImage: "" }. With 2+ in total the banner fades between them.
     interval: "5", // seconds each photo is shown (2–60)
     cta: { label: "Se portefølje", href: "/portefolje" },
   },

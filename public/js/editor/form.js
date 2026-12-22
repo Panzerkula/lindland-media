@@ -29,6 +29,9 @@ export function normalize(d) {
     });
   fillMissing(d, DEFAULTS);
   fillMissing(d, window.SITE_DATA); // anything new in data.js (e.g. in a draft saved before it existed)
+  ((d.hero && d.hero.images) || []).forEach(function (it) {
+    fillMissing(it, TEMPLATES["hero.images"]);
+  });
   ((d.services && d.services.items) || []).forEach(function (it) {
     fillMissing(it, SERVICE_DEFAULTS);
   });
@@ -77,9 +80,14 @@ export function field(parent, key, path, label) {
   }
   var name = typeof key === "number" ? "" : key;
   if (path === "hero.image") label = "Banner image 1 (front page)";
+  if (path === "hero.mobileImage") label = "Banner image 1: mobile version";
   var f = el("div", "f");
   f.appendChild(el("label", 0, label || LABELS[name] || cap(String(name))));
-  if (name === "image" || /^(logo|favicon)(Light|Dark)$/.test(name)) {
+  if (
+    name === "image" ||
+    name === "mobileImage" ||
+    /^(logo|favicon)(Light|Dark)$/.test(name)
+  ) {
     var box = el("div", "img");
     if (v) {
       var pic = el(isVideo(v) ? "video" : "img");

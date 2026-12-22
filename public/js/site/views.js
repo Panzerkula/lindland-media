@@ -1,6 +1,6 @@
 // The three pages (home, portfolio, contact) and the project pages. Each returns HTML.
 import { D, fromHome } from "./state.js";
-import { esc, cssUrl, link } from "./dom.js";
+import { esc, cssUrl, link, isMobile } from "./dom.js";
 import { slugs } from "./slugs.js";
 import {
   card,
@@ -151,16 +151,17 @@ function projectView(slug) {
 export var views = {
   hjem: function () {
     var h = D.hero,
+      imgs = heroImages(h, isMobile()), // phones get each slide's mobile version, where it has one
       a = D.about,
       s = D.services,
       q = D.quote;
     return (
       '<div class="w"><div class="hero' +
-      (heroImages(h).length ? " has-img" : "") +
+      (imgs.length ? " has-img" : "") +
       '">' +
-      (heroImages(h).length
+      (imgs.length
         ? '<div class="hero-clip"><div class="hero-bg" data-src="' +
-          esc(heroImages(h)[0]) +
+          esc(imgs[0]) +
           '" data-interval="' +
           esc(h.interval) +
           '" style="--zoom:' +
@@ -170,7 +171,7 @@ export var views = {
             : 5) +
             1.5) +
           's">' +
-          heroImages(h)
+          imgs
             .map(function (u, i) {
               // A video plays muted and on a loop, like a moving photo.
               return isVideo(u)

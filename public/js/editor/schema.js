@@ -7,7 +7,12 @@ export var DRAFT = "site-editor-draft"; // browser storage key for unsaved chang
 export var VIDEO = {
   maxMB: 25,
   types: ["video/mp4", "video/webm"],
-  paths: ["hero.image", "hero.images.image"], // the only fields that accept a video
+  paths: [
+    "hero.image",
+    "hero.mobileImage",
+    "hero.images.image",
+    "hero.images.mobileImage",
+  ], // the only fields that accept a video
 };
 export var IMAGE = { maxPx: 1600, quality: 0.85 }; // uploads are shrunk to this many pixels on the longest side
 export var PREVIEW_DELAY_MS = 150; // wait this long after typing before the preview updates
@@ -45,6 +50,7 @@ export var LABELS = {
   href: "Link",
   paragraphs: "Paragraphs",
   image: "Image",
+  mobileImage: "Mobile version",
   imageAlt: "Image description",
   items: "Items",
   intro: "Intro text",
@@ -134,6 +140,10 @@ export var HINTS = {
     "The first photo or short video in the front-page banner. A video plays muted on a loop (MP4 or WebM, max 25 MB; about 10\u201315 seconds at 1080p works well).",
   "hero.images.image":
     "Another banner photo or short video. It fades in after the one before it.",
+  "hero.mobileImage":
+    "Optional. What phones (screens up to 720 px wide) show instead of banner image 1, e.g. a taller video. Leave empty to use the same file everywhere.",
+  "hero.images.mobileImage":
+    "Optional. What phones show instead of this banner photo or video. Leave empty to use the same file everywhere.",
   "about.image": "The portrait shown next to the About text.",
   "portfolio.items.text":
     "Short line shown on this project\u2019s card in the portfolio list. It is not shown on the project\u2019s own page.",
@@ -164,7 +174,7 @@ export var CHOICES = {
 export var TEMPLATES = {
   "portfolio.items.gallery": { image: "", title: "", caption: "", link: "" },
   "portfolio.items.videos": { url: "" },
-  "hero.images": { image: "" },
+  "hero.images": { image: "", mobileImage: "" },
   "services.items": { title: "", text: "", image: "", color: "" },
   "portfolio.items": {
     title: "",
@@ -186,7 +196,7 @@ export var TEMPLATES = {
 // (When you add a new field to data.js, add it here too.)
 export var DEFAULTS = {
   brand: { faviconLight: "", faviconDark: "" },
-  hero: { images: [], interval: "5" },
+  hero: { mobileImage: "", images: [], interval: "5" },
   portfolio: {
     backLabelHome: "\u2190 Hjem",
     backLabel: "\u2190 Portef\u00f8lje",
@@ -208,7 +218,7 @@ export var HIDE = { "portfolio.items.href": 1 }; // old field, no longer used
 
 // Display order of fields inside a section (the database returns keys in its own order).
 export var ORDER = {
-  hero: ["title", "text", "image", "images", "interval", "cta"],
+  hero: ["title", "text", "image", "mobileImage", "images", "interval", "cta"],
   portfolio: [
     "title",
     "intro",

@@ -1,8 +1,9 @@
 // Which page is showing: reads the address, draws the page, and keeps links inside the site from reloading it.
 import { D, setFromHome } from "./state.js";
-import { $ } from "./dom.js";
+import { $, phoneQuery } from "./dom.js";
 import { slugs } from "./slugs.js";
 import { views } from "./views.js";
+import { heroDiffers } from "./templates.js";
 import { setMenu } from "./shell.js";
 import { lbClose } from "./viewer.js";
 import { bindForm } from "./contact.js";
@@ -80,6 +81,11 @@ export function initRouter() {
   window.addEventListener("popstate", function () {
     route();
   });
+  // Turning a phone sideways (or resizing past the phone width) swaps the banner files, if they differ.
+  if (phoneQuery.addEventListener)
+    phoneQuery.addEventListener("change", function () {
+      if (lastId === "hjem" && heroDiffers(D.hero)) route(true);
+    });
   // Links inside the site change the address without reloading the page.
   document.addEventListener("click", function (e) {
     if (

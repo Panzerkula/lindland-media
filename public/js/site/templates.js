@@ -84,14 +84,22 @@ export function isVideo(u) {
 }
 
 // All banner photos, in order: the "image" field first, then the extra "images" list.
-export function heroImages(h) {
-  return [h.image]
+// The banner's photos and videos. On a phone, a slide's "mobile version" (if it has one) replaces its normal file.
+export function heroImages(h, mobile) {
+  var pick = function (normal, small) {
+    return (mobile && small) || normal;
+  };
+  return [pick(h.image, h.mobileImage)]
     .concat(
       (h.images || []).map(function (o) {
-        return o && o.image;
+        return o && pick(o.image, o.mobileImage);
       }),
     )
     .filter(Boolean);
+}
+// Does the banner look different on a phone? (If not, switching between phone and desktop width needs no redraw.)
+export function heroDiffers(h) {
+  return heroImages(h, true).join("|") !== heroImages(h, false).join("|");
 }
 
 // ---------- video embeds ----------

@@ -26,5 +26,13 @@ export function link(h) {
   return h === "" || h === "hjem" ? "/" : "/" + h;
 }
 
+// Phone-width screens: the same width the stylesheet uses for its mobile layout.
+export var phoneQuery = window.matchMedia
+  ? matchMedia("(max-width: 720px)")
+  : { matches: false };
+export function isMobile() {
+  return phoneQuery.matches;
+}
+
 export var reduceMotion =
   window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
