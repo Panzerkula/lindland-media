@@ -78,6 +78,11 @@ export function section(cls, inner) {
   );
 }
 
+// A banner entry can be a short video (MP4 or WebM) instead of a photo.
+export function isVideo(u) {
+  return /\.(mp4|webm)(\?|#|$)|^data:video\//i.test(String(u || ""));
+}
+
 // All banner photos, in order: the "image" field first, then the extra "images" list.
 export function heroImages(h) {
   return [h.image]

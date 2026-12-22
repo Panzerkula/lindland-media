@@ -1,6 +1,6 @@
 // Image upload (shrunk in the browser first) and the media library.
 import { $, el, btn } from "./util.js";
-import { IMAGE } from "./schema.js";
+import { IMAGE, VIDEO } from "./schema.js";
 import { ONLINE } from "./state.js";
 import { status } from "./preview.js";
 import { showLogin } from "./login.js";
@@ -41,34 +41,61 @@ export function blobToDataURL(b) {
     r.readAsDataURL(b);
   });
 }
-export function uploadFile(file) {
+export function uploadFile(file, allowVideo) {
   // -> Promise<url>
-  return resizeToBlob(file).then(function (blob) {
-    if (!ONLINE) return blobToDataURL(blob);
-    return fetch("/api/media", {
-      method: "POST",
-      headers: { "Content-Type": blob.type },
-      body: blob,
-    }).then(function (r) {
-      if (r.status === 401) {
-        showLogin();
-        throw new Error("login");
-      }
-      return r.json().then(function (j) {
-        if (!r.ok) throw new Error(j.error || "Upload failed");
-        return j.url;
+  var video = /^video\//.test(file.type);
+  if (video) {
+    if (!allowVideo)
+      return Promise.reject(
+        new Error("Videos can only be used in the front-page banner."),
+      );
+    if (!ONLINE)
+      return Promise.reject(
+        new Error("Videos can only be uploaded in the online editor."),
+      );
+    if (VIDEO.types.indexOf(file.type) < 0)
+      return Promise.reject(new Error("Use an MP4 or WebM video."));
+    if (file.size > VIDEO.maxMB * 1048576)
+      return Promise.reject(
+        new Error(
+          "That video is " +
+            Math.round(file.size / 1048576) +
+            " MB; the limit is " +
+            VIDEO.maxMB +
+            " MB. Shorten or compress it first (e.g. 1080p, 10\u201315 seconds, no sound).",
+        ),
+      );
+  }
+  return (video ? Promise.resolve(file) : resizeToBlob(file)).then(
+    function (blob) {
+      if (!ONLINE) return blobToDataURL(blob);
+      return fetch("/api/media", {
+        method: "POST",
+        headers: { "Content-Type": blob.type },
+        body: blob,
+      }).then(function (r) {
+        if (r.status === 401) {
+          showLogin();
+          throw new Error("login");
+        }
+        return r.json().then(function (j) {
+          if (!r.ok) throw new Error(j.error || "Upload failed");
+          return j.url;
+        });
       });
-    });
-  });
+    },
+  );
 }
-export function pickAndUpload(onUrl) {
+export function pickAndUpload(onUrl, allowVideo) {
   var f = el("input");
   f.type = "file";
-  f.accept = "image/*";
+  f.accept = allowVideo ? "image/*," + VIDEO.types.join(",") : "image/*";
   f.onchange = function () {
     if (!f.files[0]) return;
-    status("Uploading…");
-    uploadFile(f.files[0])
+    status(
+      /^video\//.test(f.files[0].type) ? "Uploading video…" : "Uploading…",
+    );
+    uploadFile(f.files[0], allowVideo)
       .then(onUrl)
       .catch(function (e) {
         if (e.message !== "login") alert(e.message || "Upload failed");
@@ -79,9 +106,11 @@ export function pickAndUpload(onUrl) {
 }
 
 // ---- media library (online only) ----
-var libTarget = null;
-export function openLibrary(onPick) {
+var libTarget = null,
+  libVideo = false;
+export function openLibrary(onPick, allowVideo) {
   libTarget = onPick || null;
+  libVideo = !!allowVideo;
   $("lib").hidden = false;
   refreshLibrary();
 }
@@ -100,9 +129,17 @@ export function refreshLibrary() {
       if (!list.length)
         g.appendChild(el("div", "hint", "No images yet. Click Upload."));
       list.forEach(function (m) {
+        var vid = /^video\//.test(m.mime);
+        // Picking for a photo field: videos are hidden (they only fit the banner).
+        if (vid && libTarget && !libVideo) return;
         var box = el("div", "m"),
-          img = el("img");
-        img.src = m.url;
+          img = el(vid ? "video" : "img");
+        if (vid) {
+          img.muted = true;
+          img.preload = "metadata";
+          img.setAttribute("playsinline", "");
+          img.src = m.url + "#t=0.1";
+        } else img.src = m.url;
         img.alt = "";
         if (libTarget)
           img.onclick = function () {
@@ -110,12 +147,25 @@ export function refreshLibrary() {
             $("lib").hidden = true;
           };
         var row = el("div");
-        row.appendChild(el("span", 0, Math.round(m.size / 1024) + " KB"));
+        row.appendChild(
+          el(
+            "span",
+            0,
+            (vid ? "Video, " : "") +
+              (m.size > 1048576
+                ? (m.size / 1048576).toFixed(1) + " MB"
+                : Math.round(m.size / 1024) + " KB"),
+          ),
+        );
         row.appendChild(
           btn("Delete", "d s", function () {
             if (
               confirm(
-                "Delete this image? Any place using it will show a broken image.",
+                "Delete this " +
+                  (vid ? "video" : "image") +
+                  "? Any place using it will show a broken " +
+                  (vid ? "video" : "image") +
+                  ".",
               )
             )
               fetch("/api/media/" + m.id, { method: "DELETE" }).then(
@@ -139,7 +189,7 @@ $("lu").onchange = function () {
   files
     .reduce(function (p, f) {
       return p.then(function () {
-        return uploadFile(f);
+        return uploadFile(f, true);
       });
     }, Promise.resolve())
     .then(function () {

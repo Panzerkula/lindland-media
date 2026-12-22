@@ -50,6 +50,12 @@ module.exports = {
       maxBytes: "6mb",
       types: ["image/jpeg", "image/png", "image/webp", "image/gif"],
     },
+    // Short banner videos (front page only). They are stored in the database like photos, so keep them small.
+    video: {
+      maxBytes: "25mb",
+      types: ["video/mp4", "video/webm"],
+      ext: { "video/mp4": ".mp4", "video/webm": ".webm" },
+    },
     listSize: 300, // messages and library images shown in the editor
     contact: {
       perHour: 5, // per visitor

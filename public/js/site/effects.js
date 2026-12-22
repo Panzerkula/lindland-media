@@ -1,5 +1,6 @@
 // Motion and image loading: page swipe, fade-in while scrolling, banner slideshow, photo fade-in, gallery rows.
 import { $, reduceMotion } from "./dom.js";
+import { isVideo } from "./templates.js";
 
 // Swipe direction between pages follows the order of the menu.
 // Moving to a page further right in the menu: new content slides in from the right (and vice versa).
@@ -26,6 +27,30 @@ var io = null,
 var preloaded = {};
 export function preload(url) {
   if (preloaded[url]) return preloaded[url];
+  if (isVideo(url))
+    // A video counts as ready once its first frame is known (the browser fetches the rest as it plays).
+    return (preloaded[url] = new Promise(function (resolve) {
+      var v = document.createElement("video"),
+        t = setTimeout(function () {
+          done(false);
+        }, 8000);
+      function done(ok) {
+        clearTimeout(t);
+        if (!ok) delete preloaded[url];
+        v.removeAttribute("src");
+        v.load();
+        resolve(ok);
+      }
+      v.preload = "metadata";
+      v.muted = true;
+      v.onloadeddata = function () {
+        done(true);
+      };
+      v.onerror = function () {
+        done(false);
+      };
+      v.src = url;
+    }));
   return (preloaded[url] = new Promise(function (resolve) {
     var im = new Image(),
       t = setTimeout(function () {
@@ -103,6 +128,11 @@ export function reveal() {
 }
 
 // ---------- banner slideshow (crossfade) ----------
+function playVideo(v, fromStart) {
+  if (fromStart) v.currentTime = 0;
+  var p = v.play();
+  if (p && p.catch) p.catch(function () {}); // the browser may refuse; the first frame stays visible
+}
 var slideTimer = null,
   slideGen = 0;
 export function startSlides() {
@@ -112,7 +142,14 @@ export function startSlides() {
     app = $("app"),
     bg = app.querySelector(".hero-bg");
   var slides = app.querySelectorAll(".hero-slide");
-  if (!bg || slides.length < 2 || reduceMotion) return;
+  // Banner videos: muted, and still (first frame only) for visitors who ask for less motion.
+  if (!bg) return;
+  bg.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduceMotion || !v.closest(".hero-slide.on")) v.pause();
+    else playVideo(v, false);
+  });
+  if (slides.length < 2 || reduceMotion) return;
   var secs = parseFloat(bg.getAttribute("data-interval"));
   secs = secs >= 2 ? Math.min(secs, 60) : 5;
   var n = slides.length,
@@ -134,8 +171,16 @@ export function startSlides() {
         want = (target + 1) % n;
         if (want === cur) want = (want + 1) % n;
         if (!ok) return; // broken photo: skip it
-        slides[cur].classList.remove("on");
+        var prev = slides[cur];
+        prev.classList.remove("on");
         slides[target].classList.add("on");
+        var v = slides[target].querySelector("video");
+        if (v) playVideo(v, true);
+        setTimeout(function () {
+          // stop the old video once it has faded out
+          var pv = prev.querySelector("video");
+          if (pv && !prev.classList.contains("on")) pv.pause();
+        }, 1400);
         cur = target;
       });
     }, secs * 1000);

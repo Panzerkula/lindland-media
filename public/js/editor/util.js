@@ -44,3 +44,8 @@ export function fillMissing(t, d) {
   });
   return t;
 }
+
+// Is this address a video (an uploaded MP4/WebM, or an embedded one)?
+export function isVideo(u) {
+  return /\.(mp4|webm)(\?|#|$)|^data:video\//i.test(String(u || ""));
+}

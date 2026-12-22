@@ -9,6 +9,7 @@ import {
   heroImages,
   videoHtml,
   isExternal,
+  isVideo,
 } from "./templates.js";
 
 function projectView(slug) {
@@ -165,15 +166,24 @@ export var views = {
           '">' +
           heroImages(h)
             .map(function (u, i) {
-              return (
-                '<div class="hero-slide' +
-                (i ? "" : " on") +
-                '" data-src="' +
-                esc(u) +
-                '" style="--hero-img:' +
-                esc(cssUrl(u)) +
-                '"></div>'
-              );
+              // A video plays muted and on a loop, like a moving photo.
+              return isVideo(u)
+                ? '<div class="hero-slide' +
+                    (i ? "" : " on") +
+                    '" data-src="' +
+                    esc(u) +
+                    '"><video src="' +
+                    esc(u) +
+                    '" muted loop playsinline preload="' +
+                    (i ? "metadata" : "auto") +
+                    '" aria-hidden="true"></video></div>'
+                : '<div class="hero-slide' +
+                    (i ? "" : " on") +
+                    '" data-src="' +
+                    esc(u) +
+                    '" style="--hero-img:' +
+                    esc(cssUrl(u)) +
+                    '"></div>';
             })
             .join("") +
           "</div></div>"

@@ -1,5 +1,5 @@
 // Builds the editing form from the content, section by section.
-import { $, clone, el, btn, cap, fillMissing } from "./util.js";
+import { $, clone, el, btn, cap, fillMissing, isVideo } from "./util.js";
 import {
   SECTIONS,
   VIEW,
@@ -15,6 +15,7 @@ import {
   ORDER,
   FIXED,
   LONG,
+  VIDEO,
 } from "./schema.js";
 import { ONLINE, data } from "./state.js";
 import { changed } from "./preview.js";
@@ -81,12 +82,20 @@ export function field(parent, key, path, label) {
   if (name === "image" || /^(logo|favicon)(Light|Dark)$/.test(name)) {
     var box = el("div", "img");
     if (v) {
-      var pic = el("img");
-      pic.src = v;
+      var pic = el(isVideo(v) ? "video" : "img");
+      if (isVideo(v)) {
+        pic.muted = true;
+        pic.preload = "metadata";
+        pic.setAttribute("playsinline", "");
+        pic.src = v + "#t=0.1";
+      } else pic.src = v;
       box.appendChild(pic);
     }
+    var allowVideo = VIDEO.paths.indexOf(path) >= 0;
     if (v && v.indexOf("data:") === 0)
-      box.appendChild(el("span", "hint", "Embedded photo"));
+      box.appendChild(
+        el("span", "hint", isVideo(v) ? "Embedded video" : "Embedded photo"),
+      );
     else {
       var t = el("input");
       t.type = "text";
@@ -107,13 +116,13 @@ export function field(parent, key, path, label) {
     };
     box.appendChild(
       btn("Upload", "g s", function () {
-        pickAndUpload(set);
+        pickAndUpload(set, allowVideo);
       }),
     );
     if (ONLINE)
       box.appendChild(
         btn("Library", "g s", function () {
-          openLibrary(set);
+          openLibrary(set, allowVideo);
         }),
       );
     if (v)

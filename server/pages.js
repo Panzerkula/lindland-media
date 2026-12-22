@@ -28,8 +28,11 @@ function pageMeta(D, id, slug) {
     ((D.nav || []).find((n) => n.id === pageId) || {}).label || pageId;
   const cats = (D.services && D.services.items) || [],
     items = (D.portfolio && D.portfolio.items) || [];
+  // Link previews need a photo, so the first banner entry that is not a video.
   const hero =
-    (D.hero && (D.hero.image || ((D.hero.images || [])[0] || {}).image)) || "";
+    [(D.hero || {}).image]
+      .concat(((D.hero || {}).images || []).map((o) => o && o.image))
+      .find((u) => u && !/\.(mp4|webm)(\?|#|$)|^data:video\//i.test(u)) || "";
   const logo = brand.logoLight || brand.logoDark || "";
   const catImage = (it, n) => {
     const t = String(it.title || "")

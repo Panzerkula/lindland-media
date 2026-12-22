@@ -3,6 +3,12 @@
 
 // ---- editor settings ----
 export var DRAFT = "site-editor-draft"; // browser storage key for unsaved changes
+// Short banner videos (front page only). Keep in step with LIMITS.video in server/config.js.
+export var VIDEO = {
+  maxMB: 25,
+  types: ["video/mp4", "video/webm"],
+  paths: ["hero.image", "hero.images.image"], // the only fields that accept a video
+};
 export var IMAGE = { maxPx: 1600, quality: 0.85 }; // uploads are shrunk to this many pixels on the longest side
 export var PREVIEW_DELAY_MS = 150; // wait this long after typing before the preview updates
 
@@ -124,9 +130,10 @@ export var HINTS = {
   href: "Where the button goes, e.g. /kontakt (a page on this site) or https://example.com",
   image:
     "Optional. A photo used as the background of the box (the title is shown on top).",
-  "hero.image": "The first photo in the front-page banner.",
+  "hero.image":
+    "The first photo or short video in the front-page banner. A video plays muted on a loop (MP4 or WebM, max 25 MB; about 10\u201315 seconds at 1080p works well).",
   "hero.images.image":
-    "Another banner photo. It fades in after the one before it.",
+    "Another banner photo or short video. It fades in after the one before it.",
   "about.image": "The portrait shown next to the About text.",
   "portfolio.items.text":
     "Short line shown on this project\u2019s card in the portfolio list. It is not shown on the project\u2019s own page.",
