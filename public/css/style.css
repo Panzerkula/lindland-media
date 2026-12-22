@@ -417,7 +417,17 @@ section {
   align-items: flex-start;
 }
 .card h3 {
-  margin: 0 0 4px;
+  margin: 0 0 8px;
+  max-width: 100%;
+}
+.card h3:after {
+  /* the pointed line under card titles, like the one under headings but a little thinner */
+  content: "";
+  display: block;
+  height: 5px; /* thickness at the left end */
+  margin-top: -1px; /* space between the text and the line: higher = more */
+  background: var(--acc);
+  clip-path: polygon(0 0, 100% 0, 2px 100%);
 }
 .card p {
   margin: 0 0 12px;
