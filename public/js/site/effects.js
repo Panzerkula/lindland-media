@@ -36,6 +36,7 @@ export function preload(url) {
         }, 8000);
       function done(ok) {
         clearTimeout(t);
+        v.onloadeddata = v.onerror = null; // (emptying the element below would otherwise count as an error)
         if (!ok) delete preloaded[url];
         v.removeAttribute("src");
         v.load();
@@ -146,6 +147,7 @@ export function startSlides() {
   if (!bg) return;
   bg.querySelectorAll("video").forEach(function (v) {
     v.muted = true;
+    v.loop = slides.length < 2; // in a slideshow a video plays through once, then the banner moves on
     if (reduceMotion || !v.closest(".hero-slide.on")) v.pause();
     else playVideo(v, false);
   });
@@ -155,21 +157,27 @@ export function startSlides() {
   var n = slides.length,
     cur = 0,
     want = 1,
-    busy = false;
+    busy = false,
+    shownAt = 0; // when the current slide came up
   preload(slides[0].getAttribute("data-src")).then(function () {
     // start counting once the first photo is up
     if (gen !== slideGen) return;
     for (var i = 1; i < n; i++) preload(slides[i].getAttribute("data-src")); // warm the cache for the rest
+    shownAt = Date.now();
     slideTimer = setInterval(function () {
       if (gen !== slideGen) return clearInterval(slideTimer);
       if (document.hidden || busy) return;
+      var waited = Date.now() - shownAt;
+      if (waited < secs * 1000) return; // every slide is shown at least this long
+      // A video is never cut off: wait until it has played to its end (but not more than 2 minutes).
+      var cv = slides[cur].querySelector("video");
+      if (cv && !cv.ended && !cv.paused && waited < 120000) return;
       busy = true;
       var target = want;
       preload(slides[target].getAttribute("data-src")).then(function (ok) {
         busy = false;
         if (gen !== slideGen) return;
-        want = (target + 1) % n;
-        if (want === cur) want = (want + 1) % n;
+        want = (target + 1) % n; // (a slide that fails to load is skipped)
         if (!ok) return; // broken photo: skip it
         var prev = slides[cur];
         prev.classList.remove("on");
@@ -182,8 +190,9 @@ export function startSlides() {
           if (pv && !prev.classList.contains("on")) pv.pause();
         }, 1400);
         cur = target;
+        shownAt = Date.now();
       });
-    }, secs * 1000);
+    }, 250);
   });
 }
 
