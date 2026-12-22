@@ -76,12 +76,12 @@
     --sw-x: 0px;
     --sw-sun: 0;
     --sw-moon: 1;
-    --on-acc: #0b1220;
+    --on-acc: #1a120b;
     --bg: #171717;
     --alt: #232323;
     --fg: #ededed;
     --mute: #a6a6a6;
-    --acc: #6aa5e6;
+    --acc: #cc9160; /* desaturated orange */
     --card: #1e1e1e;
     --card-line: #1e1e1e;
     --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
@@ -97,12 +97,12 @@
   --sw-x: 0px;
   --sw-sun: 0;
   --sw-moon: 1;
-  --on-acc: #0b1220;
+  --on-acc: #1a120b;
   --bg: #171717;
   --alt: #232323;
   --fg: #ededed;
   --mute: #a6a6a6;
-  --acc: #6aa5e6;
+  --acc: #cc9160; /* desaturated orange */
   --card: #1e1e1e;
   --card-line: #1e1e1e;
   --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
