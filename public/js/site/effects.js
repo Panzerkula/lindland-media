@@ -164,6 +164,20 @@ function rewind(v) {
     check();
   });
 }
+// How long until the current slide should start fading out, in ms (0 or less = now). A video starts to fade
+// while its last moments are still playing, so it never stands still on its final frame.
+var FADE_MS = 1200, // the same as the opacity transition of .hero-slide in css/style.css
+  TICK_MS = 100; // how often the slideshow checks the time
+function timeLeft(video, waited, photoMs) {
+  if (video && video.ended) return 0;
+  if (!video || video.paused) return photoMs - waited; // a photo, or a video the browser refused to play
+  if (waited > 120000) return 0; // a stuck or very long video: move on after 2 minutes
+  if (!isFinite(video.duration)) return Infinity; // length unknown: wait until it has ended
+  return Math.max(
+    (video.duration - video.currentTime) * 1000 - FADE_MS - TICK_MS,
+    FADE_MS - waited, // (a very short video at least gets to fade in)
+  );
+}
 var slideTimer = null,
   slideGen = 0;
 export function startSlides() {
@@ -192,6 +206,7 @@ export function startSlides() {
     cur = 0,
     want = 1,
     busy = false,
+    warmed = false, // the next slide's video has been made ready
     shownAt = 0; // when the current slide came up
   preload(slides[0].getAttribute("data-src")).then(function () {
     // start counting once the first photo is up
@@ -202,10 +217,19 @@ export function startSlides() {
       if (gen !== slideGen) return clearInterval(slideTimer);
       if (document.hidden || busy) return;
       var waited = Date.now() - shownAt;
-      if (waited < secs * 1000) return; // every slide is shown at least this long
-      // A video is never cut off: wait until it has played to its end (but not more than 2 minutes).
-      var cv = slides[cur].querySelector("video");
-      if (cv && !cv.ended && !cv.paused && waited < 120000) return;
+      var left = timeLeft(
+        slides[cur].querySelector("video"),
+        waited,
+        secs * 1000,
+      );
+      if (left > 0) {
+        // Get the next video ready a few seconds ahead (but not while it may still be fading out itself).
+        if (!warmed && left < 5000 && waited > 1500) {
+          warmed = true;
+          rewind(slides[want].querySelector("video"));
+        }
+        return;
+      }
       busy = true;
       var target = want;
       preload(slides[target].getAttribute("data-src")).then(function (ok) {
@@ -236,9 +260,10 @@ export function startSlides() {
           }, 1400);
           cur = target;
           shownAt = Date.now();
+          warmed = false;
         });
       });
-    }, 250);
+    }, TICK_MS);
   });
 }
 
