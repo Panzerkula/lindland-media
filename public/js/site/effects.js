@@ -130,9 +130,39 @@ export function reveal() {
 
 // ---------- banner slideshow (crossfade) ----------
 function playVideo(v, fromStart) {
-  if (fromStart) v.currentTime = 0;
+  if (fromStart && v.currentTime >= 0.05) v.currentTime = 0; // (a seek to 0 on a video already there blanks its frame)
   var p = v.play();
   if (p && p.catch) p.catch(function () {}); // the browser may refuse; the first frame stays visible
+}
+// A video that has played to its end sits on its last frame. Before its slide fades in, wind it back
+// to the start and wait until the first frame is ready, or the visitor sees the frozen last frame
+// (or nothing) for a moment before the video starts.
+var EVENTS = ["seeked", "loadeddata", "canplay"];
+function rewind(v) {
+  return new Promise(function (done) {
+    if (!v) return done();
+    var t = setTimeout(finish, 2000);
+    function ready() {
+      return v.currentTime < 0.05 && !v.seeking && v.readyState >= 2;
+    }
+    function check() {
+      if (ready()) finish();
+    }
+    function finish() {
+      clearTimeout(t);
+      EVENTS.forEach(function (e) {
+        v.removeEventListener(e, check);
+      });
+      done();
+    }
+    EVENTS.forEach(function (e) {
+      v.addEventListener(e, check);
+    });
+    v.preload = "auto";
+    v.pause();
+    if (v.currentTime >= 0.05) v.currentTime = 0;
+    check();
+  });
 }
 var slideTimer = null,
   slideGen = 0;
@@ -179,22 +209,34 @@ export function startSlides() {
       busy = true;
       var target = want;
       preload(slides[target].getAttribute("data-src")).then(function (ok) {
-        busy = false;
-        if (gen !== slideGen) return;
+        if (gen !== slideGen) {
+          busy = false;
+          return;
+        }
         want = (target + 1) % n; // (a slide that fails to load is skipped)
-        if (!ok) return; // broken photo: skip it
-        var prev = slides[cur];
-        prev.classList.remove("on");
-        slides[target].classList.add("on");
+        if (!ok) {
+          busy = false; // broken photo: skip it
+          return;
+        }
         var v = slides[target].querySelector("video");
-        if (v) playVideo(v, true);
-        setTimeout(function () {
-          // stop the old video once it has faded out
-          var pv = prev.querySelector("video");
-          if (pv && !prev.classList.contains("on")) pv.pause();
-        }, 1400);
-        cur = target;
-        shownAt = Date.now();
+        return rewind(v).then(function () {
+          busy = false;
+          if (gen !== slideGen) return;
+          var prev = slides[cur];
+          prev.classList.remove("on");
+          slides[target].classList.add("on");
+          if (v) playVideo(v, true);
+          setTimeout(function () {
+            // stop the old video once it has faded out, and wind it back ready for its next turn
+            var pv = prev.querySelector("video");
+            if (pv && !prev.classList.contains("on")) {
+              pv.pause();
+              pv.currentTime = 0;
+            }
+          }, 1400);
+          cur = target;
+          shownAt = Date.now();
+        });
       });
     }, 250);
   });
