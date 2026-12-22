@@ -200,12 +200,22 @@ nav a {
   text-decoration: none;
   text-transform: uppercase;
   font-size: 14px;
-  padding: 8px 10px;
-  border-bottom: 2px solid transparent;
+  padding: 8px 10px 10px;
+  position: relative;
 }
 nav a.on {
   color: var(--fg);
-  border-color: var(--acc);
+}
+nav a.on:after {
+  /* the pointed line under the current page, like the one under headings but thinner */
+  content: "";
+  position: absolute;
+  left: 10px; /* the same as the padding above, so the line is as wide as the text */
+  right: 10px;
+  bottom: 4px;
+  height: 4px; /* thickness at the left end */
+  background: var(--acc);
+  clip-path: polygon(0 0, 100% 0, 1px 100%);
 }
 #th {
   position: relative;
@@ -615,6 +625,9 @@ main {
   }
   #links a.on {
     box-shadow: inset 4px 0 0 var(--acc);
+  }
+  #links a.on:after {
+    display: none; /* the phone menu marks the current page with a bar at the left instead */
   }
 }
 .rv {
