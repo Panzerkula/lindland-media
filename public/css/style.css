@@ -65,6 +65,8 @@
   --card: #fff;
   --card-line: #c3c9d1;
   --card-shadow: 0 8px 22px rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.14);
+  --vig: 0.18; /* how dark the edges of card photos get (0 = no vignette) */
+  --dim: 1; /* brightness of card photos (1 = as uploaded) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -83,6 +85,8 @@
     --card: #1e1e1e;
     --card-line: #1e1e1e;
     --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    --vig: 0.4;
+    --dim: 0.85;
     color-scheme: dark;
   }
 }
@@ -102,6 +106,8 @@
   --card: #1e1e1e;
   --card-line: #1e1e1e;
   --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  --vig: 0.4;
+  --dim: 0.85;
   color-scheme: dark;
 }
 *,
@@ -361,6 +367,21 @@ section {
 }
 .ph.photo img.on {
   opacity: 1;
+}
+.ph.photo img {
+  filter: brightness(var(--dim));
+}
+.ph.photo:after {
+  /* vignette: the edges of the photo fade towards black */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 50%,
+    rgba(0, 0, 0, var(--vig)) 100%
+  );
 }
 .card img {
   width: 100%;
