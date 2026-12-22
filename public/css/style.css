@@ -777,6 +777,9 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   .hero h1 {
     font-size: 28px;
   }
+  .two .ph {
+    flex: 1 1 100%; /* the About portrait is as wide as the banner above it */
+  }
   .pf-gallery {
     --rh: 150px;
     gap: 6px;
