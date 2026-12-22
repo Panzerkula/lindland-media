@@ -5,6 +5,30 @@
   --mute: #5b6472;
   --acc: #1a4f8a;
   --line: #d5d9df;
+  --on-acc: #fff; /* text on coloured buttons */
+  --field: #fff; /* text boxes and outlined buttons */
+  --item: #fafbfc; /* boxes inside a section */
+  --help: #eaf2fb;
+  --help-line: #c5d9ef;
+  --red: #b3261e;
+  --green: #1b6e3a;
+  --thumb: #8b9099; /* behind small pictures: grey, so both white and black logos can be seen */
+}
+:root[data-theme="dark"] {
+  --bg: #171717;
+  --card: #1e1e1e;
+  --fg: #ededed;
+  --mute: #a6a6a6;
+  --acc: #e5b65f; /* the same as in css/style.css */
+  --line: #3a3a3a;
+  --on-acc: #1a120b;
+  --field: #141414;
+  --item: #252525;
+  --help: #29241a;
+  --help-line: #4a3f28;
+  --red: #f29b94;
+  --green: #7fcf9d;
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -23,11 +47,11 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: #fff;
+  background: var(--card);
   border-bottom: 1px solid var(--line);
   padding: 10px 16px;
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -35,13 +59,17 @@ body {
   font-size: 18px;
   margin: 0 auto 0 0;
 }
+.top button {
+  padding: 6px 10px; /* a little smaller, so all of them fit on one line on a laptop */
+  font-size: 14px;
+}
 .top small {
   color: var(--mute);
 }
 button,
 .btn {
   background: var(--acc);
-  color: #fff;
+  color: var(--on-acc);
   border: 0;
   border-radius: 4px;
   padding: 8px 14px;
@@ -49,7 +77,7 @@ button,
   font: inherit;
 }
 button.g {
-  background: #fff;
+  background: var(--field);
   color: var(--acc);
   border: 1px solid var(--acc);
 }
@@ -58,13 +86,13 @@ button.s {
   font-size: 13px;
 }
 button.d {
-  background: #fff;
-  color: #b3261e;
-  border: 1px solid #b3261e;
+  background: var(--field);
+  color: var(--red);
+  border: 1px solid var(--red);
 }
 .help {
-  background: #eaf2fb;
-  border-bottom: 1px solid #c5d9ef;
+  background: var(--help);
+  border-bottom: 1px solid var(--help-line);
   padding: 10px 16px;
   font-size: 14px;
 }
@@ -126,7 +154,8 @@ legend {
   border: 1px solid var(--line);
   border-radius: 4px;
   font: inherit;
-  background: #fff;
+  background: var(--field);
+  color: var(--fg);
 }
 .f textarea {
   min-height: 90px;
@@ -142,7 +171,7 @@ legend {
   border-radius: 6px;
   padding: 8px 10px;
   margin: 10px 0;
-  background: #fafbfc;
+  background: var(--item);
 }
 .item > .h {
   display: flex;
@@ -162,6 +191,7 @@ legend {
 .img img,
 .img video {
   height: 56px;
+  background: var(--thumb);
   border-radius: 4px;
   border: 1px solid var(--line);
 }
@@ -171,7 +201,7 @@ legend {
   height: calc(100vh - 80px);
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   overflow: hidden;
 }
 .pv iframe {
@@ -193,7 +223,7 @@ legend {
   display: none;
 }
 .login form {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 24px;
@@ -209,9 +239,11 @@ legend {
   border: 1px solid var(--line);
   border-radius: 4px;
   font: inherit;
+  background: var(--field);
+  color: var(--fg);
 }
 .err {
-  color: #b3261e;
+  color: var(--red);
   font-size: 14px;
   min-height: 20px;
 }
@@ -226,7 +258,7 @@ legend {
   padding: 16px;
 }
 .modal .box {
-  background: #fff;
+  background: var(--card);
   border-radius: 8px;
   width: min(900px, 100%);
   max-height: 85vh;
@@ -254,13 +286,14 @@ legend {
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
-  background: #fafbfc;
+  background: var(--item);
 }
 .lib .m img,
 .lib .m video {
   width: 100%;
   height: 100px;
   object-fit: cover;
+  background: var(--thumb);
   display: block;
   cursor: pointer;
 }
@@ -307,6 +340,8 @@ legend {
   border: 1px solid var(--line);
   border-radius: 4px;
   font: inherit;
+  background: var(--field);
+  color: var(--fg);
   width: 100%;
   box-sizing: border-box;
 }
@@ -315,7 +350,7 @@ legend {
   font-size: 13px;
 }
 .ub .ok {
-  color: #1b6e3a;
+  color: var(--green);
   font-size: 14px;
   min-height: 20px;
 }

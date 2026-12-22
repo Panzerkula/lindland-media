@@ -12,6 +12,20 @@
       href="img/favicon-dark.png"
       media="(prefers-color-scheme: dark)"
     />
+    <script>
+      // Light or dark mode, set before anything is drawn (see js/editor/theme.js).
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem("site-editor-theme");
+        } catch (e) {}
+        if (t !== "dark" && t !== "light")
+          t = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
     <link rel="stylesheet" href="css/admin.css" />
     <link rel="modulepreload" href="js/editor/main.js" />
     <link rel="modulepreload" href="js/editor/util.js" />
@@ -26,6 +40,7 @@
     <link rel="modulepreload" href="js/editor/accounts.js" />
     <link rel="modulepreload" href="js/editor/inbox.js" />
     <link rel="modulepreload" href="js/editor/session.js" />
+    <link rel="modulepreload" href="js/editor/theme.js" />
   </head>
   <body>
     <div class="login" id="login" hidden>
@@ -92,6 +107,7 @@
       <button class="g" id="usersbtn" hidden>Users</button>
       <button class="g" id="pwbtn" hidden>My password</button>
       <button class="g" id="bk" hidden>Download backup</button>
+      <button class="g" id="theme">Dark mode</button>
       <button class="g" id="reset">Discard changes</button>
       <button id="save">Save</button>
       <button class="g" id="out" hidden>Log out</button>
