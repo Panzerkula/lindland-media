@@ -114,7 +114,9 @@ export function pickAndUpload(onUrl, allowVideo) {
 // ---- media library (online only) ----
 var libTarget = null,
   libVideo = false;
-export function openLibrary(onPick, allowVideo) {
+// where = what the picture is for, shown at the top ("Webutvikling › Photo 2 › Image").
+export function openLibrary(onPick, allowVideo, where) {
+  $("libt").textContent = where ? "Choose for: " + where : "Media library";
   libTarget = onPick || null;
   libVideo = !!allowVideo;
   $("lib").hidden = false;

@@ -15,11 +15,16 @@ import {
   ORDER,
   FIXED,
   LONG,
+  PATH_LABELS,
+  FOLD,
+  GROUPS,
+  CARDS_ONLY,
   VIDEO,
 } from "./schema.js";
 import { ONLINE, data } from "./state.js";
 import { changed } from "./preview.js";
 import { pickAndUpload, openLibrary } from "./media.js";
+import { slugs } from "../site/slugs.js";
 
 export function normalize(d) {
   delete d.blog; // the blog page was removed
@@ -64,7 +69,37 @@ export function tmpl(path, sample) {
   }
   return "";
 }
-var open = {};
+var open = {}; // which sections are open
+var openItems = new WeakSet(); // which folded entries (projects, photos ...) are open
+// Texts that repeat a title typed elsewhere in the form (entry headings, "where am I" lines).
+var live = [];
+function keepFresh(fn) {
+  live.push(fn);
+  fn();
+}
+function refresh() {
+  live.forEach(function (fn) {
+    fn();
+  });
+}
+// The entries around the field being built, e.g. [Webutvikling, Photo 2]: functions that return the name.
+var trail = [];
+function whereNow(names) {
+  return names
+    .map(function (f) {
+      return f();
+    })
+    .join(" \u203a ");
+}
+// Ask the preview to show a page of the site.
+function showInPreview(path) {
+  try {
+    $("pv").contentWindow.postMessage(
+      { type: "site-nav", path: path },
+      location.origin,
+    );
+  } catch (e) {}
+}
 // ---- form builder ----
 export function field(parent, key, path, label) {
   if (HIDE[path]) return document.createDocumentFragment();
@@ -79,8 +114,7 @@ export function field(parent, key, path, label) {
     return fs;
   }
   var name = typeof key === "number" ? "" : key;
-  if (path === "hero.image") label = "Banner image 1 (front page)";
-  if (path === "hero.mobileImage") label = "Banner image 1: mobile version";
+  label = PATH_LABELS[path] || label;
   var f = el("div", "f");
   f.appendChild(el("label", 0, label || LABELS[name] || cap(String(name))));
   if (
@@ -88,7 +122,34 @@ export function field(parent, key, path, label) {
     name === "mobileImage" ||
     /^(logo|favicon|image)(Light|Dark)$/.test(name)
   ) {
+    var names = trail.slice(),
+      labelText = f.firstChild.textContent;
+    // What this picture belongs to, e.g. "Webutvikling › Photo 2: Nettbutikk › Light mode version".
+    var target = function () {
+      return (names.length ? whereNow(names) + " \u203a " : "") + labelText;
+    };
+    f.classList.add("pic");
+    if (names.length) {
+      var where = el("div", "where");
+      f.insertBefore(where, f.firstChild);
+      keepFresh(function () {
+        where.textContent = whereNow(names);
+      });
+    }
     var box = el("div", "img");
+    // The small picture gets the background it will have on the site.
+    if (/Light$/.test(name)) box.classList.add("on-light");
+    if (/Dark$/.test(name)) box.classList.add("on-dark");
+    if (!v)
+      box.appendChild(
+        el(
+          "span",
+          "none",
+          /^image(Light|Dark)$|^mobileImage$/.test(name)
+            ? "Same as main image"
+            : "No image",
+        ),
+      );
     if (v) {
       var pic = el(isVideo(v) ? "video" : "img");
       if (isVideo(v)) {
@@ -130,7 +191,7 @@ export function field(parent, key, path, label) {
     if (ONLINE)
       box.appendChild(
         btn("Library", "g s", function () {
-          openLibrary(set, allowVideo);
+          openLibrary(set, allowVideo, target());
         }),
       );
     if (v)
@@ -139,6 +200,9 @@ export function field(parent, key, path, label) {
           set("");
         }),
       );
+    box.querySelectorAll("button").forEach(function (b) {
+      b.title = b.textContent + ": " + target();
+    });
     f.appendChild(box);
   } else if (CHOICES[name]) {
     var sel = el("select");
@@ -150,6 +214,7 @@ export function field(parent, key, path, label) {
     });
     sel.onchange = function () {
       parent[key] = sel.value;
+      if (name === "galleryStyle") rebuild(); // other fields for each photo
       changed();
     };
     f.appendChild(sel);
@@ -161,6 +226,7 @@ export function field(parent, key, path, label) {
     if (name === "id") inp.readOnly = true;
     inp.oninput = function () {
       parent[key] = inp.value;
+      refresh();
       changed();
     };
     f.appendChild(inp);
@@ -174,18 +240,60 @@ export function list(parent, key, path, label) {
   var arr = parent[key],
     wrap = el("fieldset"),
     fixed = FIXED[path];
-  wrap.appendChild(el("legend", 0, label || LABELS[key] || cap(key)));
+  wrap.appendChild(
+    el("legend", 0, PATH_LABELS[path] || label || LABELS[key] || cap(key)),
+  );
   if (!arr.length) wrap.appendChild(el("div", "hint", "Nothing here yet."));
   arr.forEach(function (item, i) {
-    var box = el("div", "item"),
-      h = el("div", "h");
-    var title =
-      (item &&
-        typeof item === "object" &&
-        (item.title || item.label || item.caption || item.url)) ||
-      (typeof item === "string" ? item.slice(0, 30) : "") ||
-      (ITEM_NAME[path] || "Item") + " " + (i + 1);
-    h.appendChild(el("b", 0, i + 1 + ". " + title));
+    var fold = FOLD[path],
+      box = el(fold ? "details" : "div", "item"),
+      h = el(fold ? "summary" : "div", "h"),
+      name = el("b");
+    var title = function () {
+      return (
+        (item &&
+          typeof item === "object" &&
+          (item.title || item.label || item.caption || item.url)) ||
+        (typeof item === "string" ? item.slice(0, 30) : "")
+      );
+    };
+    if (fold) {
+      box.classList.add("fold", "k-" + fold.toLowerCase());
+      box.open = openItems.has(item);
+      h.appendChild(el("span", "tag", fold + " " + (i + 1)));
+      if (item.image && !isVideo(item.image)) {
+        var mini = el("img", "mini");
+        mini.src = item.image;
+        mini.alt = "";
+        h.appendChild(mini);
+      }
+      box.addEventListener("toggle", function () {
+        var opened = box.open && !openItems.has(item); // (not when the form is just redrawn)
+        if (box.open) openItems.add(item);
+        else if (box.isConnected) openItems.delete(item);
+        // Show the project being edited. (One that links to another site has no page of its own.)
+        if (opened && path === "portfolio.items" && !item.externalUrl)
+          showInPreview("/portefolje/" + slugs(arr)[arr.indexOf(item)]);
+      });
+    }
+    keepFresh(function () {
+      name.textContent = fold
+        ? title() || "(no title)"
+        : i +
+          1 +
+          ". " +
+          (title() || (ITEM_NAME[path] || "Item") + " " + (i + 1));
+    });
+    h.appendChild(name);
+    if (item && Array.isArray(item.gallery))
+      h.appendChild(
+        el(
+          "span",
+          "hint",
+          item.gallery.length +
+            (item.gallery.length === 1 ? " photo" : " photos"),
+        ),
+      );
     if (!fixed) {
       h.appendChild(
         btn("↑", "g s", function () {
@@ -207,7 +315,13 @@ export function list(parent, key, path, label) {
       );
       h.appendChild(
         btn("Delete", "d s", function () {
-          if (confirm("Delete this item?")) {
+          if (
+            confirm(
+              "Delete " +
+                (title() ? "\u201c" + title() + "\u201d" : "this item") +
+                "?",
+            )
+          ) {
             arr.splice(i, 1);
             rebuild();
             changed();
@@ -216,20 +330,46 @@ export function list(parent, key, path, label) {
       );
     }
     box.appendChild(h);
-    if (item && typeof item === "object")
-      keysOf(path, item).forEach(function (k) {
-        box.appendChild(field(item, k, path + "." + k));
+    if (item && typeof item === "object") {
+      trail.push(function () {
+        var kind = (fold || ITEM_NAME[path] || "Item") + " " + (i + 1);
+        return title() ? kind + ": " + title() : kind;
       });
-    else box.appendChild(field(arr, i, path + "." + i, "Text"));
+      var keys = keysOf(path, item).filter(function (k) {
+        return !(
+          path === "portfolio.items.gallery" &&
+          parent.galleryStyle !== "cards" &&
+          CARDS_ONLY[k]
+        );
+      });
+      var add = function (k) {
+        keys.splice(keys.indexOf(k), 1);
+        box.appendChild(field(item, k, path + "." + k));
+      };
+      (GROUPS[path] || []).forEach(function (g) {
+        box.appendChild(el("h4", "group", g[0]));
+        g[1].forEach(function (k) {
+          if (keys.indexOf(k) >= 0) add(k);
+        });
+      });
+      keys.slice().forEach(add);
+      trail.pop();
+    } else box.appendChild(field(arr, i, path + "." + i, "Text"));
     wrap.appendChild(box);
   });
   if (!fixed)
     wrap.appendChild(
-      btn("+ Add", "g", function () {
-        arr.push(tmpl(path, arr[0]));
-        rebuild();
-        changed();
-      }),
+      btn(
+        ("+ Add " + (FOLD[path] || "").toLowerCase()).trim(),
+        "g",
+        function () {
+          var added = tmpl(path, arr[0]);
+          arr.push(added);
+          if (FOLD[path]) openItems.add(added); // start with the new entry open
+          rebuild();
+          changed();
+        },
+      ),
     );
   return wrap;
 }
@@ -238,6 +378,7 @@ export function rebuild() {
   var form = $("form"),
     y = window.scrollY;
   form.innerHTML = "";
+  live = [];
   Object.keys(data).forEach(function (k) {
     var d = el("details", "sec");
     if (open[k]) d.open = true;
@@ -255,17 +396,8 @@ export function rebuild() {
       // Redrawing the form re-opens sections that were open already; only a newly opened one moves the preview.
       var opened = d.open && !open[k];
       open[k] = d.open;
-      if (opened && VIEW[k]) {
-        try {
-          $("pv").contentWindow.postMessage(
-            {
-              type: "site-nav",
-              path: VIEW[k] === "hjem" ? "/" : "/" + VIEW[k],
-            },
-            location.origin,
-          );
-        } catch (e) {}
-      }
+      if (opened && VIEW[k])
+        showInPreview(VIEW[k] === "hjem" ? "/" : "/" + VIEW[k]);
     });
     form.appendChild(d);
   });

@@ -113,6 +113,35 @@ export var LABELS = {
   notFoundText: "Page not found: text",
   contactIntro: "Contact page description starts with",
 };
+// Names for one exact spot; these win over the general names above.
+export var PATH_LABELS = {
+  "hero.image": "Banner image 1 (front page)",
+  "hero.mobileImage": "Banner image 1: mobile version",
+  "services.items": "Services",
+  "services.items.image": "Card photo (front page and portfolio page)",
+  "portfolio.items": "Projects",
+  "portfolio.items.image": "Top photo of the project page",
+  "portfolio.items.gallery": "Photos on the project page",
+};
+// Lists whose entries fold up. The name is shown as a tag on each entry.
+export var FOLD = {
+  "services.items": "Service",
+  "portfolio.items": "Project",
+  "portfolio.items.gallery": "Photo",
+};
+// Headings between the fields of an entry: [heading, fields]. Fields not named here come last.
+export var GROUPS = {
+  "portfolio.items": [
+    ["Name and card", ["title", "text", "color", "externalUrl"]],
+    [
+      "The project\u2019s own page",
+      ["slug", "image", "body", "videos", "linkLabel", "linkUrl"],
+    ],
+    ["Photos", ["galleryStyle", "gallery"]],
+  ],
+};
+// Photo fields that only do something in the "Cards" photo style; hidden for the mosaic.
+export var CARDS_ONLY = { title: 1, link: 1, imageLight: 1, imageDark: 1 };
 export var HINTS = {
   faviconLight:
     "The little icon in the browser tab, used when the visitor\u2019s browser is in light mode. Square image, at least 256 px; a PNG with a transparent background works best. Trim away empty space around the logo so it stays readable at 16 px.",
@@ -151,7 +180,9 @@ export var HINTS = {
   "portfolio.items.text":
     "Short line shown on this project\u2019s card in the portfolio list. It is not shown on the project\u2019s own page.",
   "portfolio.items.image":
-    "Optional. Background photo of this project\u2019s card in the portfolio list (title on top). Also the wide banner at the top of the project\u2019s own page.",
+    "Optional. The wide photo at the top of this project\u2019s own page. The project\u2019s card uses the photo of the service with the same title (under Services), and only this one if that has none.",
+  "services.items.image":
+    "Optional. Shown on the card on the front page, and on the matching card on the portfolio page.",
   "portfolio.items.gallery.image":
     "A photo on this project\u2019s page. Visitors can click it to see it larger. Uploads are shrunk to " +
     IMAGE.maxPx +
@@ -198,6 +229,7 @@ export var TEMPLATES = {
     slug: "",
     externalUrl: "",
     body: "",
+    galleryStyle: "",
     gallery: [],
     videos: [],
     linkLabel: "",

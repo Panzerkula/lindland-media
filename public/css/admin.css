@@ -182,6 +182,107 @@ legend {
 .item > .h b {
   margin-right: auto;
 }
+/* Entries that fold up: projects, photos and services */
+.fold {
+  padding: 0;
+}
+.fold > :not(summary) {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+.fold > .h {
+  margin: 0;
+  padding: 8px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > .h::-webkit-details-marker {
+  display: none;
+}
+.fold > .h::before {
+  content: "\25B8";
+  color: var(--mute);
+}
+.fold[open] > .h::before {
+  content: "\25BE";
+}
+.fold[open] > .h {
+  border-bottom: 1px solid var(--line);
+}
+.fold > .h b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--line);
+}
+.k-project {
+  border-width: 2px;
+}
+.k-project[open] {
+  border-color: var(--acc);
+}
+.k-project > .h .tag {
+  color: var(--on-acc);
+  background: var(--acc);
+}
+.k-photo {
+  background: var(--card);
+}
+.k-photo[open] {
+  border-left: 4px solid var(--mute);
+}
+.mini {
+  flex: none;
+  width: 40px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 3px;
+  background: var(--thumb);
+}
+.group {
+  margin-top: 18px;
+  margin-bottom: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+/* Every picture field is a box of its own, with what it belongs to at the top */
+.pic {
+  padding: 8px 10px;
+  border: 1px dashed var(--mute);
+  border-radius: 6px;
+}
+.where {
+  font-size: 12px;
+  color: var(--mute);
+}
+.none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 56px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--mute);
+}
+.img.on-light img {
+  background: #d9d9d9;
+}
+.img.on-dark img {
+  background: #232323;
+}
 .img {
   display: flex;
   gap: 10px;
