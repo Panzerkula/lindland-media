@@ -12,6 +12,27 @@ import {
   isVideo,
 } from "./templates.js";
 
+// The picture on a project card. With a separate light or dark mode version, both are in the page
+// and the stylesheet shows the one that fits (the browser only downloads the one that is shown).
+function cardImage(x, alt) {
+  var light = x.imageLight || x.image,
+    dark = x.imageDark || x.image;
+  var img = function (src, cls) {
+    return (
+      "<img" +
+      (cls ? ' class="' + cls + '"' : "") +
+      ' src="' +
+      esc(src) +
+      '" alt="' +
+      esc(alt) +
+      '" loading="lazy">'
+    );
+  };
+  return light === dark
+    ? img(light)
+    : img(light, "only-light") + img(dark, "only-dark");
+}
+
 function projectView(slug) {
   var p = D.portfolio,
     i = slugs(p.items).indexOf(slug);
@@ -78,11 +99,8 @@ function projectView(slug) {
           gal
             .map(function (x) {
               var inner =
-                '<img src="' +
-                esc(x.image) +
-                '" alt="' +
-                esc(x.title || x.caption || it.title) +
-                '" loading="lazy"><div class="t">' +
+                cardImage(x, x.title || x.caption || it.title) +
+                '<div class="t">' +
                 (x.title ? "<h3>" + esc(x.title) + "</h3>" : "") +
                 (x.caption ? "<p>" + esc(x.caption) + "</p>" : "") +
                 "</div>";
@@ -102,6 +120,8 @@ function projectView(slug) {
                     ) +
                     '" data-caption="' +
                     esc(x.title || x.caption || "") +
+                    '" data-full="' +
+                    esc(x.imageDark || x.image) + // the viewer is always dark
                     '">' +
                     inner +
                     "</figure>";

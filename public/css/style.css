@@ -901,6 +901,24 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   box-sizing: border-box;
   padding: 9%; /* margin around the picture: bigger number = smaller picture */
 }
+/* Cards with a light and a dark mode version of the picture show the one that fits. */
+.card .only-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card .only-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .card .only-dark {
+    display: block;
+  }
+}
+:root[data-theme="dark"] .card .only-light {
+  display: none;
+}
+:root[data-theme="dark"] .card .only-dark {
+  display: block;
+}
 .pf-cards figure.card {
   margin: 0;
   cursor: zoom-in;

@@ -148,7 +148,10 @@ export function galleryClicks() {
       figs.map(function (f) {
         var c = f.querySelector("figcaption");
         return {
-          src: f.querySelector("img").getAttribute("src"),
+          // (a card can name another file for the viewer, see cardImage() in views.js)
+          src:
+            f.getAttribute("data-full") ||
+            f.querySelector("img").getAttribute("src"),
           caption: c ? c.textContent : f.getAttribute("data-caption") || "",
         };
       }),

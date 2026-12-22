@@ -86,7 +86,7 @@ export function field(parent, key, path, label) {
   if (
     name === "image" ||
     name === "mobileImage" ||
-    /^(logo|favicon)(Light|Dark)$/.test(name)
+    /^(logo|favicon|image)(Light|Dark)$/.test(name)
   ) {
     var box = el("div", "img");
     if (v) {

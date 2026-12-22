@@ -51,6 +51,8 @@ export var LABELS = {
   paragraphs: "Paragraphs",
   image: "Image",
   mobileImage: "Mobile version",
+  imageLight: "Light mode version",
+  imageDark: "Dark mode version",
   imageAlt: "Image description",
   items: "Items",
   intro: "Intro text",
@@ -154,6 +156,10 @@ export var HINTS = {
     "A photo on this project\u2019s page. Visitors can click it to see it larger. Uploads are shrunk to " +
     IMAGE.maxPx +
     " px on the longest side.",
+  "portfolio.items.gallery.imageLight":
+    "Cards style only. Optional. Shown instead of the image above when the site is in light mode, e.g. a dark version of a white logo.",
+  "portfolio.items.gallery.imageDark":
+    "Cards style only. Optional. Shown instead of the image above when the site is in dark mode, e.g. a light version of a black logo.",
   "portfolio.items.gallery.caption":
     "Optional. Shown when the visitor hovers over the photo, and under it in the full-size view.",
   color: "Colour of the box shown when there is no image",
@@ -173,7 +179,14 @@ export var CHOICES = {
   galleryStyle: { "": "Photo mosaic", cards: "Cards" },
 };
 export var TEMPLATES = {
-  "portfolio.items.gallery": { image: "", title: "", caption: "", link: "" },
+  "portfolio.items.gallery": {
+    image: "",
+    imageLight: "",
+    imageDark: "",
+    title: "",
+    caption: "",
+    link: "",
+  },
   "portfolio.items.videos": { url: "" },
   "hero.images": { image: "", mobileImage: "" },
   "services.items": { title: "", text: "", image: "", color: "" },
@@ -230,7 +243,14 @@ export var ORDER = {
     "items",
   ],
   "services.items": ["title", "text", "image", "color"],
-  "portfolio.items.gallery": ["image", "title", "caption", "link"],
+  "portfolio.items.gallery": [
+    "image",
+    "imageLight",
+    "imageDark",
+    "title",
+    "caption",
+    "link",
+  ],
   "portfolio.items": [
     "title",
     "text",
