@@ -107,7 +107,8 @@ export var LABELS = {
   videoTitle: "Video (screen readers)",
   honeypotLabel: "Hidden spam-trap field",
   locale: "Language code",
-  notFoundTitle: "Page not found",
+  notFoundTitle: "Page not found: heading",
+  notFoundText: "Page not found: text",
   contactIntro: "Contact page description starts with",
 };
 export var HINTS = {

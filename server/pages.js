@@ -47,6 +47,13 @@ function pageMeta(D, id, slug) {
       ) || cats[n];
     return (c && c.image) || it.image || "";
   };
+  if (id === "404")
+    return {
+      title: T.notFoundTitle + " – " + name,
+      desc: (D.ui || {}).notFoundText || "",
+      image: "",
+      status: 404,
+    };
   if (id === "portefolje" && slug) {
     const k = slugsOf(items).indexOf(slug);
     if (k < 0)
@@ -123,7 +130,7 @@ async function sendPage(req, res, next, id, slug) {
     const tags = [
       ...iconTags(req, D.brand),
       m.desc && '<meta name="description" content="' + escHtml(m.desc) + '">',
-      '<link rel="canonical" href="' + escHtml(url) + '">',
+      m.status === 200 && '<link rel="canonical" href="' + escHtml(url) + '">',
       '<meta property="og:type" content="website">',
       '<meta property="og:locale" content="' +
         escHtml((D.seo || {}).locale) +
@@ -134,7 +141,8 @@ async function sendPage(req, res, next, id, slug) {
       '<meta property="og:title" content="' + escHtml(m.title) + '">',
       m.desc &&
         '<meta property="og:description" content="' + escHtml(m.desc) + '">',
-      '<meta property="og:url" content="' + escHtml(url) + '">',
+      m.status === 200 &&
+        '<meta property="og:url" content="' + escHtml(url) + '">',
       img && '<meta property="og:image" content="' + escHtml(img) + '">',
       '<meta name="twitter:card" content="' +
         (img ? "summary_large_image" : "summary") +
@@ -235,4 +243,14 @@ r.get("/sitemap.xml", async (req, res, next) => {
   }
 });
 
-module.exports = r;
+// Addresses that don't exist: the site's own "not found" page. Missing files and API addresses get a plain 404.
+const notFound = (req, res, next) => {
+  if (
+    !["GET", "HEAD"].includes(req.method) ||
+    /^\/(api|media)(\/|$)|\.[a-z0-9]+$/i.test(req.path)
+  )
+    return res.sendStatus(404);
+  sendPage(req, res, next, "404");
+};
+
+module.exports = { pages: r, notFound };

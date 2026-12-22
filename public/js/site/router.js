@@ -2,7 +2,7 @@
 import { D, setFromHome } from "./state.js";
 import { $, phoneQuery } from "./dom.js";
 import { slugs } from "./slugs.js";
-import { views } from "./views.js";
+import { views, notFoundView } from "./views.js";
 import { heroDiffers } from "./templates.js";
 import { setMenu } from "./shell.js";
 import { lbClose } from "./viewer.js";
@@ -29,8 +29,16 @@ export function route(skipFx) {
   try {
     param = decodeURIComponent(parts.slice(1).join("/"));
   } catch (e) {}
-  if (!views[id]) {
-    id = "hjem";
+  if (parts[parts.length - 1] === "index.html") {
+    id = "hjem"; // the site opened as a plain file
+    param = "";
+  }
+  // Pages without sub-pages: /kontakt/noe does not exist either.
+  var found =
+    Object.prototype.hasOwnProperty.call(views, id) &&
+    (!param || id === "portefolje");
+  if (!found) {
+    id = "404";
     param = "";
   }
   // position = menu order, plus 1 for a detail page, so list -> detail swipes forward and back again swipes back
@@ -50,7 +58,7 @@ export function route(skipFx) {
     lastId = id;
     lastKey = key;
   } // (a live-preview refresh keeps the same page)
-  $("app").innerHTML = views[id](param);
+  $("app").innerHTML = found ? views[id](param) : notFoundView();
   guardHero();
   cardPhotos();
   galleryLayout();
@@ -63,7 +71,11 @@ export function route(skipFx) {
   var n = D.nav.filter(function (x) {
     return x.id === id;
   })[0];
-  var pre = n && id !== "hjem" ? n.label + " – " : "";
+  var pre = !found
+    ? D.seo.notFoundTitle + " – "
+    : n && id !== "hjem"
+      ? n.label + " – "
+      : "";
   if (id === "portefolje" && param) {
     var k = slugs(D.portfolio.items).indexOf(param);
     if (k >= 0) pre = D.portfolio.items[k].title + " – ";

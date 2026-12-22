@@ -252,8 +252,10 @@ export function rebuild() {
         inner.appendChild(field(v, kk, k + "." + kk));
       });
     d.addEventListener("toggle", function () {
+      // Redrawing the form re-opens sections that were open already; only a newly opened one moves the preview.
+      var opened = d.open && !open[k];
       open[k] = d.open;
-      if (d.open && VIEW[k]) {
+      if (opened && VIEW[k]) {
         try {
           $("pv").contentWindow.postMessage(
             {

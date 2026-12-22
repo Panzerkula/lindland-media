@@ -6,7 +6,9 @@ const { SEED } = require("./seed");
 const pool = new Pool(DATABASE);
 // An idle connection can be dropped at any time (e.g. the database restarts). Without this listener
 // that would crash the whole server; with it, the pool just opens a new connection when needed.
-pool.on("error", (e) => console.error("Idle database connection lost:", e.message));
+pool.on("error", (e) =>
+  console.error("Idle database connection lost:", e.message),
+);
 
 async function initDb() {
   await pool.query(

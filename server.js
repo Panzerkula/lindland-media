@@ -4,6 +4,7 @@ const express = require("express");
 const { PORT, PATHS } = require("./server/config");
 const { initDb } = require("./server/db");
 const { dummyHash } = require("./server/auth");
+const { pages, notFound } = require("./server/pages");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -25,9 +26,10 @@ app.use(require("./server/routes/content"));
 app.use(require("./server/routes/media"));
 app.use(require("./server/routes/contact"));
 app.use(require("./server/routes/messages"));
-app.use(require("./server/pages"));
+app.use(pages);
 
 app.use(express.static(PATHS.public, { extensions: ["html"] }));
+app.use(notFound);
 
 app.use((err, req, res, next) => {
   console.error(err);

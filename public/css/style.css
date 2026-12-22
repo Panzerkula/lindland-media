@@ -284,7 +284,11 @@ h2 {
 h1 {
   font-size: 40px;
 }
-h2:after {
+h1.page {
+  font-size: 1.5em; /* the heading of a page looks like the section headings */
+}
+h2:after,
+h1.page:after {
   content: "";
   display: block;
   width: 70px;
@@ -756,7 +760,7 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
 }
 .pf-gallery figure {
   cursor: zoom-in;
-  --ar: 1.5; /* width / height, set from the real photo in app.js */
+  --ar: 1.5; /* width / height, set from the real photo in js/site/effects.js */
   position: relative;
   overflow: hidden;
   margin: 0;

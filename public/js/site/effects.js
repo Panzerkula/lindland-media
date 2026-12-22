@@ -19,7 +19,7 @@ export function swipe(dir) {
 
 // ---------- fade in from the left while scrolling ----------
 var REVEAL =
-  ".hero .cap, .hero-bg, .pf-cover, .pf-body p, .pf-video, .pf-gallery figure, section .w > h2, section .w > p, .card, .two .ph, .two .x, blockquote";
+  ".hero .cap, .hero-bg, .pf-cover, .pf-body p, .pf-video, .pf-gallery figure, section .w > h1, section .w > h2, section .w > p, .card, .two .ph, .two .x, blockquote";
 var io = null,
   revealToken = 0;
 // Resolves true when an image is downloaded and decoded, false if it fails or takes longer than 4 s.

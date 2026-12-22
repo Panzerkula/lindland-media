@@ -188,6 +188,7 @@ window.SITE_DATA = {
     nextPhoto: "Neste bilde",
     videoTitle: "Video",
     honeypotLabel: "Nettsted", // a hidden field that only spam bots fill in; visitors never see it
+    notFoundText: "Siden finnes ikke, eller så har den fått en ny adresse.", // shown on addresses that don't exist
   },
 
   // Wording for search engines and link previews (page titles use the menu labels above).

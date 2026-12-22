@@ -25,9 +25,9 @@ function projectView(slug) {
     return section(
       "",
       back +
-        "<h2>" +
+        '<h1 class="page">' +
         esc(p.title) +
-        "</h2><p>" +
+        "</h1><p>" +
         esc(p.notFound || "Fant ikke dette prosjektet.") +
         "</p>",
     );
@@ -49,9 +49,9 @@ function projectView(slug) {
   return section(
     "",
     back +
-      "<h2>" +
+      '<h1 class="page">' +
       esc(it.title) +
-      "</h2>" +
+      "</h1>" +
       (it.image
         ? '<img class="pf-cover" src="' +
           esc(it.image) +
@@ -145,6 +145,20 @@ function projectView(slug) {
       '">' +
       esc(D.about.cta.label) +
       "</a></div>",
+  );
+}
+
+// Shown on addresses that don't exist (the server sends the same title, with status 404).
+export function notFoundView() {
+  return section(
+    "",
+    '<h1 class="page">' +
+      esc(D.seo.notFoundTitle) +
+      "</h1><p>" +
+      esc(D.ui.notFoundText) +
+      '</p><a class="btn" href="/">' +
+      esc(D.portfolio.backLabelHome || "← Hjem") +
+      "</a>",
   );
 }
 
@@ -278,9 +292,9 @@ export var views = {
     };
     return section(
       "",
-      "<h2>" +
+      '<h1 class="page">' +
         esc(p.title) +
-        '</h2><p style="color:var(--mute)">' +
+        '</h1><p style="color:var(--mute)">' +
         esc(p.intro) +
         '</p><div class="grid">' +
         p.items
@@ -308,9 +322,9 @@ export var views = {
       f = c.form;
     return section(
       "",
-      '<div class="two"><div class="x"><h2>' +
+      '<div class="two"><div class="x"><h1 class="page">' +
         esc(c.title) +
-        "</h2><p>" +
+        "</h1><p>" +
         esc(c.phoneLabel) +
         ': <a class="l" href="tel:' +
         esc(c.phone.replace(/\s/g, "")) +
