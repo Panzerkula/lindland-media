@@ -163,12 +163,18 @@ export var views = {
           esc(heroImages(h)[0]) +
           '" data-interval="' +
           esc(h.interval) +
-          '">' +
+          '" style="--zoom:' +
+          // each photo drifts in slowly for as long as it is shown (plus the fade out)
+          ((parseFloat(h.interval) >= 2
+            ? Math.min(parseFloat(h.interval), 60)
+            : 5) +
+            1.5) +
+          's">' +
           heroImages(h)
             .map(function (u, i) {
               // A video plays muted and on a loop, like a moving photo.
               return isVideo(u)
-                ? '<div class="hero-slide' +
+                ? '<div class="hero-slide vid' +
                     (i ? "" : " on") +
                     '" data-src="' +
                     esc(u) +
@@ -178,7 +184,7 @@ export var views = {
                     (i ? "metadata" : "auto") +
                     '" aria-hidden="true"></video></div>'
                 : '<div class="hero-slide' +
-                    (i ? "" : " on") +
+                    (i ? "" : " on init") +
                     '" data-src="' +
                     esc(u) +
                     '" style="--hero-img:' +

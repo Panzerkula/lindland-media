@@ -636,10 +636,27 @@ main {
   inset: 0;
   background: var(--hero-img) center/cover no-repeat;
   opacity: 0;
-  transition: opacity 1.2s ease-in-out;
+  /* the zoom resets (unseen) only after the fade-out has finished */
+  transition:
+    opacity 1.2s ease-in-out,
+    transform 0s linear 1.3s;
 }
 .hero-slide.on {
   opacity: 1;
+  /* slow zoom while a photo is shown; change 1.08 for more or less (1 = none) */
+  transform: scale(var(--zoom-to, 1.08));
+  transition:
+    opacity 1.2s ease-in-out,
+    transform var(--zoom, 6s) ease-out;
+}
+.hero-slide.init,
+.hero-slide.init.on {
+  transform: none; /* the first photo starts un-zoomed; the script removes "init" once the photo is up */
+  transition: opacity 1.2s ease-in-out;
+}
+.hero-slide.vid,
+.hero-slide.vid.on {
+  transform: none; /* videos do their own moving */
 }
 .hero-slide video {
   position: absolute;
@@ -649,8 +666,10 @@ main {
   object-fit: cover;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-slide {
+  .hero-slide,
+  .hero-slide.on {
     transition: none;
+    transform: none;
   }
 }
 .hero .cap {

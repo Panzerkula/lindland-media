@@ -145,6 +145,10 @@ export function startSlides() {
   var slides = app.querySelectorAll(".hero-slide");
   // Banner videos: muted, and still (first frame only) for visitors who ask for less motion.
   if (!bg) return;
+  // The first photo starts its slow zoom as soon as it is on screen.
+  preload(slides[0].getAttribute("data-src")).then(function () {
+    if (gen === slideGen) slides[0].classList.remove("init");
+  });
   bg.querySelectorAll("video").forEach(function (v) {
     v.muted = true;
     v.loop = slides.length < 2; // in a slideshow a video plays through once, then the banner moves on
