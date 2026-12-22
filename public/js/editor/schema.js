@@ -107,6 +107,8 @@ export var LABELS = {
   prevPhoto: "Previous photo button",
   nextPhoto: "Next photo button",
   videoTitle: "Video (screen readers)",
+  quotesPause: "Quotes: stop button",
+  quotesPlay: "Quotes: start button",
   honeypotLabel: "Hidden spam-trap field",
   locale: "Language code",
   notFoundTitle: "Page not found: heading",
@@ -119,6 +121,7 @@ export var PATH_LABELS = {
   "hero.mobileImage": "Banner image 1: mobile version",
   "services.items": "Services",
   "quote.items": "Quotes",
+  "quote.interval": "Seconds between each move",
   "quote.items.text": "Quote",
   "quote.items.author": "Who said it",
   "services.items.image": "Card photo (front page and portfolio page)",
@@ -180,6 +183,8 @@ export var HINTS = {
     "Optional. What phones (screens up to 720 px wide) show instead of banner image 1, e.g. a taller video. Leave empty to use the same file everywhere.",
   "hero.images.mobileImage":
     "Optional. What phones show instead of this banner photo or video. Leave empty to use the same file everywhere.",
+  "quote.interval":
+    "The quotes move along on their own when there are more than fit: two show at a time, one on phones. 3\u201360 seconds.",
   "quote.items.text":
     "Without quotation marks; the site adds them. A quote with no text is not shown.",
   "quote.items.author":
@@ -252,6 +257,7 @@ export var TEMPLATES = {
 export var DEFAULTS = {
   brand: { faviconLight: "", faviconDark: "" },
   hero: { mobileImage: "", images: [], interval: "5" },
+  quote: { interval: "7" },
   portfolio: {
     backLabelHome: "\u2190 Hjem",
     backLabel: "\u2190 Portef\u00f8lje",
@@ -284,6 +290,7 @@ export var ORDER = {
     "items",
   ],
   "services.items": ["title", "text", "image", "color"],
+  quote: ["items", "interval"],
   "quote.items": ["text", "author"],
   "portfolio.items.gallery": [
     "image",

@@ -506,6 +506,62 @@ section {
   gap: 0 40px;
   align-items: start;
 }
+/* Moving along: two show at a time, one on phones (js/site/quotes.js) */
+.quotes.run {
+  display: block;
+}
+.q-view {
+  overflow: hidden;
+}
+.q-track {
+  display: flex;
+  gap: 0 40px;
+  align-items: flex-start;
+  transition: transform 0.8s ease;
+}
+.q-track blockquote {
+  flex: 0 0 calc(50% - 20px);
+  box-sizing: border-box;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .q-track blockquote {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 721px) {
+  .fits .q-btn {
+    display: none;
+  }
+}
+.q-btn {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin: 12px 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+}
+.q-btn:hover {
+  color: var(--acc);
+}
+.q-btn::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 12px;
+  margin: auto;
+  box-sizing: border-box;
+  border: solid currentColor;
+  border-width: 0 3px; /* two bars: pause */
+}
+.q-btn.stopped::before {
+  border-width: 6px 0 6px 10px; /* a triangle: play */
+  border-color: transparent transparent transparent currentColor;
+}
 blockquote {
   margin: 24px 0 0;
   padding-left: 16px;

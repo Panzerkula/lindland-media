@@ -15,6 +15,7 @@ import {
   galleryLayout,
   startSlides,
 } from "./effects.js";
+import { startQuotes } from "./quotes.js";
 
 var prevIdx = -1,
   lastId = "",
@@ -63,6 +64,7 @@ export function route(skipFx) {
   cardPhotos();
   galleryLayout();
   startSlides();
+  startQuotes();
   if (!skipFx) reveal(); // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
   if (dir) swipe(dir);
   document.querySelectorAll("#links a").forEach(function (a) {

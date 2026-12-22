@@ -70,6 +70,7 @@ window.SITE_DATA = {
   },
 
   quote: {
+    interval: "7", // seconds between each move, when there are more quotes than fit
     items: [
       {
         text: "Et godt sitat er vanskelig å komme på",
@@ -191,6 +192,8 @@ window.SITE_DATA = {
     prevPhoto: "Forrige bilde",
     nextPhoto: "Neste bilde",
     videoTitle: "Video",
+    quotesPause: "Stopp sitatene",
+    quotesPlay: "Start sitatene",
     honeypotLabel: "Nettsted", // a hidden field that only spam bots fill in; visitors never see it
     notFoundText: "Siden finnes ikke, eller så har den fått en ny adresse.", // shown on addresses that don't exist
   },
