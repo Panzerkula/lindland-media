@@ -294,12 +294,19 @@ h2:after {
   color: #fff;
 }
 .hero .cap {
-  padding: 32px 20px;
+  padding: 0 20px 18px; /* sits low in the banner, at the left */
+}
+.hero h1 {
+  font-size: 34px;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  margin: 0 0 4px;
 }
 .hero p {
-  margin: 6px 0 16px;
+  margin: 0 0 12px;
+  line-height: 1.4;
   opacity: 0.9;
-  max-width: 560px;
+  max-width: 460px;
 }
 section {
   padding: 40px 0;
@@ -748,6 +755,9 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   outline-offset: -2px;
 }
 @media (max-width: 720px) {
+  .hero h1 {
+    font-size: 28px;
+  }
   .pf-gallery {
     --rh: 150px;
     gap: 6px;
