@@ -33,6 +33,13 @@ export function normalize(d) {
       return n.id !== "blogg";
     });
   fillMissing(d, DEFAULTS);
+  // A draft from before there could be several quotes: make its one quote the first in the list.
+  if (d.quote && !d.quote.items)
+    d.quote = {
+      items: d.quote.text
+        ? [{ text: d.quote.text, author: d.quote.author || "" }]
+        : [],
+    };
   fillMissing(d, window.SITE_DATA); // anything new in data.js (e.g. in a draft saved before it existed)
   ((d.hero && d.hero.images) || []).forEach(function (it) {
     fillMissing(it, TEMPLATES["hero.images"]);
@@ -253,7 +260,11 @@ export function list(parent, key, path, label) {
       return (
         (item &&
           typeof item === "object" &&
-          (item.title || item.label || item.caption || item.url)) ||
+          (item.title ||
+            item.label ||
+            item.caption ||
+            item.author ||
+            item.url)) ||
         (typeof item === "string" ? item.slice(0, 30) : "")
       );
     };

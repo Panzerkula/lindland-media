@@ -499,6 +499,13 @@ section {
 .two .x {
   flex: 1 1 320px;
 }
+/* Side by side where there is room, under each other on phones */
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0 40px;
+  align-items: start;
+}
 blockquote {
   margin: 24px 0 0;
   padding-left: 16px;

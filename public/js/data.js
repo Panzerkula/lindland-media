@@ -70,8 +70,12 @@ window.SITE_DATA = {
   },
 
   quote: {
-    text: "Et godt sitat er vanskelig å komme på",
-    author: "Lindland et al. (2026).",
+    items: [
+      {
+        text: "Et godt sitat er vanskelig å komme på",
+        author: "Lindland et al. (2026).",
+      },
+    ],
   },
 
   portfolio: {

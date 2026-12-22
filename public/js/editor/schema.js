@@ -23,7 +23,7 @@ export var SECTIONS = {
   hero: "Front page banner",
   about: "About me (front page)",
   services: "Services (front page)",
-  quote: "Quote",
+  quote: "Quotes (front page)",
   portfolio: "Portfolio page",
   contact: "Contact page",
   ui: "Button and screen-reader texts",
@@ -118,6 +118,9 @@ export var PATH_LABELS = {
   "hero.image": "Banner image 1 (front page)",
   "hero.mobileImage": "Banner image 1: mobile version",
   "services.items": "Services",
+  "quote.items": "Quotes",
+  "quote.items.text": "Quote",
+  "quote.items.author": "Who said it",
   "services.items.image": "Card photo (front page and portfolio page)",
   "portfolio.items": "Projects",
   "portfolio.items.image": "Top photo of the project page",
@@ -126,6 +129,7 @@ export var PATH_LABELS = {
 // Lists whose entries fold up. The name is shown as a tag on each entry.
 export var FOLD = {
   "services.items": "Service",
+  "quote.items": "Quote",
   "portfolio.items": "Project",
   "portfolio.items.gallery": "Photo",
 };
@@ -176,6 +180,10 @@ export var HINTS = {
     "Optional. What phones (screens up to 720 px wide) show instead of banner image 1, e.g. a taller video. Leave empty to use the same file everywhere.",
   "hero.images.mobileImage":
     "Optional. What phones show instead of this banner photo or video. Leave empty to use the same file everywhere.",
+  "quote.items.text":
+    "Without quotation marks; the site adds them. A quote with no text is not shown.",
+  "quote.items.author":
+    "Name, title and company, e.g. Kari Nordmann, designer i Firma AS. The site adds the dash.",
   "about.image": "The portrait shown next to the About text.",
   "portfolio.items.text":
     "Short line shown on this project\u2019s card in the portfolio list. It is not shown on the project\u2019s own page.",
@@ -235,6 +243,7 @@ export var TEMPLATES = {
     linkLabel: "",
     linkUrl: "",
   },
+  "quote.items": { text: "", author: "" },
   "contact.links": { label: "", href: "" },
   "about.paragraphs": "",
 };
@@ -275,6 +284,7 @@ export var ORDER = {
     "items",
   ],
   "services.items": ["title", "text", "image", "color"],
+  "quote.items": ["text", "author"],
   "portfolio.items.gallery": [
     "image",
     "imageLight",

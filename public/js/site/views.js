@@ -188,7 +188,9 @@ export var views = {
       imgs = heroImages(h, isMobile()), // phones get each slide's mobile version, where it has one
       a = D.about,
       s = D.services,
-      q = D.quote;
+      quotes = D.quote.items.filter(function (q) {
+        return q.text;
+      });
     return (
       '<div class="w"><div class="hero' +
       (imgs.length ? " has-img" : "") +
@@ -284,14 +286,24 @@ export var views = {
             .join("") +
           "</div>",
       ) +
-      section(
-        "",
-        "<blockquote>“" +
-          esc(q.text) +
-          "”<br><b>– " +
-          esc(q.author) +
-          "</b></blockquote>",
-      )
+      (quotes.length
+        ? section(
+            "",
+            '<div class="quotes">' +
+              quotes
+                .map(function (q) {
+                  return (
+                    "<blockquote>“" +
+                    esc(q.text) +
+                    "”" +
+                    (q.author ? "<br><b>– " + esc(q.author) + "</b>" : "") +
+                    "</blockquote>"
+                  );
+                })
+                .join("") +
+              "</div>",
+          )
+        : "")
     );
   },
   portefolje: function (slug) {
