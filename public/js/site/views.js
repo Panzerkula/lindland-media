@@ -208,11 +208,11 @@ export var views = {
         "",
         '<div class="two">' +
           (a.image
-            ? '<img class="ph" src="' +
+            ? '<div class="ph photo"><img src="' +
               esc(a.image) +
               '" alt="' +
               esc(a.imageAlt) +
-              '" style="object-fit:cover">'
+              '"></div>'
             : '<div class="ph">' + esc(a.imageAlt) + "</div>") +
           '<div class="x"><h2>' +
           esc(a.title) +
