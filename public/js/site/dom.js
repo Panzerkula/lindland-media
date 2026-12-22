@@ -21,6 +21,10 @@ export var cssUrl = function (u) {
 // The site uses real paths (/portefolje/foto). Content may still contain old-style "#kontakt" links; both work.
 export function link(h) {
   h = String(h || "");
+  // Only ordinary link types; "javascript:" and the like would run code. (Browsers ignore spaces and
+  // control characters inside the "javascript:" part, so they are removed before checking.)
+  var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(h.replace(/[\u0000-\u0020]/g, ""));
+  if (scheme && !/^(https?|mailto|tel)$/i.test(scheme[1])) return "/";
   if (h.charAt(0) !== "#") return h;
   h = h.slice(1).replace(/^\//, "");
   return h === "" || h === "hjem" ? "/" : "/" + h;

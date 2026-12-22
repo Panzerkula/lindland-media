@@ -9,7 +9,12 @@ const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use((req, res, next) => {
-  res.set("X-Content-Type-Options", "nosniff");
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    // Only this site may show its pages in a frame (the editor's preview does).
+    "Content-Security-Policy": "frame-ancestors 'self'",
+    "X-Frame-Options": "SAMEORIGIN",
+  });
   next();
 });
 

@@ -52,7 +52,7 @@ r.get("/api/media", requireAuth, async (req, res, next) => {
     res.set("Cache-Control", "no-store").json(
       r.rows.map((m) => ({
         id: m.id,
-        url: "/media/" + m.id,
+        url: "/media/" + m.id + (LIMITS.video.ext[m.mime] || ""), // same address as after uploading
         mime: m.mime,
         size: +m.size,
         created: m.created_at,

@@ -21,7 +21,7 @@ export function changed() {
 }
 export function sendPreview() {
   var w = $("pv").contentWindow;
-  if (w) w.postMessage({ type: "site-preview", data: data }, "*");
+  if (w) w.postMessage({ type: "site-preview", data: data }, location.origin);
 }
 export function status(msg) {
   var kb = Math.round(JSON.stringify(data).length / 1024);

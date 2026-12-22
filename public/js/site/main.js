@@ -15,11 +15,11 @@ function start() {
 
 // Live preview: the editor (admin.html) sends draft content to this page.
 window.addEventListener("message", function (e) {
+  if (e.origin !== location.origin) return; // never take content from other websites
   var m = e.data;
   if (
     m &&
     m.type === "site-nav" &&
-    e.origin === location.origin &&
     typeof m.path === "string"
   ) {
     // editor: show another page

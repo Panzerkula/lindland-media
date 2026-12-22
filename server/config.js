@@ -13,18 +13,19 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
+if (!process.env.SESSION_SECRET)
+  console.warn(
+    "SESSION_SECRET is not set: using a random one, so everyone is logged out whenever the server restarts.",
+  );
+
 const ROOT = path.join(__dirname, "..");
 
 module.exports = {
   PORT: process.env.PORT || 3000,
   ADMIN_PASSWORD,
-  // Signs the login cookie. Defaults to something derived from ADMIN_PASSWORD.
-  SECRET:
-    process.env.SESSION_SECRET ||
-    crypto
-      .createHash("sha256")
-      .update("session:" + ADMIN_PASSWORD)
-      .digest("hex"),
+  // Signs the login cookie and the public contact-form token. Never derive it from ADMIN_PASSWORD:
+  // anyone could then test password guesses against a contact token without touching the login page.
+  SECRET: process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex"),
   // The public address, e.g. https://www.lindlandmedia.no (used in links, the sitemap and the contact form's origin check).
   SITE_URL: process.env.SITE_URL || "",
   DATABASE: {

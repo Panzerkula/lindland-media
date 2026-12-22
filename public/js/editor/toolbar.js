@@ -23,10 +23,11 @@ export function download() {
 export function save() {
   if (!ONLINE) return download();
   status("Saving…");
+  var sent = clone(data); // what is being saved; more may be typed before the server answers
   fetch("/api/content", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: JSON.stringify(sent),
   })
     .then(function (r) {
       if (r.status === 401) {
@@ -34,7 +35,9 @@ export function save() {
         return;
       }
       if (!r.ok) throw new Error();
-      setOriginal(clone(data));
+      setOriginal(sent);
+      if (isDirty())
+        return status("Saved, but your newest changes are not saved yet");
       try {
         localStorage.removeItem(DRAFT);
       } catch (e) {}

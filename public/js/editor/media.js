@@ -19,7 +19,13 @@ export function resizeToBlob(file) {
       c.height = Math.round(img.height * s);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      var type = file.type === "image/png" ? "image/png" : "image/jpeg";
+      // JPEG has no transparency (it turns black), so formats that can have it keep it.
+      var type =
+        {
+          "image/png": "image/png",
+          "image/webp": "image/webp",
+          "image/svg+xml": "image/png",
+        }[file.type] || "image/jpeg";
       c.toBlob(
         function (b) {
           b ? resolve(b) : reject();
