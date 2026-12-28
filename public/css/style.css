@@ -733,6 +733,21 @@ main {
 .rv.shown {
   opacity: 1;
   transform: none;
+  transition-delay: var(--rv-delay, 0ms); /* small stagger between neighbouring cards */
+}
+/* Clickable cards don't fade: they appear at once and slide quickly into place, one after the other.
+   On the way out they slide back and then disappear. */
+a.card.link.rv,
+.pf-cards figure.card.rv {
+  transition:
+    transform 0.2s ease,
+    opacity 0s 0.2s;
+}
+a.card.link.rv.shown,
+.pf-cards figure.card.rv.shown {
+  transition:
+    transform 0.2s ease var(--rv-delay, 0ms),
+    opacity 0s;
 }
 @media (prefers-reduced-motion: reduce) {
   .rv {
@@ -976,7 +991,7 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   margin: 0;
   cursor: zoom-in;
 }
-/* (not while it fades in or out: .rv has its own transition) */
+/* (not while it slides in or out: .rv has its own transition) */
 .pf-cards figure.card:not(.rv) {
   transition:
     box-shadow 0.2s,
@@ -997,7 +1012,7 @@ a.card.link {
   text-decoration: none;
   cursor: pointer;
 }
-/* (not while it fades in or out: .rv has its own transition) */
+/* (not while it slides in or out: .rv has its own transition) */
 a.card.link:not(.rv) {
   transition:
     box-shadow 0.2s,

@@ -101,12 +101,11 @@ function fadeIn(el) {
   if (el.classList.contains("card")) {
     // small stagger between neighbouring cards
     var i = Array.prototype.indexOf.call(el.parentNode.children, el);
-    el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
+    el.style.setProperty("--rv-delay", Math.min(i, 5) * 80 + "ms"); // (used in css/style.css)
   }
   el.classList.add("shown");
 }
 function fadeOut(el) {
-  el.style.transitionDelay = "";
   if (!el.classList.contains("rv")) {
     // fully faded in earlier (see fadeDone): put the classes back, so there is something to fade from
     el.classList.add("rv", "shown");
@@ -119,12 +118,20 @@ function fadeDone(e) {
   var el = e.currentTarget;
   if (e.target !== el || !el.classList.contains("shown")) return;
   el.classList.remove("rv", "shown");
-  el.style.transitionDelay = "";
 }
 export function reveal() {
   if (io) io.disconnect();
   var token = ++revealToken;
   if (reduceMotion || !("IntersectionObserver" in window)) return;
+  var app = $("app"),
+    bg = app.querySelector(".hero-bg"),
+    els = app.querySelectorAll(REVEAL);
+  // Hide everything before measuring anything: measuring makes the browser settle on how the page looks now,
+  // and the elements would then fade out from fully visible instead of starting hidden.
+  els.forEach(function (el) {
+    el.classList.add("rv");
+    el.addEventListener("transitionend", fadeDone);
+  });
   // Elements fade out just before they are gone: at the bottom of the screen, or under the menu bar at the top.
   var bar = document.querySelector("header"),
     top = (bar ? bar.offsetHeight : 0) + 40;
@@ -137,13 +144,9 @@ export function reveal() {
     },
     { threshold: 0.01, rootMargin: "-" + top + "px 0px -8% 0px" },
   ));
-  var app = $("app"),
-    bg = app.querySelector(".hero-bg");
   // The banner photo and its text start fading together, once the photo is ready.
   var gate = bg ? preload(bg.getAttribute("data-src")) : null; // (same promise guardHero() uses)
-  app.querySelectorAll(REVEAL).forEach(function (el) {
-    el.classList.add("rv");
-    el.addEventListener("transitionend", fadeDone);
+  els.forEach(function (el) {
     if (gate && (el === bg || el.matches(".hero .cap"))) {
       gate.then(function () {
         if (token === revealToken) obs.observe(el);
