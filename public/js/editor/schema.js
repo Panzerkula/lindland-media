@@ -179,7 +179,7 @@ export var HINTS = {
   "portfolio.items.gallery.link":
     "Optional. A full address starting with https://. Shows a button at the bottom of the card\u2019s page that opens it in a new tab.",
   "portfolio.items.gallery.pageImage":
-    "Optional. A wide photo works best. Leave empty to use the picture from the card.",
+    "Optional. Shown whole, as wide as the page, so a wide picture works best. Leave empty to use the picture from the card.",
   "portfolio.items.gallery.body":
     "The text on the card\u2019s page. Leave a blank line between paragraphs. If empty, the short text from the card is shown.",
   "portfolio.items.gallery.slug":

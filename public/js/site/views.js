@@ -69,9 +69,9 @@ function cardView(found) {
       '</a><h1 class="page">' +
       esc(title) +
       "</h1>" +
-      // Its own picture fills the width; the card's picture (often a logo) is shown whole, in a box.
+      // Its own picture is as wide as the page; the card's picture (often a logo) sits in a box. Neither is cut off.
       (x.pageImage
-        ? '<img class="pf-cover" src="' +
+        ? '<img class="pf-cover full" src="' +
           esc(x.pageImage) +
           '" alt="' +
           esc(title) +

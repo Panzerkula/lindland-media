@@ -879,6 +879,14 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   object-fit: cover;
   margin: 18px 0;
 }
+/* The picture chosen for a card's own page: as wide as the page, with its own proportions.
+   Only a tall one is made narrower, so it still fits on the screen. */
+.pf-cover.full {
+  aspect-ratio: auto;
+  height: auto;
+  max-height: 85vh;
+  object-fit: contain;
+}
 /* The picture on a card's own page when it is the same one as on the card: shown whole, never cut off. */
 .pf-cover.whole {
   aspect-ratio: auto;
