@@ -93,7 +93,8 @@ r.get("/media/:id", async (req, res, next) => {
       return res.send(r.rows[0].data);
     }
     // Videos are sent in pieces on request (Range), which browsers need to play and seek them (Safari insists).
-    res.set("Accept-Ranges", "bytes");
+    // Every piece carries the same ETag; Express would otherwise make a new one per piece, as if the file had changed.
+    res.set({ "Accept-Ranges": "bytes", ETag: `"${id}"` });
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
     let start = 0,
       end = size - 1;

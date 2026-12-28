@@ -33,10 +33,12 @@ export function preload(url) {
       var v = document.createElement("video"),
         t = setTimeout(function () {
           done(false);
-        }, 8000);
+        }, 8000),
+        grace;
       function done(ok) {
         clearTimeout(t);
-        v.onloadeddata = v.onerror = null; // (emptying the element below would otherwise count as an error)
+        clearTimeout(grace);
+        v.onloadedmetadata = v.onloadeddata = v.onerror = null; // (emptying the element below would otherwise count as an error)
         if (!ok) delete preloaded[url];
         v.removeAttribute("src");
         v.load();
@@ -46,6 +48,13 @@ export function preload(url) {
       v.muted = true;
       v.onloadeddata = function () {
         done(true);
+      };
+      // iPhones and iPads never fetch a frame for a video that isn't playing, so "loadeddata" doesn't come there.
+      // Knowing the video's size and length is enough: give the first frame a moment, then carry on.
+      v.onloadedmetadata = function () {
+        grace = setTimeout(function () {
+          done(true);
+        }, 700);
       };
       v.onerror = function () {
         done(false);
@@ -132,7 +141,21 @@ export function reveal() {
 function playVideo(v, fromStart) {
   if (fromStart && v.currentTime >= 0.05) v.currentTime = 0; // (a seek to 0 on a video already there blanks its frame)
   var p = v.play();
-  if (p && p.catch) p.catch(function () {}); // the browser may refuse; the first frame stays visible
+  if (p && p.catch)
+    p.catch(function (e) {
+      // The browser may refuse (e.g. an iPhone in Low Power Mode). Try again when the visitor touches the page.
+      if (e && e.name === "NotAllowedError") playOnTouch(v);
+    });
+}
+function playOnTouch(v) {
+  function retry() {
+    document.removeEventListener("touchend", retry);
+    document.removeEventListener("click", retry);
+    if (v.isConnected && v.paused && v.closest(".hero-slide.on"))
+      playVideo(v, false);
+  }
+  document.addEventListener("touchend", retry);
+  document.addEventListener("click", retry);
 }
 // A video that has played to its end sits on its last frame. Before its slide fades in, wind it back
 // to the start and wait until the first frame is ready, or the visitor sees the frozen last frame
