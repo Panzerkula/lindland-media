@@ -17,7 +17,7 @@ export function swipe(dir) {
   });
 }
 
-// ---------- fade in from the left while scrolling ----------
+// ---------- fade in from the left while scrolling, and back out when leaving the screen ----------
 var REVEAL =
   ".hero .cap, .hero-bg, .pf-cover, .pf-body p, .pf-video, .pf-gallery figure, section .w > h1, section .w > h2, section .w > p, .card, .two .ph, .two .x, .quotes";
 var io = null,
@@ -97,26 +97,45 @@ export function guardHero() {
     if (!ok && hero.isConnected) hero.classList.add("no-img");
   });
 }
+function fadeIn(el) {
+  if (el.classList.contains("card")) {
+    // small stagger between neighbouring cards
+    var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+    el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
+  }
+  el.classList.add("shown");
+}
+function fadeOut(el) {
+  el.style.transitionDelay = "";
+  if (!el.classList.contains("rv")) {
+    // fully faded in earlier (see fadeDone): put the classes back, so there is something to fade from
+    el.classList.add("rv", "shown");
+    void el.offsetWidth;
+  }
+  el.classList.remove("shown");
+}
+// Once faded in, an element drops the classes, so its own transitions (e.g. hover) work as normal.
+function fadeDone(e) {
+  var el = e.currentTarget;
+  if (e.target !== el || !el.classList.contains("shown")) return;
+  el.classList.remove("rv", "shown");
+  el.style.transitionDelay = "";
+}
 export function reveal() {
   if (io) io.disconnect();
   var token = ++revealToken;
   if (reduceMotion || !("IntersectionObserver" in window)) return;
+  // Elements fade out just before they are gone: at the bottom of the screen, or under the menu bar at the top.
+  var bar = document.querySelector("header"),
+    top = (bar ? bar.offsetHeight : 0) + 40;
   var obs = (io = new IntersectionObserver(
     function (entries) {
       entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        obs.unobserve(el);
-        el.classList.add("shown");
-        el.addEventListener("transitionend", function done(e) {
-          if (e.target !== el) return;
-          el.classList.remove("rv", "shown");
-          el.style.transitionDelay = "";
-          el.removeEventListener("transitionend", done);
-        });
+        if (en.isIntersecting) fadeIn(en.target);
+        else fadeOut(en.target);
       });
     },
-    { threshold: 0.01, rootMargin: "0px 0px -8% 0px" },
+    { threshold: 0.01, rootMargin: "-" + top + "px 0px -8% 0px" },
   ));
   var app = $("app"),
     bg = app.querySelector(".hero-bg");
@@ -124,11 +143,7 @@ export function reveal() {
   var gate = bg ? preload(bg.getAttribute("data-src")) : null; // (same promise guardHero() uses)
   app.querySelectorAll(REVEAL).forEach(function (el) {
     el.classList.add("rv");
-    if (el.classList.contains("card")) {
-      // small stagger between neighbouring cards
-      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
-      el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
-    }
+    el.addEventListener("transitionend", fadeDone);
     if (gate && (el === bg || el.matches(".hero .cap"))) {
       gate.then(function () {
         if (token === revealToken) obs.observe(el);
