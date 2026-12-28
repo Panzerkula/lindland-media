@@ -12,6 +12,14 @@
   --help-line: #c5d9ef;
   --red: #b3261e;
   --green: #1b6e3a;
+  /* the light/dark switch, the same as in css/style.css */
+  --sw-r: 999px;
+  --sw-track: #e4e4e4;
+  --sw-ring: #cfcfcf;
+  --sw-knob: #2b2b2b;
+  --sw-x: 28px;
+  --sw-sun: 1;
+  --sw-moon: 0;
   --thumb: #8b9099; /* behind small pictures: grey, so both white and black logos can be seen */
 }
 :root[data-theme="dark"] {
@@ -28,6 +36,12 @@
   --help-line: #4a3f28;
   --red: #f29b94;
   --green: #7fcf9d;
+  --sw-track: #0b0b0b;
+  --sw-ring: #3a3a3a;
+  --sw-knob: #fff;
+  --sw-x: 0px;
+  --sw-sun: 0;
+  --sw-moon: 1;
   color-scheme: dark;
 }
 * {
@@ -65,6 +79,77 @@ body {
 }
 .top small {
   color: var(--mute);
+}
+/* Light/dark switch, a copy of the one on the site */
+#theme {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--sw-ring);
+  border-radius: var(--sw-r);
+  background: var(--sw-track);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  margin-left: 6px;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+#theme .knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--sw-r);
+  background: var(--sw-knob);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transform: translateX(var(--sw-x));
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s;
+}
+#theme .ic {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  transition: opacity 0.3s;
+}
+#theme .sun {
+  left: 7px;
+  color: #2b2b2b;
+  opacity: var(--sw-sun);
+}
+#theme .moon {
+  right: 7px;
+  color: #fff;
+  opacity: var(--sw-moon);
+}
+@media (prefers-reduced-motion: reduce) {
+  #theme,
+  #theme * {
+    transition: none;
+  }
+}
+@media (max-width: 600px) {
+  /* The name, status and switch on the first line, the buttons on the second */
+  .top h1,
+  #status,
+  #theme {
+    order: -2;
+  }
+  .top::before {
+    content: ""; /* the line break */
+    order: -1;
+    flex-basis: 100%;
+  }
+  .top button:not(#theme) {
+    padding: 6px 8px;
+  }
 }
 button,
 .btn {

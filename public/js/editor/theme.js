@@ -8,7 +8,7 @@ var KEY = "site-editor-theme", // (the same name is used in admin.html)
 
 function show(theme) {
   root.setAttribute("data-theme", theme);
-  $("theme").textContent = theme === "dark" ? "Light mode" : "Dark mode"; // what a click gives you
+  $("theme").setAttribute("aria-checked", theme === "dark");
 }
 function saved() {
   try {
