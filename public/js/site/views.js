@@ -53,7 +53,7 @@ function bodyHtml(text) {
     : "";
 }
 
-// The page of one card on a project page: picture, text, and a button to the project's website.
+// The page of one card on a project page: picture, text, and buttons to the project's website and code.
 function cardView(found) {
   var p = D.portfolio,
     x = found.card,
@@ -78,12 +78,23 @@ function cardView(found) {
           '">'
         : '<div class="pf-cover whole">' + cardImage(x, title) + "</div>") +
       bodyHtml(x.body || (x.title ? x.caption : "")) +
-      (isExternal(x.link)
-        ? '<div class="pf-actions"><a class="btn" href="' +
-          esc(x.link.trim()) +
-          '" target="_blank" rel="noopener">' +
-          esc(p.visitLabel || "Besøk nettsiden") +
-          "</a></div>"
+      (isExternal(x.link) || isExternal(x.repoUrl)
+        ? '<div class="pf-actions">' +
+          (isExternal(x.link)
+            ? '<a class="btn" href="' +
+              esc(x.link.trim()) +
+              '" target="_blank" rel="noopener">' +
+              esc(p.visitLabel || "Besøk nettsiden") +
+              "</a>"
+            : "") +
+          (isExternal(x.repoUrl)
+            ? '<a class="btn o" href="' +
+              esc(x.repoUrl.trim()) +
+              '" target="_blank" rel="noopener">' +
+              esc(p.repoLabel || "GitHub >") +
+              "</a>"
+            : "") +
+          "</div>"
         : ""),
   );
 }

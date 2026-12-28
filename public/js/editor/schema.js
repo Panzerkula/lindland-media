@@ -88,6 +88,8 @@ export var LABELS = {
   link: "Website the button opens",
   pageImage: "Picture at the top of the page",
   visitLabel: "Button to a card\u2019s website",
+  repoUrl: "GitHub repository",
+  repoLabel: "Button to a card\u2019s GitHub repository",
   linkLabel: "Button text (under the content)",
   linkUrl: "Button link (under the content)",
   body: "Page text",
@@ -153,7 +155,7 @@ export var GROUPS = {
   // (only for the "Cards" photo style)
   "portfolio.items.gallery": [
     ["The card", ["title", "caption", "image", "imageLight", "imageDark"]],
-    ["The card\u2019s own page", ["pageImage", "body", "link", "slug"]],
+    ["The card\u2019s own page", ["pageImage", "body", "link", "repoUrl", "slug"]],
   ],
 };
 // Photo fields that only do something in the "Cards" photo style; hidden for the mosaic.
@@ -163,6 +165,7 @@ export var CARDS_ONLY = {
   imageLight: 1,
   imageDark: 1,
   pageImage: 1,
+  repoUrl: 1,
   body: 1,
   slug: 1,
 };
@@ -184,6 +187,10 @@ export var HINTS = {
     "The text on the card\u2019s page. Leave a blank line between paragraphs. If empty, the short text from the card is shown.",
   "portfolio.items.gallery.slug":
     "Last part of the page\u2019s web address, e.g. my-project. Leave empty to create it from the title.",
+  repoUrl:
+    "Optional. The full address of this project\u2019s own repository, starting with https://. Shows a GitHub button at the bottom of the card\u2019s page. Leave empty for no button.",
+  repoLabel:
+    "The words on the GitHub button at the bottom of a card\u2019s own page.",
   visitLabel:
     "The words on the button at the bottom of a card\u2019s own page, e.g. for a web project.",
   linkUrl:
@@ -259,6 +266,7 @@ export var TEMPLATES = {
     title: "",
     caption: "",
     link: "",
+    repoUrl: "",
     slug: "",
     pageImage: "",
     body: "",
@@ -301,6 +309,7 @@ export var DEFAULTS = {
     backLabel: "\u2190 Portef\u00f8lje",
     notFound: "Fant ikke dette prosjektet.",
     visitLabel: "Bes\u00f8k nettsiden",
+    repoLabel: "GitHub >",
   },
 };
 export var ITEM_DEFAULTS = {
@@ -337,6 +346,7 @@ export var ORDER = {
     "backLabelHome",
     "notFound",
     "visitLabel",
+    "repoLabel",
     "items",
   ],
   "services.items": ["title", "text", "image", "color"],
