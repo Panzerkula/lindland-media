@@ -20,10 +20,6 @@ function readToken(t) {
   // -> { uid, ver } or null
   if (!t) return null;
   const p = t.split(".");
-  if (p.length === 2)
-    return +p[0] > Date.now() && safeEq(sign(p[0]), p[1])
-      ? { uid: "0", ver: "0" }
-      : null; // sessions from before user accounts existed
   if (p.length !== 4 || !(+p[0] > Date.now())) return null;
   return safeEq(sign(p[0] + "." + p[1] + "." + p[2]), p[3])
     ? { uid: p[1], ver: p[2] }
