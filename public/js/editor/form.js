@@ -127,6 +127,8 @@ export function field(parent, key, path, label) {
   if (
     name === "image" ||
     name === "mobileImage" ||
+    name === "stillImage" ||
+    name === "stillMobileImage" ||
     /^(logo|favicon|image)(Light|Dark)$/.test(name)
   ) {
     var names = trail.slice(),
@@ -152,7 +154,7 @@ export function field(parent, key, path, label) {
         el(
           "span",
           "none",
-          /^image(Light|Dark)$|^mobileImage$/.test(name)
+          /^image(Light|Dark)$|^mobileImage$|^stillMobileImage$/.test(name)
             ? "Same as main image"
             : "No image",
         ),

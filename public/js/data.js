@@ -24,6 +24,8 @@ window.SITE_DATA = {
     mobileImage: "", // optional: what phones get instead of image (e.g. a taller video)
     images: [], // more banner photos or videos: { image: "", mobileImage: "" }. With 2+ in total the banner fades between them.
     interval: "5", // seconds each photo is shown (2–60)
+    stillImage: "", // optional: photo shown when a banner video can't play
+    stillMobileImage: "", // optional: what phones get instead of stillImage
     cta: { label: "Se portefølje", href: "/portefolje" },
   },
 

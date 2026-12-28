@@ -51,6 +51,8 @@ export var LABELS = {
   paragraphs: "Paragraphs",
   image: "Image",
   mobileImage: "Mobile version",
+  stillImage: "Still image (if a video can\u2019t play)",
+  stillMobileImage: "Still image: mobile version",
   imageLight: "Light mode version",
   imageDark: "Dark mode version",
   imageAlt: "Image description",
@@ -183,6 +185,10 @@ export var HINTS = {
     "Optional. What phones (screens up to 720 px wide) show instead of banner image 1, e.g. a taller video. Leave empty to use the same file everywhere.",
   "hero.images.mobileImage":
     "Optional. What phones show instead of this banner photo or video. Leave empty to use the same file everywhere.",
+  "hero.stillImage":
+    "Optional. A photo shown when a visitor\u2019s phone or browser doesn\u2019t play the banner video, e.g. an iPhone in Low Power Mode. It is used for all the videos in the banner. A frame from the video works well.",
+  "hero.stillMobileImage":
+    "Optional. What phones show instead of the still image, e.g. a taller one that matches the mobile video. Leave empty to use the same photo everywhere.",
   "quote.interval":
     "The quotes move along on their own when there are more than fit: two show at a time, one on phones. 3\u201360 seconds.",
   "quote.items.text":
@@ -256,7 +262,13 @@ export var TEMPLATES = {
 // (When you add a new field to data.js, add it here too.)
 export var DEFAULTS = {
   brand: { faviconLight: "", faviconDark: "" },
-  hero: { mobileImage: "", images: [], interval: "5" },
+  hero: {
+    mobileImage: "",
+    images: [],
+    interval: "5",
+    stillImage: "",
+    stillMobileImage: "",
+  },
   quote: { interval: "7" },
   portfolio: {
     backLabelHome: "\u2190 Hjem",
@@ -279,7 +291,17 @@ export var HIDE = { "portfolio.items.href": 1 }; // old field, no longer used
 
 // Display order of fields inside a section (the database returns keys in its own order).
 export var ORDER = {
-  hero: ["title", "text", "image", "mobileImage", "images", "interval", "cta"],
+  hero: [
+    "title",
+    "text",
+    "image",
+    "mobileImage",
+    "images",
+    "interval",
+    "stillImage",
+    "stillMobileImage",
+    "cta",
+  ],
   portfolio: [
     "title",
     "intro",

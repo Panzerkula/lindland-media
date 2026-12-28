@@ -1,5 +1,5 @@
 // Motion and image loading: page swipe, fade-in while scrolling, banner slideshow, photo fade-in, gallery rows.
-import { $, reduceMotion } from "./dom.js";
+import { $, cssUrl, reduceMotion } from "./dom.js";
 import { isVideo } from "./templates.js";
 
 // Swipe direction between pages follows the order of the menu.
@@ -146,6 +146,14 @@ export function reveal() {
   ));
   // The banner photo and its text start fading together, once the photo is ready.
   var gate = bg ? preload(bg.getAttribute("data-src")) : null; // (same promise guardHero() uses)
+  // With a still image to show instead, don't keep the banner empty for long because of a video that won't load.
+  if (gate && bg.getAttribute("data-still"))
+    gate = Promise.race([
+      gate,
+      new Promise(function (resolve) {
+        setTimeout(resolve, STUCK_MS + 300);
+      }),
+    ]);
   els.forEach(function (el) {
     if (gate && (el === bg || el.matches(".hero .cap"))) {
       gate.then(function () {
@@ -155,14 +163,56 @@ export function reveal() {
   });
 }
 
+// ---------- still image for banner videos that don't play ----------
+var STUCK_MS = 3000; // a video that hasn't started after this long counts as not playing
+// Marks a video's slide as not playing (or playing after all), if there is a still image to show instead.
+function setStuck(v, stuck) {
+  var slide = v.closest(".hero-slide"),
+    bg = v.closest(".hero-bg");
+  if (!slide || !bg || !bg.getAttribute("data-still")) return;
+  slide.classList.toggle("stuck", stuck);
+  showStill(bg);
+}
+// The still image is visible while the current slide is a video that isn't playing.
+function showStill(bg) {
+  var url = bg.getAttribute("data-still"),
+    on = !!bg.querySelector(".hero-slide.on.stuck");
+  if (!on) return bg.classList.remove("still-on");
+  // (downloaded only when it is needed)
+  preload(url).then(function (ok) {
+    if (!ok || !bg.querySelector(".hero-slide.on.stuck")) return;
+    bg.querySelector(".hero-still").style.backgroundImage = cssUrl(url);
+    bg.classList.add("still-on");
+  });
+}
+var movedAt = new WeakMap(); // when each video was last seen moving
+function watchVideo(v) {
+  v.addEventListener("error", function () {
+    setStuck(v, true);
+  });
+  // "playing" is not enough: the picture must really be moving.
+  v.addEventListener("timeupdate", function () {
+    if (v.paused || v.currentTime <= 0.05) return;
+    movedAt.set(v, Date.now());
+    if (v.closest(".stuck")) setStuck(v, false);
+  });
+}
+
 // ---------- banner slideshow (crossfade) ----------
 function playVideo(v, fromStart) {
   if (fromStart && v.currentTime >= 0.05) v.currentTime = 0; // (a seek to 0 on a video already there blanks its frame)
+  var asked = Date.now();
+  setTimeout(function () {
+    if (v.closest(".hero-slide.on") && !(movedAt.get(v) >= asked))
+      setStuck(v, true);
+  }, STUCK_MS);
   var p = v.play();
   if (p && p.catch)
     p.catch(function (e) {
       // The browser may refuse (e.g. an iPhone in Low Power Mode). Try again when the visitor touches the page.
-      if (e && e.name === "NotAllowedError") playOnTouch(v);
+      if (!e || e.name !== "NotAllowedError") return;
+      setStuck(v, true);
+      playOnTouch(v);
     });
 }
 function playOnTouch(v) {
@@ -210,6 +260,7 @@ function rewind(v) {
 var FADE_MS = 1200, // the same as the opacity transition of .hero-slide in css/style.css
   TICK_MS = 100; // how often the slideshow checks the time
 function timeLeft(video, waited, photoMs) {
+  if (video && video.closest(".stuck")) return photoMs - waited; // the still image is showing
   if (video && video.ended) return 0;
   if (!video || video.paused) return photoMs - waited; // a photo, or a video the browser refused to play
   if (waited > 120000) return 0; // a stuck or very long video: move on after 2 minutes
@@ -236,6 +287,8 @@ export function startSlides() {
   });
   bg.querySelectorAll("video").forEach(function (v) {
     v.muted = true;
+    watchVideo(v);
+    if (reduceMotion) setStuck(v, true);
     v.loop = slides.length < 2; // in a slideshow a video plays through once, then the banner moves on
     if (reduceMotion || !v.closest(".hero-slide.on")) v.pause();
     else playVideo(v, false);
@@ -279,17 +332,20 @@ export function startSlides() {
           return;
         }
         want = (target + 1) % n; // (a slide that fails to load is skipped)
-        if (!ok) {
-          busy = false; // broken photo: skip it
+        var v = slides[target].querySelector("video");
+        if (!ok && !(v && bg.getAttribute("data-still"))) {
+          busy = false; // broken photo: skip it (a broken video is replaced by the still image, if there is one)
           return;
         }
-        var v = slides[target].querySelector("video");
         return rewind(v).then(function () {
           busy = false;
           if (gen !== slideGen) return;
           var prev = slides[cur];
           prev.classList.remove("on");
           slides[target].classList.add("on");
+          // If the last video didn't play, keep the still image up until this one does.
+          if (v && (!ok || prev.classList.contains("stuck"))) setStuck(v, true);
+          showStill(bg);
           if (v) playVideo(v, true);
           setTimeout(function () {
             // stop the old video once it has faded out, and wind it back ready for its next turn

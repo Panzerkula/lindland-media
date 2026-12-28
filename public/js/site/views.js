@@ -7,6 +7,7 @@ import {
   portfolioLink,
   section,
   heroImages,
+  heroStill,
   videoHtml,
   isExternal,
   isVideo,
@@ -198,6 +199,8 @@ export var views = {
       (imgs.length
         ? '<div class="hero-clip"><div class="hero-bg" data-src="' +
           esc(imgs[0]) +
+          '" data-still="' +
+          esc(heroStill(h, isMobile())) +
           '" data-interval="' +
           esc(h.interval) +
           '" style="--zoom:' +
@@ -206,7 +209,7 @@ export var views = {
             ? Math.min(parseFloat(h.interval), 60)
             : 5) +
             1.5) +
-          's">' +
+          's"><div class="hero-still"></div>' +
           imgs
             .map(function (u, i) {
               // A video plays muted and on a loop, like a moving photo.

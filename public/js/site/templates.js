@@ -97,9 +97,16 @@ export function heroImages(h, mobile) {
     )
     .filter(Boolean);
 }
+// The photo shown when a banner video doesn't play ("" = none).
+export function heroStill(h, mobile) {
+  return (mobile && h.stillMobileImage) || h.stillImage || "";
+}
 // Does the banner look different on a phone? (If not, switching between phone and desktop width needs no redraw.)
 export function heroDiffers(h) {
-  return heroImages(h, true).join("|") !== heroImages(h, false).join("|");
+  return (
+    heroImages(h, true).join("|") !== heroImages(h, false).join("|") ||
+    heroStill(h, true) !== heroStill(h, false)
+  );
 }
 
 // ---------- video embeds ----------
