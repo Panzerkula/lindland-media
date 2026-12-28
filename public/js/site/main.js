@@ -17,16 +17,15 @@ function start() {
 window.addEventListener("message", function (e) {
   if (e.origin !== location.origin) return; // never take content from other websites
   var m = e.data;
-  if (m && m.type === "site-nav" && typeof m.path === "string") {
-    // editor: show another page
-    try {
-      history.pushState(null, "", m.path);
-    } catch (x) {}
-    route(true);
-    return;
-  }
   if (m && m.type === "site-preview" && m.data) {
     var y = window.scrollY;
+    if (typeof m.path === "string" && m.path !== location.pathname) {
+      // the editor moved to something on another page (replaceState: the editor's back button must not step through these)
+      try {
+        history.replaceState(null, "", m.path);
+        y = 0;
+      } catch (x) {}
+    }
     setData(m.data);
     renderShell();
     route(true);

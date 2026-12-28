@@ -1,8 +1,6 @@
-// Builds the editing form from the content, section by section.
+// Builds the editing fields and lists from the content. (screens.js decides which of them are on screen.)
 import { $, clone, el, btn, cap, fillMissing, isVideo } from "./util.js";
 import {
-  SECTIONS,
-  VIEW,
   LABELS,
   HINTS,
   ITEM_NAME,
@@ -17,14 +15,12 @@ import {
   LONG,
   PATH_LABELS,
   FOLD,
-  GROUPS,
-  CARDS_ONLY,
   VIDEO,
 } from "./schema.js";
 import { ONLINE, data } from "./state.js";
 import { changed } from "./preview.js";
 import { pickAndUpload, openLibrary } from "./media.js";
-import { slugs, cardsOf } from "../site/slugs.js";
+import { rebuild, openEntry, place } from "./screens.js";
 
 export function normalize(d) {
   delete d.blog; // the blog page was removed
@@ -76,11 +72,9 @@ export function tmpl(path, sample) {
   }
   return "";
 }
-var open = {}; // which sections are open
-var openItems = new WeakSet(); // which folded entries (projects, photos ...) are open
-// Texts that repeat a title typed elsewhere in the form (entry headings, "where am I" lines).
+// Texts that repeat a title typed elsewhere on the screen (headings, the path at the top, the menu).
 var live = [];
-function keepFresh(fn) {
+export function keepFresh(fn) {
   live.push(fn);
   fn();
 }
@@ -89,26 +83,36 @@ function refresh() {
     fn();
   });
 }
-// The entries around the field being built, e.g. [Webutvikling, Photo 2]: functions that return the name.
+// Call before drawing a new screen.
+export function startFields() {
+  live = [];
+}
+// What an entry of a list is: "Project", "Photo", "Card" ... (photos in the "Cards" style are cards)
+function kindOf(path, parent) {
+  if (
+    path === "portfolio.items.gallery" &&
+    parent &&
+    parent.galleryStyle === "cards"
+  )
+    return "Card";
+  return FOLD[path] || ITEM_NAME[path] || "Item";
+}
+function titleOf(item) {
+  if (typeof item === "string") return item.slice(0, 30);
+  return (
+    (item &&
+      (item.title || item.label || item.caption || item.author || item.url)) ||
+    ""
+  );
+}
+export function entryName(path, item, i, parent) {
+  return titleOf(item) || kindOf(path, parent) + " " + (i + 1);
+}
+// The entry around the fields being built, inside a list that is shown in place (e.g. "Photo 2").
 var trail = [];
-function whereNow(names) {
-  return names
-    .map(function (f) {
-      return f();
-    })
-    .join(" \u203a ");
-}
-// Ask the preview to show a page of the site.
-function showInPreview(path) {
-  try {
-    $("pv").contentWindow.postMessage(
-      { type: "site-nav", path: path },
-      location.origin,
-    );
-  } catch (e) {}
-}
 // ---- form builder ----
-export function field(parent, key, path, label) {
+// up = what the entry being edited belongs to (e.g. the project of a card)
+export function field(parent, key, path, label, up) {
   if (HIDE[path]) return document.createDocumentFragment();
   var v = parent[key];
   if (Array.isArray(v)) return list(parent, key, path, label);
@@ -121,7 +125,8 @@ export function field(parent, key, path, label) {
     return fs;
   }
   var name = typeof key === "number" ? "" : key;
-  label = PATH_LABELS[path] || label;
+  var style = up && up.galleryStyle === "cards" ? "@cards" : ""; // names and hints can differ for cards
+  label = PATH_LABELS[path + style] || PATH_LABELS[path] || label;
   var f = el("div", "f");
   f.appendChild(el("label", 0, label || LABELS[name] || cap(String(name))));
   if (
@@ -132,20 +137,18 @@ export function field(parent, key, path, label) {
     name === "stillMobileImage" ||
     /^(logo|favicon|image)(Light|Dark)$/.test(name)
   ) {
-    var names = trail.slice(),
-      labelText = f.firstChild.textContent;
-    // What this picture belongs to, e.g. "Webutvikling › Photo 2: Nettbutikk › Light mode version".
+    var labelText = f.firstChild.textContent,
+      names = place()
+        .slice(1)
+        .map(function (l) {
+          return entryName(l.path, l.obj, l.i, l.parent);
+        })
+        .concat(trail);
+    // What this picture belongs to, for the media library: "Webutvikling › Nettbutikk › Light mode version".
     var target = function () {
-      return (names.length ? whereNow(names) + " \u203a " : "") + labelText;
+      return names.concat(labelText).join(" \u203a ");
     };
     f.classList.add("pic");
-    if (names.length) {
-      var where = el("div", "where");
-      f.insertBefore(where, f.firstChild);
-      keepFresh(function () {
-        where.textContent = whereNow(names);
-      });
-    }
     var box = el("div", "img");
     // The small picture gets the background it will have on the site.
     if (/Light$/.test(name)) box.classList.add("on-light");
@@ -173,23 +176,6 @@ export function field(parent, key, path, label) {
       box.appendChild(pic);
     }
     var allowVideo = VIDEO.paths.indexOf(path) >= 0;
-    if (v && v.indexOf("data:") === 0)
-      box.appendChild(
-        el("span", "hint", isVideo(v) ? "Embedded video" : "Embedded photo"),
-      );
-    else {
-      var t = el("input");
-      t.type = "text";
-      t.value = v || "";
-      t.placeholder = "/media/… or img/photo.jpg";
-      t.style.maxWidth = "220px";
-      t.oninput = function () {
-        parent[key] = t.value;
-        changed();
-      };
-      t.onchange = rebuild;
-      box.appendChild(t);
-    }
     var set = function (u) {
       parent[key] = u;
       rebuild();
@@ -216,6 +202,27 @@ export function field(parent, key, path, label) {
       b.title = b.textContent + ": " + target();
     });
     f.appendChild(box);
+    if (v && v.indexOf("data:") === 0)
+      box.appendChild(
+        el("span", "hint", isVideo(v) ? "Embedded video" : "Embedded photo"),
+      );
+    else {
+      // Rarely needed, so folded away: the file's address, for a picture that lies somewhere else.
+      var more = el("details", "addr"),
+        t = el("input");
+      more.appendChild(el("summary", 0, "Use a web address instead"));
+      t.type = "text";
+      t.value = v || "";
+      t.placeholder = "/media/\u2026 or img/photo.jpg";
+      t.setAttribute("aria-label", labelText + ": address");
+      t.oninput = function () {
+        parent[key] = t.value;
+        changed();
+      };
+      t.onchange = rebuild;
+      more.appendChild(t);
+      f.appendChild(more);
+    }
   } else if (CHOICES[name]) {
     var sel = el("select");
     Object.keys(CHOICES[name]).forEach(function (k) {
@@ -245,7 +252,7 @@ export function field(parent, key, path, label) {
     };
     f.appendChild(inp);
   }
-  var hint = HINTS[path] || HINTS[name]; // a hint for this exact spot wins over one for the field name
+  var hint = HINTS[path + style] || HINTS[path] || HINTS[name]; // a hint for this exact spot wins over one for the field name
   if (hint) f.appendChild(el("div", "hint", hint));
   return f;
 }
@@ -253,185 +260,108 @@ export function field(parent, key, path, label) {
 export function list(parent, key, path, label) {
   var arr = parent[key],
     wrap = el("fieldset"),
-    fixed = FIXED[path];
+    fixed = FIXED[path],
+    fold = FOLD[path], // entries that open on a screen of their own
+    kind = kindOf(path, parent);
   wrap.appendChild(
-    el("legend", 0, PATH_LABELS[path] || label || LABELS[key] || cap(key)),
+    el(
+      "legend",
+      0,
+      kind === "Card"
+        ? "Cards on the project page"
+        : PATH_LABELS[path] || label || LABELS[key] || cap(key),
+    ),
   );
+  if (HINTS[path]) wrap.appendChild(el("div", "hint", HINTS[path]));
   if (!arr.length) wrap.appendChild(el("div", "hint", "Nothing here yet."));
+  var move = function (i, to) {
+    if (to < 0 || to >= arr.length) return;
+    arr.splice(to, 0, arr.splice(i, 1)[0]);
+    rebuild();
+    changed();
+  };
   arr.forEach(function (item, i) {
-    var fold = FOLD[path],
-      box = el(fold ? "details" : "div", "item"),
-      h = el(fold ? "summary" : "div", "h"),
-      name = el("b");
-    var title = function () {
-      return (
-        (item &&
-          typeof item === "object" &&
-          (item.title ||
-            item.label ||
-            item.caption ||
-            item.author ||
-            item.url)) ||
-        (typeof item === "string" ? item.slice(0, 30) : "")
-      );
-    };
+    var name = entryName(path, item, i, parent),
+      box = el("div", "item" + (fold ? " row" : "")),
+      h = fold ? box : el("div", "h");
     if (fold) {
-      box.classList.add("fold", "k-" + fold.toLowerCase());
-      box.open = openItems.has(item);
-      h.appendChild(el("span", "tag", fold + " " + (i + 1)));
-      if (item.image && !isVideo(item.image)) {
-        var mini = el("img", "mini");
-        mini.src = item.image;
-        mini.alt = "";
-        h.appendChild(mini);
-      }
-      box.addEventListener("toggle", function () {
-        var opened = box.open && !openItems.has(item); // (not when the form is just redrawn)
-        if (box.open) openItems.add(item);
-        else if (box.isConnected) openItems.delete(item);
-        // Show the project being edited. (One that links to another site has no page of its own.)
-        if (opened && path === "portfolio.items" && !item.externalUrl)
-          showInPreview("/portefolje/" + slugs(arr)[arr.indexOf(item)]);
-        // The same for a card with a page of its own.
-        if (opened && path === "portfolio.items.gallery") {
-          var cards = cardsOf(parent),
-            its = data.portfolio.items;
-          if (cards.indexOf(item) >= 0 && !parent.externalUrl)
-            showInPreview(
-              "/portefolje/" +
-                slugs(its)[its.indexOf(parent)] +
-                "/" +
-                slugs(cards)[cards.indexOf(item)],
-            );
+      var open = btn("", "open", function () {
+        openEntry(i);
+      });
+      if (item.image !== undefined || item.gallery) {
+        var pic = el(item.image && !isVideo(item.image) ? "img" : "span", "mini");
+        if (item.image && !isVideo(item.image)) {
+          pic.src = item.image;
+          pic.alt = "";
         }
+        open.appendChild(pic);
+      }
+      var words = el("span", "words");
+      words.appendChild(el("b", 0, name));
+      var sub = item.gallery
+        ? item.gallery.length +
+          (item.galleryStyle === "cards" ? " card" : " photo") +
+          (item.gallery.length === 1 ? "" : "s")
+        : (item.title && (item.caption || item.text)) ||
+          (item.author && item.text) ||
+          "";
+      if (sub) words.appendChild(el("span", "hint", sub));
+      open.appendChild(words);
+      open.appendChild(el("span", "edit", "Edit"));
+      h.appendChild(open);
+    } else {
+      var b = el("b");
+      keepFresh(function () {
+        b.textContent = entryName(path, item, i, parent);
       });
+      h.appendChild(b);
+      box.appendChild(h);
     }
-    keepFresh(function () {
-      name.textContent = fold
-        ? title() || "(no title)"
-        : i +
-          1 +
-          ". " +
-          (title() || (ITEM_NAME[path] || "Item") + " " + (i + 1));
-    });
-    h.appendChild(name);
-    if (item && Array.isArray(item.gallery))
-      h.appendChild(
-        el(
-          "span",
-          "hint",
-          item.gallery.length +
-            (item.gallery.length === 1 ? " photo" : " photos"),
-        ),
-      );
     if (!fixed) {
-      h.appendChild(
-        btn("↑", "g s", function () {
-          if (i > 0) {
-            arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
-            rebuild();
-            changed();
-          }
-        }),
-      );
-      h.appendChild(
-        btn("↓", "g s", function () {
-          if (i < arr.length - 1) {
-            arr.splice(i + 1, 0, arr.splice(i, 1)[0]);
-            rebuild();
-            changed();
-          }
-        }),
-      );
-      h.appendChild(
-        btn("Delete", "d s", function () {
-          if (
-            confirm(
-              "Delete " +
-                (title() ? "\u201c" + title() + "\u201d" : "this item") +
-                "?",
-            )
-          ) {
-            arr.splice(i, 1);
-            rebuild();
-            changed();
-          }
-        }),
-      );
-    }
-    box.appendChild(h);
-    if (item && typeof item === "object") {
-      trail.push(function () {
-        var kind = (fold || ITEM_NAME[path] || "Item") + " " + (i + 1);
-        return title() ? kind + ": " + title() : kind;
-      });
-      var keys = keysOf(path, item).filter(function (k) {
-        return !(
-          path === "portfolio.items.gallery" &&
-          parent.galleryStyle !== "cards" &&
-          CARDS_ONLY[k]
-        );
-      });
-      var add = function (k) {
-        keys.splice(keys.indexOf(k), 1);
-        box.appendChild(field(item, k, path + "." + k));
+      var tool = function (sign, cls, what, fn) {
+        var t = btn(sign, cls + " s", fn);
+        t.title = what;
+        t.setAttribute("aria-label", what + ": " + name);
+        h.appendChild(t);
+        return t;
       };
-      var mosaic =
-        path === "portfolio.items.gallery" && parent.galleryStyle !== "cards";
-      ((!mosaic && GROUPS[path]) || []).forEach(function (g) {
-        box.appendChild(el("h4", "group", g[0]));
-        g[1].forEach(function (k) {
-          if (keys.indexOf(k) >= 0) add(k);
-        });
+      tool("\u2191", "g", "Move up", function () {
+        move(i, i - 1);
+      }).disabled = i === 0;
+      tool("\u2193", "g", "Move down", function () {
+        move(i, i + 1);
+      }).disabled = i === arr.length - 1;
+      tool("Delete", "d", "Delete", function () {
+        if (!confirm("Delete \u201c" + entryName(path, item, i, parent) + "\u201d?"))
+          return;
+        arr.splice(i, 1);
+        rebuild();
+        changed();
       });
-      keys.slice().forEach(add);
+    }
+    if (!fold) {
+      trail.push(name);
+      if (item && typeof item === "object")
+        keysOf(path, item).forEach(function (k) {
+          box.appendChild(field(item, k, path + "." + k));
+        });
+      else box.appendChild(field(arr, i, path + "." + i, "Text"));
       trail.pop();
-    } else box.appendChild(field(arr, i, path + "." + i, "Text"));
+    }
     wrap.appendChild(box);
   });
   if (!fixed)
     wrap.appendChild(
       btn(
-        ("+ Add " + (FOLD[path] || "").toLowerCase()).trim(),
+        "+ Add " + (kind === "Item" ? "another" : kind.toLowerCase()),
         "g",
         function () {
-          var added = tmpl(path, arr[0]);
-          arr.push(added);
-          if (FOLD[path]) openItems.add(added); // start with the new entry open
-          rebuild();
+          arr.push(tmpl(path, arr[0]));
           changed();
+          if (fold) openEntry(arr.length - 1);
+          else rebuild();
         },
       ),
     );
   return wrap;
-}
-
-export function rebuild() {
-  var form = $("form"),
-    y = window.scrollY;
-  form.innerHTML = "";
-  live = [];
-  Object.keys(data).forEach(function (k) {
-    var d = el("details", "sec");
-    if (open[k]) d.open = true;
-    d.appendChild(el("summary", 0, SECTIONS[k] || cap(k)));
-    var inner = el("div", "in");
-    d.appendChild(inner);
-    var v = data[k];
-    if (Array.isArray(v) || typeof v !== "object")
-      inner.appendChild(field(data, k, k));
-    else
-      keysOf(k, v).forEach(function (kk) {
-        inner.appendChild(field(v, kk, k + "." + kk));
-      });
-    d.addEventListener("toggle", function () {
-      // Redrawing the form re-opens sections that were open already; only a newly opened one moves the preview.
-      var opened = d.open && !open[k];
-      open[k] = d.open;
-      if (opened && VIEW[k])
-        showInPreview(VIEW[k] === "hjem" ? "/" : "/" + VIEW[k]);
-    });
-    form.appendChild(d);
-  });
-  window.scrollTo(0, y);
 }

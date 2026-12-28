@@ -2,9 +2,10 @@
 import { $, clone, fillMissing } from "./util.js";
 import { DRAFT } from "./schema.js";
 import { ONLINE, ORIGINAL, setOnline, setOriginal, setData } from "./state.js";
-import { status } from "./preview.js";
+import { status, sendPreview } from "./preview.js";
 import { showLogin } from "./login.js";
-import { normalize, rebuild } from "./form.js";
+import { normalize } from "./form.js";
+import { rebuild } from "./screens.js";
 import { setWho } from "./accounts.js";
 import { msgCount } from "./inbox.js";
 
@@ -27,10 +28,11 @@ export function begin() {
     $("msgbtn").hidden =
       !ONLINE;
   msgCount();
-  $("help").innerHTML = ONLINE
-    ? "<b>How it works:</b> edit the fields, upload photos where they belong, and watch the preview. Click <b>Save &amp; publish</b> to put it on the live site."
-    : "<b>Offline mode:</b> edit, then click <b>Download data.js</b> and replace <code>js/data.js</code> on your site. (Run the server to get saving and uploads.)";
+  $("help").hidden = ONLINE;
+  $("help").innerHTML =
+    "<b>Offline mode:</b> edit, then click <b>Download data.js</b> and replace <code>js/data.js</code> on your site. (Run the server to get saving and uploads.)";
   rebuild();
+  sendPreview();
   status();
 }
 export function loadOnline() {

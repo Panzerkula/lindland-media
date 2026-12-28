@@ -34,6 +34,8 @@
     <link rel="modulepreload" href="js/editor/preview.js" />
     <link rel="modulepreload" href="js/editor/media.js" />
     <link rel="modulepreload" href="js/editor/form.js" />
+    <link rel="modulepreload" href="js/editor/screens.js" />
+    <link rel="modulepreload" href="js/site/slugs.js" />
     <link rel="modulepreload" href="js/editor/toolbar.js" />
     <link rel="modulepreload" href="js/editor/login.js" />
     <link rel="modulepreload" href="js/editor/api.js" />
@@ -100,22 +102,29 @@
     </div>
     <div class="top">
       <h1>Site editor</h1>
-      <small id="status"></small>
-      <small id="who"></small>
-      <button class="g" id="msgbtn" hidden>Messages</button>
-      <button class="g" id="libbtn" hidden>Media library</button>
-      <button class="g" id="usersbtn" hidden>Users</button>
-      <button class="g" id="pwbtn" hidden>My password</button>
-      <button class="g" id="bk" hidden>Download backup</button>
-      <button class="g" id="theme">Dark mode</button>
+      <small id="status" role="status"></small>
+      <button class="g" id="pvbtn" aria-controls="pvbox">Hide preview</button>
       <button class="g" id="reset">Discard changes</button>
       <button id="save">Save</button>
-      <button class="g" id="out" hidden>Log out</button>
     </div>
-    <div class="help" id="help"></div>
+    <div class="help" id="help" hidden></div>
     <div class="wrap">
-      <div id="form"></div>
-      <div class="pv">
+      <div class="side">
+        <nav id="sections" aria-label="Parts of the site"></nav>
+        <div class="tools">
+          <h3>Tools</h3>
+          <button class="n" id="msgbtn" hidden>Messages</button>
+          <button class="n" id="libbtn" hidden>Media library</button>
+          <button class="n" id="usersbtn" hidden>Users</button>
+          <button class="n" id="pwbtn" hidden>My password</button>
+          <button class="n" id="bk" hidden>Download backup</button>
+          <button class="n" id="theme">Dark mode</button>
+          <button class="n" id="out" hidden>Log out</button>
+          <small id="who"></small>
+        </div>
+      </div>
+      <main id="form"></main>
+      <div class="pv" id="pvbox">
         <iframe id="pv" src="index.html" title="Preview"></iframe>
       </div>
     </div>

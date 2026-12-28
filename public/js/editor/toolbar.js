@@ -5,7 +5,7 @@ import { ONLINE, ORIGINAL, data, setOriginal, setData } from "./state.js";
 import { isDirty, sendPreview, status } from "./preview.js";
 import { showLogin } from "./login.js";
 import { openLibrary } from "./media.js";
-import { rebuild } from "./form.js";
+import { rebuild } from "./screens.js";
 
 // ---- toolbar ----
 export function download() {
@@ -67,7 +67,6 @@ $("out").onclick = function () {
     location.reload();
   });
 };
-$("pv").addEventListener("load", sendPreview);
 window.addEventListener("beforeunload", function (e) {
   if (ONLINE && isDirty()) {
     e.preventDefault();

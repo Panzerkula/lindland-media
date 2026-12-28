@@ -18,17 +18,36 @@ export var IMAGE = { maxPx: 1600, quality: 0.85 }; // uploads are shrunk to this
 export var PREVIEW_DELAY_MS = 150; // wait this long after typing before the preview updates
 
 export var SECTIONS = {
-  brand: "Site name & footer",
+  brand: "Name, logo and icon",
   nav: "Menu",
-  hero: "Front page banner",
-  about: "About me (front page)",
-  services: "Services (front page)",
-  quote: "Quotes (front page)",
-  portfolio: "Portfolio page",
-  contact: "Contact page",
-  ui: "Button and screen-reader texts",
-  seo: "Search engine & link preview texts",
+  hero: "Banner",
+  about: "About me",
+  services: "Services",
+  quote: "Quotes",
+  portfolio: "Portfolio",
+  contact: "Contact",
+  ui: "Small texts",
+  seo: "Search engines",
 };
+// One line about each section, on the start page and at the top of its screen.
+export var ABOUT = {
+  brand: "The site\u2019s name, logo, footer text and the icon in the browser tab.",
+  nav: "The words in the menu at the top of every page.",
+  hero: "The big photo or video at the top of the front page, with its text and button.",
+  about: "The portrait and text under the banner.",
+  services: "The cards on the front page that lead to the portfolio.",
+  quote: "What customers say, at the bottom of the front page.",
+  portfolio: "The projects, their pages, photos, cards and buttons.",
+  contact: "Phone, e-mail, links and the contact form.",
+  ui: "Words that screen readers read out, and the \u201cpage not found\u201d text.",
+  seo: "Words used by Google and when someone shares a link to the site.",
+};
+// The menu at the left and the start page: [heading, sections].
+export var NAV = [
+  ["Front page", ["hero", "about", "services", "quote"]],
+  ["Other pages", ["portfolio", "contact"]],
+  ["The whole site", ["brand", "nav", "seo", "ui"]],
+];
 export var VIEW = {
   brand: "hjem",
   nav: "hjem",
@@ -123,6 +142,7 @@ export var LABELS = {
 };
 // Names for one exact spot; these win over the general names above.
 export var PATH_LABELS = {
+  nav: "Words in the menu",
   "hero.image": "Banner image 1 (front page)",
   "hero.mobileImage": "Banner image 1: mobile version",
   "services.items": "Services",
@@ -134,30 +154,114 @@ export var PATH_LABELS = {
   "portfolio.items": "Projects",
   "portfolio.items.image": "Top photo of the project page",
   "portfolio.items.gallery": "Photos on the project page",
-  "portfolio.items.gallery.visitLabel": "Text on the website button",
+  "portfolio.items.gallery.visitLabel": "Website button: text",
+  "portfolio.items.gallery.link": "Website button: address",
+  "portfolio.items.gallery.repoUrl": "GitHub button: address",
+  "portfolio.items.gallery.pageImage": "Big picture at the top of the page",
+  // "@cards" = only when the project's photos are shown as cards
+  "portfolio.items.gallery.image@cards": "Picture on the card",
+  "portfolio.items.gallery.caption@cards": "Short text on the card",
+  "portfolio.items.gallery.imageLight": "Picture on the card: light mode version",
+  "portfolio.items.gallery.imageDark": "Picture on the card: dark mode version",
+  "portfolio.items.linkLabel": "Button text",
+  "portfolio.items.linkUrl": "Button address",
   "portfolio.visitLabel": "Button to a card\u2019s website (standard text)",
 };
-// Lists whose entries fold up. The name is shown as a tag on each entry.
+// Lists whose entries each open on a screen of their own, and what an entry is called.
 export var FOLD = {
   "services.items": "Service",
   "quote.items": "Quote",
   "portfolio.items": "Project",
   "portfolio.items.gallery": "Photo",
 };
-// Headings between the fields of an entry: [heading, fields]. Fields not named here come last.
-export var GROUPS = {
+// The tabs of a screen. note = a line at the top of the tab; view: "list" = the preview shows the page the
+// card is on, instead of the entry's own page. Fields not named here end up in a last tab, "Other".
+export var TABS = {
+  brand: [
+    { name: "Name and footer", fields: ["name", "tagline", "footer"] },
+    { name: "Logo", fields: ["logoLight", "logoDark", "logoAlt"] },
+    { name: "Browser tab icon", fields: ["faviconLight", "faviconDark"] },
+  ],
+  hero: [
+    {
+      name: "Photos and videos",
+      fields: ["image", "mobileImage", "images", "interval"],
+    },
+    { name: "Text and button", fields: ["title", "text", "cta"] },
+    {
+      name: "If a video can\u2019t play",
+      note: "Some phones refuse to play videos on their own. They show this photo instead.",
+      fields: ["stillImage", "stillMobileImage"],
+    },
+  ],
+  about: [
+    { name: "Text and button", fields: ["title", "paragraphs", "cta"] },
+    { name: "Photo", fields: ["image", "imageAlt"] },
+  ],
+  portfolio: [
+    { name: "Projects", fields: ["items"] },
+    { name: "Heading", fields: ["title", "intro"] },
+    {
+      name: "Standard texts",
+      note: "Words used on all the project pages.",
+      fields: [
+        "visitLabel",
+        "repoLabel",
+        "backLabel",
+        "backLabelHome",
+        "notFound",
+        "buttonLabel",
+      ],
+    },
+  ],
   "portfolio.items": [
-    ["Name and card", ["title", "text", "color", "externalUrl"]],
-    [
-      "The project\u2019s own page",
-      ["slug", "image", "body", "videos", "linkLabel", "linkUrl"],
-    ],
-    ["Photos", ["galleryStyle", "gallery"]],
+    {
+      name: "Photos",
+      cardsName: "Cards",
+      fields: ["gallery", "galleryStyle"],
+    },
+    {
+      name: "Text, top photo and videos",
+      note: "What visitors see on this project\u2019s page, above the photos.",
+      fields: ["body", "image", "videos", "slug"],
+    },
+    {
+      name: "Button",
+      note: "An extra button at the bottom of this project\u2019s page.",
+      fields: ["linkLabel", "linkUrl"],
+    },
+    {
+      name: "On the portfolio page",
+      note: "The card visitors click to get to this project.",
+      view: "list",
+      fields: ["title", "text", "color", "externalUrl"],
+    },
   ],
   // (only for the "Cards" photo style)
   "portfolio.items.gallery": [
-    ["The card", ["title", "caption", "image", "imageLight", "imageDark"]],
-    ["The card\u2019s own page", ["pageImage", "body", "link", "visitLabel", "repoUrl", "slug"]],
+    {
+      name: "The card",
+      note: "The small box visitors see on the project page, before they click it.",
+      view: "list",
+      fields: ["title", "caption", "image", "imageLight", "imageDark"],
+    },
+    {
+      name: "The card\u2019s page",
+      note: "The page that opens when a visitor clicks the card.",
+      fields: ["pageImage", "body", "slug"],
+    },
+    {
+      name: "Buttons",
+      note: "The buttons at the bottom of the card\u2019s page.",
+      fields: ["link", "visitLabel", "repoUrl"],
+    },
+  ],
+  contact: [
+    {
+      name: "Contact details",
+      fields: ["title", "phone", "email", "links", "phoneLabel", "mailLabel"],
+    },
+    { name: "Contact form", fields: ["form"] },
   ],
 };
 // Photo fields that only do something in the "Cards" photo style; hidden for the mosaic.
@@ -181,7 +285,7 @@ export var HINTS = {
   galleryStyle:
     "Mosaic: photos in tidy rows, caption on hover. Cards: every photo becomes a card with a title and text, and clicking it opens a page of its own with more about it.",
   "portfolio.items.gallery.title":
-    "Cards style only: the heading on the card (e.g. the project name).",
+    "The heading on the card, and on its page.",
   "portfolio.items.gallery.link":
     "Optional. A full address starting with https://. Shows a button at the bottom of the card\u2019s page that opens it in a new tab.",
   "portfolio.items.gallery.pageImage":
@@ -241,12 +345,16 @@ export var HINTS = {
     "A photo on this project\u2019s page. Visitors can click it to see it larger. Uploads are shrunk to " +
     IMAGE.maxPx +
     " px on the longest side.",
+  "portfolio.items.gallery.image@cards":
+    "Often a logo or a screenshot. Shown whole, in a box.",
+  "portfolio.items.gallery.caption@cards":
+    "One or two lines under the title. The longer text goes in the tab \u201cThe card\u2019s page\u201d.",
   "portfolio.items.gallery.imageLight":
-    "Cards style only. Optional. Shown instead of the image above when the site is in light mode, e.g. a dark version of a white logo.",
+    "Optional. Shown instead of the image above when the site is in light mode, e.g. a dark version of a white logo.",
   "portfolio.items.gallery.imageDark":
-    "Cards style only. Optional. Shown instead of the image above when the site is in dark mode, e.g. a light version of a black logo.",
+    "Optional. Shown instead of the image above when the site is in dark mode, e.g. a light version of a black logo.",
   "portfolio.items.gallery.caption":
-    "Optional. Mosaic: shown when the visitor hovers over the photo, and under it in the full-size view. Cards: the short text on the card.",
+    "Optional. Shown when the visitor hovers over the photo, and under it in the full-size view.",
   color: "Colour of the box shown when there is no image",
   endpoint:
     "Leave empty: messages are saved here in the editor under Messages. Only fill in to use Formspree/Netlify instead.",
@@ -329,7 +437,10 @@ export var ITEM_DEFAULTS = {
   linkUrl: "",
 }; // for every portfolio item
 export var SERVICE_DEFAULTS = { image: "" }; // for every front-page service card
-export var HIDE = { "portfolio.items.href": 1 }; // old field, no longer used
+export var HIDE = {
+  "portfolio.items.href": 1, // old field, no longer used
+  "nav.id": 1, // ties a menu entry to its page; must never change
+};
 
 // Display order of fields inside a section (the database returns keys in its own order).
 export var ORDER = {
