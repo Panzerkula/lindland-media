@@ -1,7 +1,7 @@
 // The three pages (home, portfolio, contact) and the project pages. Each returns HTML.
 import { D, fromHome } from "./state.js";
 import { esc, cssUrl, link, isMobile } from "./dom.js";
-import { slugs } from "./slugs.js";
+import { slugs, cardsOf, findCard } from "./slugs.js";
 import {
   card,
   portfolioLink,
@@ -34,6 +34,60 @@ function cardImage(x, alt) {
     : img(light, "only-light") + img(dark, "only-dark");
 }
 
+// Page text from the editor: a blank line starts a new paragraph.
+function bodyHtml(text) {
+  var paras = String(text || "")
+    .split(/\n\s*\n/)
+    .map(function (t) {
+      return t.trim();
+    })
+    .filter(Boolean);
+  return paras.length
+    ? '<div class="pf-body">' +
+        paras
+          .map(function (t) {
+            return "<p>" + esc(t).replace(/\n/g, "<br>") + "</p>";
+          })
+          .join("") +
+        "</div>"
+    : "";
+}
+
+// The page of one card on a project page: picture, text, and a button to the project's website.
+function cardView(found) {
+  var p = D.portfolio,
+    x = found.card,
+    title = x.title || x.caption || found.project.title;
+  // The back link names the project page, with the same arrow as the other back links.
+  var arrow = /^[^\p{L}\p{N}]*/u.exec(p.backLabel || "← ")[0];
+  return section(
+    "",
+    '<a class="back" href="/portefolje/' +
+      esc(found.projectSlug) +
+      '">' +
+      esc(arrow + found.project.title) +
+      '</a><h1 class="page">' +
+      esc(title) +
+      "</h1>" +
+      // Its own picture fills the width; the card's picture (often a logo) is shown whole, in a box.
+      (x.pageImage
+        ? '<img class="pf-cover" src="' +
+          esc(x.pageImage) +
+          '" alt="' +
+          esc(title) +
+          '">'
+        : '<div class="pf-cover whole">' + cardImage(x, title) + "</div>") +
+      bodyHtml(x.body || (x.title ? x.caption : "")) +
+      (isExternal(x.link)
+        ? '<div class="pf-actions"><a class="btn" href="' +
+          esc(x.link.trim()) +
+          '" target="_blank" rel="noopener">' +
+          esc(p.visitLabel || "Besøk nettsiden") +
+          "</a></div>"
+        : ""),
+  );
+}
+
 function projectView(slug) {
   var p = D.portfolio,
     i = slugs(p.items).indexOf(slug);
@@ -59,15 +113,11 @@ function projectView(slug) {
     location.replace(it.externalUrl.trim());
     return "";
   }
-  var paras = String(it.body || "")
-    .split(/\n\s*\n/)
-    .map(function (t) {
-      return t.trim();
-    })
-    .filter(Boolean);
   var gal = (it.gallery || []).filter(function (x) {
     return x && x.image;
   });
+  var cards = cardsOf(it),
+    cardSlugs = slugs(cards);
   return section(
     "",
     back +
@@ -81,51 +131,26 @@ function projectView(slug) {
           esc(it.title) +
           '">'
         : "") +
-      (paras.length
-        ? '<div class="pf-body">' +
-          paras
-            .map(function (t) {
-              return "<p>" + esc(t).replace(/\n/g, "<br>") + "</p>";
-            })
-            .join("") +
-          "</div>"
-        : "") +
+      bodyHtml(it.body) +
       (it.videos || [])
         .map(function (v) {
           return videoHtml(v && v.url);
         })
         .join("") +
-      (gal.length && it.galleryStyle === "cards"
+      (cards.length
         ? '<div class="grid pf-cards">' +
-          gal
-            .map(function (x) {
-              var inner =
+          cards
+            .map(function (x, n) {
+              return (
+                '<a class="card link" href="/portefolje/' +
+                esc(slug + "/" + cardSlugs[n]) +
+                '">' +
                 cardImage(x, x.title || x.caption || it.title) +
                 '<div class="t">' +
                 (x.title ? "<h3>" + esc(x.title) + "</h3>" : "") +
                 (x.caption ? "<p>" + esc(x.caption) + "</p>" : "") +
-                "</div>";
-              // With a link the whole card opens that address; without one it opens the photo viewer.
-              return isExternal(x.link)
-                ? '<a class="card link" href="' +
-                    esc(x.link.trim()) +
-                    '" target="_blank" rel="noopener">' +
-                    inner +
-                    "</a>"
-                : '<figure class="card zoom" tabindex="0" role="button" aria-label="' +
-                    esc(
-                      D.ui.photoOpen +
-                        (x.title || x.caption
-                          ? ": " + (x.title || x.caption)
-                          : ""),
-                    ) +
-                    '" data-caption="' +
-                    esc(x.title || x.caption || "") +
-                    '" data-full="' +
-                    esc(x.imageDark || x.image) + // the viewer is always dark
-                    '">' +
-                    inner +
-                    "</figure>";
+                "</div></a>"
+              );
             })
             .join("") +
           "</div>"
@@ -311,7 +336,12 @@ export var views = {
   },
   portefolje: function (slug) {
     var p = D.portfolio;
-    if (slug) return projectView(slug);
+    if (slug) {
+      var found = findCard(p.items, slug);
+      return found && !isExternal(found.project.externalUrl)
+        ? cardView(found)
+        : projectView(slug);
+    }
     var ss = slugs(p.items),
       cats = D.services.items;
     // The portfolio cards mirror the front-page categories: same title (or same position) = same photo.

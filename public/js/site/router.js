@@ -1,7 +1,7 @@
 // Which page is showing: reads the address, draws the page, and keeps links inside the site from reloading it.
 import { D, setFromHome } from "./state.js";
 import { $, phoneQuery } from "./dom.js";
-import { slugs } from "./slugs.js";
+import { slugs, findCard } from "./slugs.js";
 import { views, notFoundView } from "./views.js";
 import { heroDiffers } from "./templates.js";
 import { setMenu } from "./shell.js";
@@ -42,7 +42,7 @@ export function route(skipFx) {
     id = "404";
     param = "";
   }
-  // position = menu order, plus 1 for a detail page, so list -> detail swipes forward and back again swipes back
+  // position = menu order, plus 1 for each level below it, so list -> detail swipes forward and back again swipes back
   var pos =
     D.nav
       .map(function (x) {
@@ -50,12 +50,14 @@ export function route(skipFx) {
       })
       .indexOf(id) *
       10 +
-    (param ? 1 : 0);
+    (param ? param.split("/").length : 0);
   var dir = prevIdx >= 0 && pos !== prevIdx ? (pos > prevIdx ? 1 : -1) : 0;
   prevIdx = pos;
   var key = id + "/" + param;
   if (key !== lastKey) {
-    setFromHome(lastId === "hjem");
+    // (moving between a project and its cards doesn't change where the project's "back" goes)
+    if (!param || param.split("/")[0] !== lastKey.split("/")[1])
+      setFromHome(lastId === "hjem");
     lastId = id;
     lastKey = key;
   } // (a live-preview refresh keeps the same page)
@@ -79,8 +81,10 @@ export function route(skipFx) {
       ? n.label + " – "
       : "";
   if (id === "portefolje" && param) {
-    var k = slugs(D.portfolio.items).indexOf(param);
-    if (k >= 0) pre = D.portfolio.items[k].title + " – ";
+    var k = slugs(D.portfolio.items).indexOf(param),
+      c = findCard(D.portfolio.items, param);
+    if (c) pre = (c.card.title || c.project.title) + " – ";
+    else if (k >= 0) pre = D.portfolio.items[k].title + " – ";
   }
   document.title =
     id === "hjem"

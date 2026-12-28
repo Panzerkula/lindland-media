@@ -24,7 +24,7 @@ import {
 import { ONLINE, data } from "./state.js";
 import { changed } from "./preview.js";
 import { pickAndUpload, openLibrary } from "./media.js";
-import { slugs } from "../site/slugs.js";
+import { slugs, cardsOf } from "../site/slugs.js";
 
 export function normalize(d) {
   delete d.blog; // the blog page was removed
@@ -127,6 +127,7 @@ export function field(parent, key, path, label) {
   if (
     name === "image" ||
     name === "mobileImage" ||
+    name === "pageImage" ||
     name === "stillImage" ||
     name === "stillMobileImage" ||
     /^(logo|favicon|image)(Light|Dark)$/.test(name)
@@ -156,7 +157,9 @@ export function field(parent, key, path, label) {
           "none",
           /^image(Light|Dark)$|^mobileImage$|^stillMobileImage$/.test(name)
             ? "Same as main image"
-            : "No image",
+            : name === "pageImage"
+              ? "Same as on the card"
+              : "No image",
         ),
       );
     if (v) {
@@ -287,6 +290,18 @@ export function list(parent, key, path, label) {
         // Show the project being edited. (One that links to another site has no page of its own.)
         if (opened && path === "portfolio.items" && !item.externalUrl)
           showInPreview("/portefolje/" + slugs(arr)[arr.indexOf(item)]);
+        // The same for a card with a page of its own.
+        if (opened && path === "portfolio.items.gallery") {
+          var cards = cardsOf(parent),
+            its = data.portfolio.items;
+          if (cards.indexOf(item) >= 0 && !parent.externalUrl)
+            showInPreview(
+              "/portefolje/" +
+                slugs(its)[its.indexOf(parent)] +
+                "/" +
+                slugs(cards)[cards.indexOf(item)],
+            );
+        }
       });
     }
     keepFresh(function () {
@@ -359,7 +374,9 @@ export function list(parent, key, path, label) {
         keys.splice(keys.indexOf(k), 1);
         box.appendChild(field(item, k, path + "." + k));
       };
-      (GROUPS[path] || []).forEach(function (g) {
+      var mosaic =
+        path === "portfolio.items.gallery" && parent.galleryStyle !== "cards";
+      ((!mosaic && GROUPS[path]) || []).forEach(function (g) {
         box.appendChild(el("h4", "group", g[0]));
         g[1].forEach(function (k) {
           if (keys.indexOf(k) >= 0) add(k);

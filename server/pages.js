@@ -4,7 +4,7 @@ const express = require("express");
 const fs = require("fs");
 const { getContent } = require("./content");
 const { SITE_URL, SITE_NAME, PATHS } = require("./config");
-const { escHtml, clip, slugsOf } = require("./text");
+const { escHtml, clip, slugsOf, cardsOf } = require("./text");
 
 const INDEX_HTML = fs.readFileSync(PATHS.indexHtml, "utf8");
 const r = express.Router();
@@ -18,7 +18,7 @@ const absUrl = (req, u) =>
       ? u
       : baseUrl(req) + (u.charAt(0) === "/" ? "" : "/") + u;
 
-function pageMeta(D, id, slug) {
+function pageMeta(D, id, slug, cardSlug) {
   // -> { title, desc, image, status }
   const brand = D.brand || {},
     T = D.seo || {}, // wording for search results and link previews (editable in the editor)
@@ -64,6 +64,23 @@ function pageMeta(D, id, slug) {
         status: 404,
       };
     const it = items[k];
+    if (cardSlug) {
+      const cards = cardsOf(it),
+        c = cards[slugsOf(cards).indexOf(cardSlug)];
+      return c
+        ? {
+            title: (c.title || it.title) + " – " + name,
+            desc: clip(c.body || c.caption, 200),
+            image: c.pageImage || c.image,
+            status: 200,
+          }
+        : {
+            title: T.notFoundTitle + " – " + name,
+            desc: "",
+            image: hero || logo,
+            status: 404,
+          };
+    }
     return {
       title: it.title + " – " + name,
       desc: clip(it.body || it.text, 200),
@@ -117,15 +134,19 @@ function iconTags(req, brand) {
   return L || Dk ? [tag(L || Dk)] : [];
 }
 
-async function sendPage(req, res, next, id, slug) {
+async function sendPage(req, res, next, id, slug, cardSlug) {
   try {
     const D = await getContent(),
-      m = pageMeta(D, id, slug);
+      m = pageMeta(D, id, slug, cardSlug);
     const url =
       baseUrl(req) +
       (id === "hjem"
         ? "/"
-        : "/" + id + (slug ? "/" + encodeURIComponent(slug) : ""));
+        : "/" +
+          [id, slug, cardSlug]
+            .filter(Boolean)
+            .map(encodeURIComponent)
+            .join("/"));
     const img = absUrl(req, m.image);
     const tags = [
       ...iconTags(req, D.brand),
@@ -195,6 +216,17 @@ r.get("/portefolje/:slug", async (req, res, next) => {
     next(e);
   }
 });
+// A card on a project page (photo style "Cards") has its own page.
+r.get("/portefolje/:slug/:card", async (req, res, next) => {
+  try {
+    const items = ((await getContent()).portfolio || {}).items || [];
+    const to = externalUrl(items[slugsOf(items).indexOf(req.params.slug)]);
+    if (to) return res.redirect(302, to);
+    sendPage(req, res, next, "portefolje", req.params.slug, req.params.card);
+  } catch (e) {
+    next(e);
+  }
+});
 r.get("/kontakt", (req, res, next) => sendPage(req, res, next, "kontakt"));
 r.get(["/hjem", "/blogg", "/index.html"], (req, res) => res.redirect(301, "/"));
 
@@ -221,12 +253,20 @@ r.get("/sitemap.xml", async (req, res, next) => {
   try {
     const D = await getContent(),
       b = baseUrl(req);
+    const items = (D.portfolio && D.portfolio.items) || [];
     const urls = [
       "/",
       "/portefolje",
-      ...slugsOf((D.portfolio && D.portfolio.items) || [])
-        .filter((s, k) => !externalUrl(D.portfolio.items[k]))
-        .map((s) => "/portefolje/" + s),
+      ...slugsOf(items).flatMap((s, k) =>
+        externalUrl(items[k])
+          ? []
+          : [
+              "/portefolje/" + s,
+              ...slugsOf(cardsOf(items[k])).map(
+                (c) => "/portefolje/" + s + "/" + c,
+              ),
+            ],
+      ),
       "/kontakt",
     ];
     res

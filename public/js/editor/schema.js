@@ -85,7 +85,9 @@ export var LABELS = {
   slug: "Page address",
   externalUrl: "Link to another website",
   galleryStyle: "Photo style",
-  link: "Web address the card opens",
+  link: "Website the button opens",
+  pageImage: "Picture at the top of the page",
+  visitLabel: "Button to a card\u2019s website",
   linkLabel: "Button text (under the content)",
   linkUrl: "Button link (under the content)",
   body: "Page text",
@@ -148,9 +150,22 @@ export var GROUPS = {
     ],
     ["Photos", ["galleryStyle", "gallery"]],
   ],
+  // (only for the "Cards" photo style)
+  "portfolio.items.gallery": [
+    ["The card", ["title", "caption", "image", "imageLight", "imageDark"]],
+    ["The card\u2019s own page", ["pageImage", "body", "link", "slug"]],
+  ],
 };
 // Photo fields that only do something in the "Cards" photo style; hidden for the mosaic.
-export var CARDS_ONLY = { title: 1, link: 1, imageLight: 1, imageDark: 1 };
+export var CARDS_ONLY = {
+  title: 1,
+  link: 1,
+  imageLight: 1,
+  imageDark: 1,
+  pageImage: 1,
+  body: 1,
+  slug: 1,
+};
 export var HINTS = {
   faviconLight:
     "The little icon in the browser tab, used when the visitor\u2019s browser is in light mode. Square image, at least 256 px; a PNG with a transparent background works best. Trim away empty space around the logo so it stays readable at 16 px.",
@@ -158,11 +173,19 @@ export var HINTS = {
     "Same, for browsers in dark mode (usually a light-coloured icon). If you only set one, it is used for both.",
   slug: "Short name used in the web address, e.g. webutvikling. Leave empty to create it from the title.",
   galleryStyle:
-    "Mosaic: photos in tidy rows, caption on hover. Cards: every photo becomes a card with a title and text, like on the Portfolio page.",
+    "Mosaic: photos in tidy rows, caption on hover. Cards: every photo becomes a card with a title and text, and clicking it opens a page of its own with more about it.",
   "portfolio.items.gallery.title":
     "Cards style only: the heading on the card (e.g. the project name).",
   "portfolio.items.gallery.link":
-    "Cards style only. Optional. A full address starting with https://. If filled in, clicking the card opens it in a new tab; otherwise the photo opens larger.",
+    "Optional. A full address starting with https://. Shows a button at the bottom of the card\u2019s page that opens it in a new tab.",
+  "portfolio.items.gallery.pageImage":
+    "Optional. A wide photo works best. Leave empty to use the picture from the card.",
+  "portfolio.items.gallery.body":
+    "The text on the card\u2019s page. Leave a blank line between paragraphs. If empty, the short text from the card is shown.",
+  "portfolio.items.gallery.slug":
+    "Last part of the page\u2019s web address, e.g. my-project. Leave empty to create it from the title.",
+  visitLabel:
+    "The words on the button at the bottom of a card\u2019s own page, e.g. for a web project.",
   linkUrl:
     "Optional. A full address starting with https://. Shows a button under the videos and photos that opens this address in a new tab, e.g. your YouTube channel.",
   linkLabel: "Optional. The words on that button.",
@@ -211,7 +234,7 @@ export var HINTS = {
   "portfolio.items.gallery.imageDark":
     "Cards style only. Optional. Shown instead of the image above when the site is in dark mode, e.g. a light version of a black logo.",
   "portfolio.items.gallery.caption":
-    "Optional. Shown when the visitor hovers over the photo, and under it in the full-size view.",
+    "Optional. Mosaic: shown when the visitor hovers over the photo, and under it in the full-size view. Cards: the short text on the card.",
   color: "Colour of the box shown when there is no image",
   endpoint:
     "Leave empty: messages are saved here in the editor under Messages. Only fill in to use Formspree/Netlify instead.",
@@ -236,6 +259,9 @@ export var TEMPLATES = {
     title: "",
     caption: "",
     link: "",
+    slug: "",
+    pageImage: "",
+    body: "",
   },
   "portfolio.items.videos": { url: "" },
   "hero.images": { image: "", mobileImage: "" },
@@ -274,6 +300,7 @@ export var DEFAULTS = {
     backLabelHome: "\u2190 Hjem",
     backLabel: "\u2190 Portef\u00f8lje",
     notFound: "Fant ikke dette prosjektet.",
+    visitLabel: "Bes\u00f8k nettsiden",
   },
 };
 export var ITEM_DEFAULTS = {
@@ -309,6 +336,7 @@ export var ORDER = {
     "backLabel",
     "backLabelHome",
     "notFound",
+    "visitLabel",
     "items",
   ],
   "services.items": ["title", "text", "image", "color"],

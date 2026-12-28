@@ -89,10 +89,12 @@ window.SITE_DATA = {
     backLabelHome: "← Hjem",
     backLabel: "← Portefølje",
     notFound: "Fant ikke dette prosjektet.",
+    visitLabel: "Besøk nettsiden", // the button at the bottom of a card's own page
     // Every item gets its own page at /portefolje/<slug>. Fill it in from the editor:
     //   slug: page address (empty = made from the title)   body: page text (blank line = new paragraph)
-    //   gallery: [{ image, imageLight, imageDark, caption, title, link }]  (all but image and caption are only used in the "cards" style)   videos: [{ url }]  (YouTube or Vimeo links)
-    //   galleryStyle: "" = photo mosaic (default), "cards" = every photo is a card with a title, text and optional link
+    //   gallery: [{ image, imageLight, imageDark, caption, title, slug, pageImage, body, link }]  (all but image and caption are only used in the "cards" style)   videos: [{ url }]  (YouTube or Vimeo links)
+    //   galleryStyle: "" = photo mosaic (default), "cards" = every photo is a card with its own page at /portefolje/<slug>/<card slug>
+    //   a card's page: slug (empty = made from the title), pageImage (empty = same as the card), body, link (the website its button opens)
     //   linkLabel + linkUrl: an optional button under the project's content (e.g. a link to a channel)
     //   externalUrl: a full web address (https://...). If set, the cards send visitors there instead of to the project page.
     items: [

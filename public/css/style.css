@@ -737,14 +737,12 @@ main {
 }
 /* Clickable cards don't fade: they appear at once and slide quickly into place, one after the other.
    On the way out they slide back and then disappear. */
-a.card.link.rv,
-.pf-cards figure.card.rv {
+a.card.link.rv {
   transition:
     transform 0.2s ease,
     opacity 0s 0.2s;
 }
-a.card.link.rv.shown,
-.pf-cards figure.card.rv.shown {
+a.card.link.rv.shown {
   transition:
     transform 0.2s ease var(--rv-delay, 0ms),
     opacity 0s;
@@ -881,6 +879,20 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   object-fit: cover;
   margin: 18px 0;
 }
+/* The picture on a card's own page when it is the same one as on the card: shown whole, never cut off. */
+.pf-cover.whole {
+  aspect-ratio: auto;
+  height: clamp(200px, 30vw, 400px);
+  box-sizing: border-box;
+  padding: 32px;
+  background: var(--alt);
+}
+.pf-cover.whole img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .pf-body {
   max-width: 760px;
 }
@@ -989,42 +1001,23 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   padding: 9%; /* margin around the picture: bigger number = smaller picture */
 }
 /* Cards with a light and a dark mode version of the picture show the one that fits. */
-.card .only-dark {
+.card .only-dark,
+.pf-cover.whole img.only-dark {
   display: none;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .card .only-light {
+  :root:not([data-theme="light"]) img.only-light {
     display: none;
   }
-  :root:not([data-theme="light"]) .card .only-dark {
+  :root:not([data-theme="light"]) img.only-dark {
     display: block;
   }
 }
-:root[data-theme="dark"] .card .only-light {
+:root[data-theme="dark"] img.only-light {
   display: none;
 }
-:root[data-theme="dark"] .card .only-dark {
+:root[data-theme="dark"] img.only-dark {
   display: block;
-}
-.pf-cards figure.card {
-  margin: 0;
-  cursor: zoom-in;
-}
-/* (not while it slides in or out: .rv has its own transition) */
-.pf-cards figure.card:not(.rv) {
-  transition:
-    box-shadow 0.2s,
-    transform 0.2s;
-}
-.pf-cards figure.card:hover {
-  box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.28),
-    0 3px 6px rgba(0, 0, 0, 0.16);
-  transform: translateY(-3px);
-}
-.pf-cards figure.card:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 2px;
 }
 a.card.link {
   color: inherit;

@@ -39,6 +39,12 @@ function slugsOf(items) {
   });
 }
 
+// The cards on a project page that have a page of their own. (cardsOf() in public/js/site/slugs.js does the same.)
+const cardsOf = (it) =>
+  it && it.galleryStyle === "cards"
+    ? (it.gallery || []).filter((x) => x && x.image)
+    : [];
+
 // Visitor input from the contact form.
 const oneLine = (t, n) =>
   String(t == null ? "" : t)
@@ -59,6 +65,7 @@ module.exports = {
   clip,
   slugify,
   slugsOf,
+  cardsOf,
   oneLine,
   cleanText,
   EMAIL_RE,
