@@ -236,6 +236,8 @@ export function field(parent, key, path, label) {
     if (!long) inp.type = "text";
     inp.value = v == null ? "" : v;
     if (name === "id") inp.readOnly = true;
+    if (path === "portfolio.items.gallery.visitLabel")
+      inp.placeholder = data.portfolio.visitLabel || "Bes\u00f8k nettsiden"; // what an empty field gives
     inp.oninput = function () {
       parent[key] = inp.value;
       refresh();

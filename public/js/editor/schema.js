@@ -134,6 +134,8 @@ export var PATH_LABELS = {
   "portfolio.items": "Projects",
   "portfolio.items.image": "Top photo of the project page",
   "portfolio.items.gallery": "Photos on the project page",
+  "portfolio.items.gallery.visitLabel": "Text on the website button",
+  "portfolio.visitLabel": "Button to a card\u2019s website (standard text)",
 };
 // Lists whose entries fold up. The name is shown as a tag on each entry.
 export var FOLD = {
@@ -155,7 +157,7 @@ export var GROUPS = {
   // (only for the "Cards" photo style)
   "portfolio.items.gallery": [
     ["The card", ["title", "caption", "image", "imageLight", "imageDark"]],
-    ["The card\u2019s own page", ["pageImage", "body", "link", "repoUrl", "slug"]],
+    ["The card\u2019s own page", ["pageImage", "body", "link", "visitLabel", "repoUrl", "slug"]],
   ],
 };
 // Photo fields that only do something in the "Cards" photo style; hidden for the mosaic.
@@ -165,6 +167,7 @@ export var CARDS_ONLY = {
   imageLight: 1,
   imageDark: 1,
   pageImage: 1,
+  visitLabel: 1,
   repoUrl: 1,
   body: 1,
   slug: 1,
@@ -192,7 +195,9 @@ export var HINTS = {
   repoLabel:
     "The words on the GitHub button at the bottom of a card\u2019s own page.",
   visitLabel:
-    "The words on the button at the bottom of a card\u2019s own page, e.g. for a web project.",
+    "The words on the website button at the bottom of the cards\u2019 own pages. Each card can have its own text instead.",
+  "portfolio.items.gallery.visitLabel":
+    "Optional. The words on this page\u2019s website button. Leave empty for the standard text, shown in grey.",
   linkUrl:
     "Optional. A full address starting with https://. Shows a button under the videos and photos that opens this address in a new tab, e.g. your YouTube channel.",
   linkLabel: "Optional. The words on that button.",
@@ -266,6 +271,7 @@ export var TEMPLATES = {
     title: "",
     caption: "",
     link: "",
+    visitLabel: "",
     repoUrl: "",
     slug: "",
     pageImage: "",

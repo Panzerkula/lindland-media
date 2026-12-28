@@ -89,11 +89,11 @@ window.SITE_DATA = {
     backLabelHome: "← Hjem",
     backLabel: "← Portefølje",
     notFound: "Fant ikke dette prosjektet.",
-    visitLabel: "Besøk nettsiden", // the button at the bottom of a card's own page
+    visitLabel: "Besøk nettsiden", // the button at the bottom of a card's own page (a card can have its own visitLabel)
     repoLabel: "GitHub >", // the button next to it, for cards with a repoUrl
     // Every item gets its own page at /portefolje/<slug>. Fill it in from the editor:
     //   slug: page address (empty = made from the title)   body: page text (blank line = new paragraph)
-    //   gallery: [{ image, imageLight, imageDark, caption, title, slug, pageImage, body, link, repoUrl }]  (all but image and caption are only used in the "cards" style)   videos: [{ url }]  (YouTube or Vimeo links)
+    //   gallery: [{ image, imageLight, imageDark, caption, title, slug, pageImage, body, link, visitLabel, repoUrl }]  (all but image and caption are only used in the "cards" style)   videos: [{ url }]  (YouTube or Vimeo links)
     //   galleryStyle: "" = photo mosaic (default), "cards" = every photo is a card with its own page at /portefolje/<slug>/<card slug>
     //   a card's page: slug (empty = made from the title), pageImage (empty = same as the card), body, link (the website its button opens), repoUrl (its GitHub repository: a second button)
     //   linkLabel + linkUrl: an optional button under the project's content (e.g. a link to a channel)

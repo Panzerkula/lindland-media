@@ -84,7 +84,7 @@ function cardView(found) {
             ? '<a class="btn" href="' +
               esc(x.link.trim()) +
               '" target="_blank" rel="noopener">' +
-              esc(p.visitLabel || "Besøk nettsiden") +
+              esc(x.visitLabel || p.visitLabel || "Besøk nettsiden") +
               "</a>"
             : "") +
           (isExternal(x.repoUrl)
