@@ -1,7 +1,7 @@
 // Image upload (shrunk in the browser first) and the media library.
 import { $, el, btn } from "./util.js";
 import { IMAGE, VIDEO } from "./schema.js";
-import { ONLINE } from "./state.js";
+import { ONLINE, ORIGINAL, data } from "./state.js";
 import { status } from "./preview.js";
 import { showLogin } from "./login.js";
 
@@ -149,10 +149,32 @@ export function openLibrary(onPick, allowVideo, where) {
   $("lib").hidden = false;
   refreshLibrary();
 }
+// All content that may use a file, as text: what is on the site now (someone else may have saved since this
+// page was opened), what was there when it was opened, and the unsaved changes here. -> Promise<string>
+function contentText() {
+  var here = JSON.stringify([ORIGINAL, data]);
+  return fetch("/api/content", { cache: "no-store" })
+    .then(function (r) {
+      return r.ok ? r.text() : "";
+    })
+    .then(
+      function (t) {
+        return here + t;
+      },
+      function () {
+        return here;
+      },
+    );
+}
 export function refreshLibrary() {
-  var g = $("lg");
+  var g = $("lg"),
+    content = "";
   g.innerHTML = "";
-  fetch("/api/media", { cache: "no-store" })
+  contentText()
+    .then(function (t) {
+      content = t;
+      return fetch("/api/media", { cache: "no-store" });
+    })
     .then(function (r) {
       if (r.status === 401) {
         showLogin();
@@ -164,7 +186,8 @@ export function refreshLibrary() {
       if (!list.length)
         g.appendChild(el("div", "hint", "No images yet. Click Upload."));
       list.forEach(function (m) {
-        var vid = /^video\//.test(m.mime);
+        var vid = /^video\//.test(m.mime),
+          used = content.indexOf("/media/" + m.id) >= 0;
         // Picking for a photo field: videos are hidden (they only fit the banner).
         if (vid && libTarget && !libVideo) return;
         var box = el("div", "m"),
@@ -196,11 +219,13 @@ export function refreshLibrary() {
           btn("Delete", "d s", function () {
             if (
               confirm(
-                "Delete this " +
-                  (vid ? "video" : "image") +
-                  "? Any place using it will show a broken " +
-                  (vid ? "video" : "image") +
-                  ".",
+                used
+                  ? "This " +
+                      (vid ? "video" : "picture") +
+                      " is IN USE on the site. If you delete it, it will be missing there. Delete it anyway?"
+                  : "Delete this " +
+                      (vid ? "video" : "picture") +
+                      "? It is not used on the site. This cannot be undone.",
               )
             )
               fetch("/api/media/" + m.id, { method: "DELETE" }).then(
@@ -209,6 +234,7 @@ export function refreshLibrary() {
           }),
         );
         box.appendChild(img);
+        if (used) box.appendChild(el("span", "used", "In use"));
         box.appendChild(row);
         g.appendChild(box);
       });
