@@ -96,6 +96,8 @@ window.SITE_DATA = {
     //   gallery: [{ image, imageLight, imageDark, caption, title, slug, pageImage, body, link, visitLabel, repoUrl }]  (all but image and caption are only used in the "cards" style)   videos: [{ url }]  (YouTube or Vimeo links)
     //   galleryStyle: "" = photo mosaic (default), "cards" = every photo is a card with its own page at /portefolje/<slug>/<card slug>
     //   a card's page: slug (empty = made from the title), pageImage (empty = same as the card), body, link (the website its button opens), repoUrl (its GitHub repository: a second button)
+    //   cardPages: what a card's page looks like. "" = big picture, then text. "photos" = text, then photos:
+    //     the card's own picture (not if ownPhoto is "no") and its photos: [{ image, caption }]
     //   linkLabel + linkUrl: an optional button under the project's content (e.g. a link to a channel)
     //   externalUrl: a full web address (https://...). If set, the cards send visitors there instead of to the project page.
     items: [

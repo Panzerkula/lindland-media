@@ -72,13 +72,19 @@ window.addEventListener("hashchange", function () {
 
 // ---- tabs ----
 function tabsOf(level) {
-  var mosaic =
-    level.path === "portfolio.items.gallery" &&
-    level.parent.galleryStyle !== "cards";
+  var entry = level.path === "portfolio.items.gallery",
+    mosaic = entry && level.parent.galleryStyle !== "cards",
+    many = entry && level.parent.cardPages === "photos"; // several photos on each card's page
+  // Fields that do nothing with the project's current settings
+  var unused = function (k) {
+    if (mosaic) return CARDS_ONLY[k];
+    if (entry) return many ? k === "pageImage" : k === "photos" || k === "ownPhoto";
+    return k === "cardPages" && level.obj.galleryStyle !== "cards";
+  };
   var keys = Array.isArray(level.obj)
     ? []
     : keysOf(level.path, level.obj).filter(function (k) {
-        return !HIDE[level.path + "." + k] && !(mosaic && CARDS_ONLY[k]);
+        return !HIDE[level.path + "." + k] && !unused(k);
       });
   var used = {};
   var tabs = ((!mosaic && TABS[level.path]) || [])

@@ -19,7 +19,7 @@ import {
 } from "./schema.js";
 import { ONLINE, data } from "./state.js";
 import { changed } from "./preview.js";
-import { pickAndUpload, openLibrary } from "./media.js";
+import { pickAndUpload, pickSeveral, openLibrary } from "./media.js";
 import { rebuild, openEntry, place } from "./screens.js";
 
 export function normalize(d) {
@@ -233,7 +233,7 @@ export function field(parent, key, path, label, up) {
     });
     sel.onchange = function () {
       parent[key] = sel.value;
-      if (name === "galleryStyle") rebuild(); // other fields for each photo
+      if (name === "galleryStyle" || name === "cardPages") rebuild(); // other fields
       changed();
     };
     f.appendChild(sel);
@@ -252,7 +252,7 @@ export function field(parent, key, path, label, up) {
     };
     f.appendChild(inp);
   }
-  var hint = HINTS[path + style] || HINTS[path] || HINTS[name]; // a hint for this exact spot wins over one for the field name
+  var hint = HINTS[path + style] || (path in HINTS ? HINTS[path] : HINTS[name]); // a hint for this exact spot wins over one for the field name
   if (hint) f.appendChild(el("div", "hint", hint));
   return f;
 }
@@ -363,5 +363,19 @@ export function list(parent, key, path, label) {
         },
       ),
     );
+  if (path === "portfolio.items.gallery.photos") {
+    // Choose many files at once; each becomes an entry of its own.
+    var many = btn("Upload several photos", "", function () {
+      pickSeveral(function (url) {
+        var entry = tmpl(path);
+        entry.image = url;
+        arr.push(entry);
+        rebuild();
+        changed();
+      });
+    });
+    wrap.insertBefore(many, wrap.lastChild);
+    wrap.insertBefore(document.createTextNode(" "), wrap.lastChild);
+  }
   return wrap;
 }

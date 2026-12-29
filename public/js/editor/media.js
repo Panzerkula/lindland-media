@@ -111,6 +111,33 @@ export function pickAndUpload(onUrl, allowVideo) {
   f.click();
 }
 
+// Choose several photos at once. They are uploaded one after the other; onUrl is called for each.
+export function pickSeveral(onUrl) {
+  var f = el("input");
+  f.type = "file";
+  f.accept = "image/*";
+  f.multiple = true;
+  f.onchange = function () {
+    var files = Array.prototype.slice.call(f.files),
+      failed = [];
+    files
+      .reduce(function (before, file, i) {
+        return before.then(function () {
+          status("Uploading photo " + (i + 1) + " of " + files.length + "…");
+          return uploadFile(file).then(onUrl, function () {
+            failed.push(file.name);
+          });
+        });
+      }, Promise.resolve())
+      .then(function () {
+        status();
+        if (failed.length)
+          alert("These could not be uploaded: " + failed.join(", "));
+      });
+  };
+  f.click();
+}
+
 // ---- media library (online only) ----
 var libTarget = null,
   libVideo = false;

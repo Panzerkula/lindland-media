@@ -983,6 +983,23 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
     height: 160px;
   }
 }
+/* The photos on a card's own page: larger than on a project page; a single one gets the whole width. */
+.pf-gallery.big {
+  --rh: 340px;
+}
+.pf-gallery.one figure {
+  flex: 1 1 100%;
+}
+.pf-gallery.one img {
+  max-height: 85vh;
+  object-fit: contain;
+  object-position: left;
+}
+@media (max-width: 720px) {
+  .pf-gallery.big {
+    --rh: 200px;
+  }
+}
 .pf-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1007,6 +1024,11 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   background: var(--alt);
   box-sizing: border-box;
   padding: 9%; /* margin around the picture: bigger number = smaller picture */
+}
+/* Cards that lead to photos: the picture fills its box (its edges may be cut off; the card's page shows it whole). */
+.pf-cards.fill .card img {
+  object-fit: cover;
+  padding: 0;
 }
 /* Cards with a light and a dark mode version of the picture show the one that fits. */
 .card .only-dark,

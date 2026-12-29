@@ -71,7 +71,7 @@ function pageMeta(D, id, slug, cardSlug) {
         ? {
             title: (c.title || it.title) + " – " + name,
             desc: clip(c.body || c.caption, 200),
-            image: c.pageImage || c.image,
+            image: (it.cardPages !== "photos" && c.pageImage) || c.image,
             status: 200,
           }
         : {

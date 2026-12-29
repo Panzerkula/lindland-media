@@ -104,6 +104,9 @@ export var LABELS = {
   slug: "Page address",
   externalUrl: "Link to another website",
   galleryStyle: "Photo style",
+  cardPages: "What the cards\u2019 pages look like",
+  photos: "Photos on the page",
+  ownPhoto: "The card\u2019s own picture",
   link: "Website the button opens",
   pageImage: "Picture at the top of the page",
   visitLabel: "Button to a card\u2019s website",
@@ -218,7 +221,7 @@ export var TABS = {
     {
       name: "Photos",
       cardsName: "Cards",
-      fields: ["gallery", "galleryStyle"],
+      fields: ["gallery", "galleryStyle", "cardPages"],
     },
     {
       name: "Text, top photo and videos",
@@ -248,7 +251,7 @@ export var TABS = {
     {
       name: "The card\u2019s page",
       note: "The page that opens when a visitor clicks the card.",
-      fields: ["pageImage", "body", "slug"],
+      fields: ["pageImage", "body", "photos", "ownPhoto", "slug"],
     },
     {
       name: "Buttons",
@@ -271,6 +274,8 @@ export var CARDS_ONLY = {
   imageLight: 1,
   imageDark: 1,
   pageImage: 1,
+  photos: 1,
+  ownPhoto: 1,
   visitLabel: 1,
   repoUrl: 1,
   body: 1,
@@ -292,6 +297,15 @@ export var HINTS = {
     "Optional. Shown whole, as wide as the page, so a wide picture works best. Leave empty to use the picture from the card.",
   "portfolio.items.gallery.body":
     "The text on the card\u2019s page. Leave a blank line between paragraphs. If empty, the short text from the card is shown.",
+  "portfolio.items.gallery.photos":
+    "Shown under the text, in this order. Visitors can click a photo to see it larger.",
+  "portfolio.items.gallery.photos.image": "", // (no hint: the list has one)
+  "portfolio.items.gallery.photos.caption":
+    "Optional. Shown when the visitor hovers over the photo, and under it in the full-size view.",
+  ownPhoto:
+    "Whether the picture from the card is also shown on the page, before the photos above.",
+  cardPages:
+    "What visitors see when they click a card. Applies to all the cards of this project.",
   "portfolio.items.gallery.slug":
     "Last part of the page\u2019s web address, e.g. my-project. Leave empty to create it from the title.",
   repoUrl:
@@ -364,12 +378,18 @@ export var ITEM_NAME = {
   "portfolio.items.gallery": "Photo",
   "portfolio.items.videos": "Video",
   "hero.images": "Photo",
+  "portfolio.items.gallery.photos": "Photo",
 };
 export var COLORS = { "": "Blue", b: "Purple", c: "Green", d: "Orange" };
 // Fields shown as a dropdown instead of a text box: field name -> { saved value: label }.
 export var CHOICES = {
   color: COLORS,
   galleryStyle: { "": "Photo mosaic", cards: "Cards" },
+  cardPages: {
+    "": "Big picture, then text (e.g. websites)",
+    photos: "Text, then several photos (e.g. photography, design)",
+  },
+  ownPhoto: { "": "Show it first", no: "Leave it out" },
 };
 export var TEMPLATES = {
   "portfolio.items.gallery": {
@@ -384,7 +404,10 @@ export var TEMPLATES = {
     slug: "",
     pageImage: "",
     body: "",
+    photos: [],
+    ownPhoto: "",
   },
+  "portfolio.items.gallery.photos": { image: "", caption: "" },
   "portfolio.items.videos": { url: "" },
   "hero.images": { image: "", mobileImage: "" },
   "services.items": { title: "", text: "", image: "", color: "" },
@@ -397,6 +420,7 @@ export var TEMPLATES = {
     externalUrl: "",
     body: "",
     galleryStyle: "",
+    cardPages: "",
     gallery: [],
     videos: [],
     linkLabel: "",
@@ -428,6 +452,7 @@ export var DEFAULTS = {
 };
 export var ITEM_DEFAULTS = {
   galleryStyle: "",
+  cardPages: "",
   slug: "",
   externalUrl: "",
   body: "",

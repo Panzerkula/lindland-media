@@ -53,11 +53,49 @@ function bodyHtml(text) {
     : "";
 }
 
+// Photos in tidy rows; a click opens them in the photo viewer. cls = extra class names.
+function galleryHtml(photos, alt, cls) {
+  return (
+    '<div class="pf-gallery' +
+    (cls || "") +
+    '">' +
+    photos
+      .map(function (x) {
+        return (
+          '<figure tabindex="0" role="button" aria-label="' +
+          esc(D.ui.photoOpen + (x.caption ? ": " + x.caption : "")) +
+          '"><img src="' +
+          esc(x.image) +
+          '" alt="' +
+          esc(x.caption || alt) +
+          '" loading="lazy">' +
+          (x.caption ? "<figcaption>" + esc(x.caption) + "</figcaption>" : "") +
+          "</figure>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+// The photos on a card's page (when the project's card pages are "Text, then photos").
+function cardPhotosHtml(x, title) {
+  var photos = (x.photos || []).filter(function (f) {
+    return f && f.image;
+  });
+  // The card's own picture comes first, unless it is switched off (but never leave the page without any).
+  if (x.ownPhoto !== "no" || !photos.length)
+    photos = [{ image: x.image, caption: "" }].concat(photos);
+  return galleryHtml(photos, title, photos.length > 1 ? " big" : " one");
+}
+
 // The page of one card on a project page: picture, text, and buttons to the project's website and code.
+// With several photos per card, the text comes first and the photos below it.
 function cardView(found) {
   var p = D.portfolio,
     x = found.card,
     title = x.title || x.caption || found.project.title;
+  var many = found.project.cardPages === "photos",
+    text = bodyHtml(x.body || (x.title ? x.caption : ""));
   // The back link names the project page, with the same arrow as the other back links.
   var arrow = /^[^\p{L}\p{N}]*/u.exec(p.backLabel || "← ")[0];
   return section(
@@ -70,14 +108,16 @@ function cardView(found) {
       esc(title) +
       "</h1>" +
       // Its own picture is as wide as the page; the card's picture (often a logo) sits in a box. Neither is cut off.
-      (x.pageImage
-        ? '<img class="pf-cover full" src="' +
-          esc(x.pageImage) +
-          '" alt="' +
-          esc(title) +
-          '">'
-        : '<div class="pf-cover whole">' + cardImage(x, title) + "</div>") +
-      bodyHtml(x.body || (x.title ? x.caption : "")) +
+      (many
+        ? text + cardPhotosHtml(x, title)
+        : x.pageImage
+          ? '<img class="pf-cover full" src="' +
+            esc(x.pageImage) +
+            '" alt="' +
+            esc(title) +
+            '">'
+          : '<div class="pf-cover whole">' + cardImage(x, title) + "</div>") +
+      (many ? "" : text) +
       (isExternal(x.link) || isExternal(x.repoUrl)
         ? '<div class="pf-actions">' +
           (isExternal(x.link)
@@ -149,7 +189,9 @@ function projectView(slug) {
         })
         .join("") +
       (cards.length
-        ? '<div class="grid pf-cards">' +
+        ? '<div class="grid pf-cards' +
+          (it.cardPages === "photos" ? " fill" : "") +
+          '">' +
           cards
             .map(function (x, n) {
               return (
@@ -166,25 +208,7 @@ function projectView(slug) {
             .join("") +
           "</div>"
         : gal.length
-          ? '<div class="pf-gallery">' +
-            gal
-              .map(function (x) {
-                return (
-                  '<figure tabindex="0" role="button" aria-label="' +
-                  esc(D.ui.photoOpen + (x.caption ? ": " + x.caption : "")) +
-                  '"><img src="' +
-                  esc(x.image) +
-                  '" alt="' +
-                  esc(x.caption || it.title) +
-                  '" loading="lazy">' +
-                  (x.caption
-                    ? "<figcaption>" + esc(x.caption) + "</figcaption>"
-                    : "") +
-                  "</figure>"
-                );
-              })
-              .join("") +
-            "</div>"
+          ? galleryHtml(gal, it.title)
           : "") +
       // The buttons sit side by side; the contact button always comes last.
       '<div class="pf-actions">' +
