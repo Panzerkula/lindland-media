@@ -1,8 +1,10 @@
 // Lindland Media – tiny CMS server: serves the site, stores content + images in Postgres.
-// The pieces live in server/ (settings in server/config.js, one file per group of routes in server/routes/).
+// The pieces live in server/ (settings in server/config.js, one file per group of routes in server/routes/,
+// one file per database table in server/data/).
 const express = require("express");
 const { PORT, PATHS } = require("./server/config");
-const { initDb } = require("./server/db");
+const { createTables } = require("./server/db");
+const { seedContent } = require("./server/content");
 const { dummyHash } = require("./server/auth");
 const { pages, notFound } = require("./server/pages");
 
@@ -37,7 +39,8 @@ app.use((err, req, res, next) => {
     .json({ error: err.status === 413 ? "File too large" : "Server error" });
 });
 
-initDb()
+createTables()
+  .then(seedContent)
   .then(dummyHash)
   .then(() => app.listen(PORT, () => console.log("Listening on " + PORT)))
   .catch((e) => {

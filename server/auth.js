@@ -1,6 +1,6 @@
 // Who is logged in: signed cookie, accounts, passwords, login throttling.
 const crypto = require("crypto");
-const { pool } = require("./db");
+const { findUserById } = require("./data/users");
 const { SECRET, LIMITS } = require("./config");
 
 const sha = (s) => crypto.createHash("sha256").update(s).digest();
@@ -37,12 +37,9 @@ async function currentUser(req) {
   if (!t) return null;
   if (t.uid === "0") return { id: 0, name: "admin", role: "owner", env: true };
   if (!/^\d+$/.test(t.uid)) return null;
-  const r = await pool.query(
-    "select id, username, role, pass_hash from site_users where id = $1",
-    [t.uid],
-  );
-  if (!r.rowCount || verOf(r.rows[0].pass_hash) !== t.ver) return null; // deleted user or changed password
-  return { id: r.rows[0].id, name: r.rows[0].username, role: r.rows[0].role };
+  const u = await findUserById(t.uid);
+  if (!u || verOf(u.pass_hash) !== t.ver) return null; // deleted user or changed password
+  return { id: u.id, name: u.username, role: u.role };
 }
 const requireAuth = (req, res, next) =>
   currentUser(req).then((u) => {

@@ -1,7 +1,7 @@
 // Login, logout, accounts and "my password".
 const express = require("express");
 const crypto = require("crypto");
-const { pool } = require("../db");
+const users = require("../data/users");
 const { ADMIN_PASSWORD, LIMITS } = require("../config");
 const {
   sha,
@@ -61,21 +61,12 @@ r.post(
         attempts.delete(ip);
         return res.set("Set-Cookie", cookieFor(req, 0, "0")).json({ ok: true });
       }
-      const r = await pool.query(
-        "select id, pass_hash from site_users where username = $1",
-        [name],
-      );
-      const ok = await checkPw(
-        pw,
-        r.rowCount ? r.rows[0].pass_hash : await dummyHash(),
-      );
-      if (!r.rowCount || !ok) return fail();
+      const user = await users.findUserByName(name);
+      const ok = await checkPw(pw, user ? user.pass_hash : await dummyHash());
+      if (!user || !ok) return fail();
       attempts.delete(ip);
       res
-        .set(
-          "Set-Cookie",
-          cookieFor(req, r.rows[0].id, verOf(r.rows[0].pass_hash)),
-        )
+        .set("Set-Cookie", cookieFor(req, user.id, verOf(user.pass_hash)))
         .json({ ok: true });
     } catch (e) {
       next(e);
@@ -86,15 +77,7 @@ r.post(
 // ---- user accounts ----
 r.get("/api/users", requireOwner, async (req, res, next) => {
   try {
-    res
-      .set("Cache-Control", "no-store")
-      .json(
-        (
-          await pool.query(
-            "select id, username, role, created_at from site_users order by username",
-          )
-        ).rows,
-      );
+    res.set("Cache-Control", "no-store").json(await users.listUsers());
   } catch (e) {
     next(e);
   }
@@ -120,17 +103,10 @@ r.post(
           .json({ error: '"admin" is reserved for the main password login' });
       const bad = pwProblem(b.password);
       if (bad) return res.status(400).json({ error: bad });
-      try {
-        const r = await pool.query(
-          "insert into site_users (username, pass_hash, role) values ($1, $2, $3) returning id, username, role",
-          [name, await hashPw(b.password), role],
-        );
-        res.status(201).json(r.rows[0]);
-      } catch (e) {
-        if (e.code === "23505")
-          return res.status(409).json({ error: "That username is taken" });
-        throw e;
-      }
+      const added = await users.addUser(name, await hashPw(b.password), role);
+      if (!added)
+        return res.status(409).json({ error: "That username is taken" });
+      res.status(201).json(added);
     } catch (e) {
       next(e);
     }
@@ -153,18 +129,12 @@ r.put(
           return res
             .status(400)
             .json({ error: "You can't change your own role" });
-        await pool.query("update site_users set role = $1 where id = $2", [
-          b.role,
-          req.params.id,
-        ]);
+        await users.setRole(req.params.id, b.role);
       }
       if (b.password !== undefined) {
         const bad = pwProblem(b.password);
         if (bad) return res.status(400).json({ error: bad });
-        await pool.query("update site_users set pass_hash = $1 where id = $2", [
-          await hashPw(b.password),
-          req.params.id,
-        ]);
+        await users.setPassword(req.params.id, await hashPw(b.password));
       }
       res.json({ ok: true });
     } catch (e) {
@@ -179,7 +149,7 @@ r.delete("/api/users/:id", requireOwner, async (req, res, next) => {
       return res
         .status(400)
         .json({ error: "You can't delete your own account" });
-    await pool.query("delete from site_users where id = $1", [req.params.id]);
+    await users.deleteUser(req.params.id);
     res.json({ ok: true });
   } catch (e) {
     next(e);
@@ -199,21 +169,15 @@ r.post(
       const b = req.body || {},
         bad = pwProblem(b.password);
       if (bad) return res.status(400).json({ error: bad });
-      const r = await pool.query(
-        "select pass_hash from site_users where id = $1",
-        [req.user.id],
-      );
+      const user = await users.findUserById(req.user.id);
       if (
         typeof b.current !== "string" ||
         b.current.length > LIMITS.password.max ||
-        !(await checkPw(b.current, r.rows[0].pass_hash))
+        !(await checkPw(b.current, user.pass_hash))
       )
         return res.status(401).json({ error: "Current password is wrong" });
       const h = await hashPw(b.password);
-      await pool.query("update site_users set pass_hash = $1 where id = $2", [
-        h,
-        req.user.id,
-      ]);
+      await users.setPassword(req.user.id, h);
       res
         .set("Set-Cookie", cookieFor(req, req.user.id, verOf(h)))
         .json({ ok: true });

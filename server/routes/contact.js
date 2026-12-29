@@ -1,7 +1,7 @@
 // The public contact form. Messages go to the inbox in the editor (no e-mail service).
 const express = require("express");
 const crypto = require("crypto");
-const { pool } = require("../db");
+const { addMessage } = require("../data/messages");
 const { LIMITS, SITE_URL } = require("../config");
 const { sign, safeEq } = require("../auth");
 const { oneLine, cleanText, EMAIL_RE } = require("../text");
@@ -74,10 +74,7 @@ r.post(
         .digest("hex"); // same text twice in a short while = double click
       if (contactSeen.get(fp) > now - C.duplicateMs)
         return res.json({ ok: true });
-      await pool.query(
-        "insert into site_messages (name, email, message) values ($1, $2, $3)",
-        [name, email, msg],
-      );
+      await addMessage(name, email, msg);
       hits.push(now);
       contactHits.set(ip, hits);
       contactDay.n++;

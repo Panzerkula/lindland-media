@@ -1,7 +1,7 @@
 // Uploaded images: upload and library (editors only) and serving them (everyone).
 const express = require("express");
 const crypto = require("crypto");
-const { pool } = require("../db");
+const media = require("../data/media");
 const { LIMITS } = require("../config");
 const { requireAuth } = require("../auth");
 
@@ -32,10 +32,7 @@ r.post("/api/media", requireAuth, readUpload, async (req, res, next) => {
       });
     const id = crypto.randomUUID(),
       mime = req.headers["content-type"].split(";")[0];
-    await pool.query(
-      "insert into site_media (id, mime, data) values ($1, $2, $3)",
-      [id, mime, req.body],
-    );
+    await media.addFile(id, mime, req.body);
     // Videos get a file ending in their address (/media/<id>.mp4) so the site can tell them from photos.
     res.json({ id, url: "/media/" + id + (LIMITS.video.ext[mime] || "") });
   } catch (e) {
@@ -45,12 +42,9 @@ r.post("/api/media", requireAuth, readUpload, async (req, res, next) => {
 
 r.get("/api/media", requireAuth, async (req, res, next) => {
   try {
-    const r = await pool.query(
-      "select id, mime, length(data) as size, created_at from site_media order by created_at desc limit " +
-        LIMITS.listSize,
-    );
+    const files = await media.listFiles(LIMITS.listSize);
     res.set("Cache-Control", "no-store").json(
-      r.rows.map((m) => ({
+      files.map((m) => ({
         id: m.id,
         url: "/media/" + m.id + (LIMITS.video.ext[m.mime] || ""), // same address as after uploading
         mime: m.mime,
@@ -65,7 +59,7 @@ r.get("/api/media", requireAuth, async (req, res, next) => {
 
 r.delete("/api/media/:id", requireAuth, async (req, res, next) => {
   try {
-    await pool.query("delete from site_media where id = $1", [req.params.id]);
+    await media.deleteFile(req.params.id);
     res.json({ ok: true });
   } catch (e) {
     next(e);
@@ -75,23 +69,16 @@ r.delete("/api/media/:id", requireAuth, async (req, res, next) => {
 r.get("/media/:id", async (req, res, next) => {
   try {
     const id = req.params.id.replace(/\.(mp4|webm)$/i, ""); // the file ending is only a label
-    const head = await pool.query(
-      "select mime, length(data) as size from site_media where id = $1",
-      [id],
-    );
-    if (!head.rowCount) return res.sendStatus(404);
-    const { mime } = head.rows[0],
-      size = +head.rows[0].size;
+    const info = await media.fileInfo(id);
+    if (!info) return res.sendStatus(404);
+    const { mime } = info,
+      size = +info.size;
     res.set({
       "Content-Type": mime,
       "Cache-Control": "public, max-age=31536000, immutable",
     });
-    if (!LIMITS.video.types.includes(mime)) {
-      const r = await pool.query("select data from site_media where id = $1", [
-        id,
-      ]);
-      return res.send(r.rows[0].data);
-    }
+    if (!LIMITS.video.types.includes(mime))
+      return res.send(await media.readFile(id));
     // Videos are sent in pieces on request (Range), which browsers need to play and seek them (Safari insists).
     // Every piece carries the same ETag; Express would otherwise make a new one per piece, as if the file had changed.
     res.set({ "Accept-Ranges": "bytes", ETag: `"${id}"` });
@@ -111,11 +98,7 @@ r.get("/media/:id", async (req, res, next) => {
       }
       res.status(206).set("Content-Range", `bytes ${start}-${end}/${size}`);
     }
-    const r = await pool.query(
-      "select substring(data from $2 for $3) as part from site_media where id = $1",
-      [id, start + 1, end - start + 1],
-    );
-    res.send(r.rows[0].part);
+    res.send(await media.readFilePart(id, start, end - start + 1));
   } catch (e) {
     next(e);
   }

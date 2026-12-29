@@ -1,5 +1,5 @@
 // The site's content: what is saved in the database, topped up with anything new in data.js.
-const { pool } = require("./db");
+const { loadContent, createContent } = require("./data/content");
 const { SEED, fillMissing } = require("./seed");
 
 // Saved portfolio items that predate a field get the default from the item with the same title in data.js
@@ -33,8 +33,14 @@ function quoteList(D) {
 }
 
 async function getContent() {
-  const r = await pool.query("select data from site_content where id = 1");
-  return topUpItems(fillMissing(quoteList(r.rows[0].data), SEED));
+  return topUpItems(fillMissing(quoteList(await loadContent()), SEED));
 }
 
-module.exports = { getContent };
+// First run: start with the content from public/js/data.js.
+async function seedContent() {
+  if (await loadContent()) return;
+  await createContent(SEED);
+  console.log("Seeded content from public/js/data.js");
+}
+
+module.exports = { getContent, seedContent };
