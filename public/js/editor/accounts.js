@@ -1,188 +1,208 @@
 // Who is logged in, the Users window and "My password".
-import { $, el, btn } from "./util.js";
-import { ONLINE } from "./state.js";
-import { api } from "./api.js";
-import { msgCount } from "./inbox.js";
+import { byId, createElement, createButton } from "./util.js";
+import { is_online } from "./state.js";
+import { callApi } from "./api.js";
+import { updateMessageCount } from "./inbox.js";
 
 // ---- accounts ----
-export function setWho(m) {
-  $("who").textContent =
-    m && m.name ? m.name + (m.role === "owner" ? " (owner)" : "") : "";
-  $("usersbtn").hidden = !(ONLINE && m && m.role === "owner");
-  $("pwbtn").hidden = !(ONLINE && m && !m.env);
+export function showUser(user) {
+  byId("who").textContent =
+    user && user.name
+      ? user.name + (user.role === "owner" ? " (owner)" : "")
+      : "";
+  byId("usersbtn").hidden = !(is_online && user && user.role === "owner");
+  byId("pwbtn").hidden = !(is_online && user && !user.env);
 }
-export function whoami() {
+export function refreshUser() {
   fetch("/api/me", { cache: "no-store" })
-    .then(function (r) {
-      return r.json();
+    .then(function (response) {
+      return response.json();
     })
-    .then(function (m) {
-      setWho(m);
-      msgCount();
+    .then(function (user) {
+      showUser(user);
+      updateMessageCount();
     });
 }
-export function field2(type, ph, ac) {
-  var i = el("input");
-  i.type = type;
-  i.placeholder = ph;
-  if (ac) i.autocomplete = ac;
-  return i;
+export function createInput(type, placeholder, autocomplete) {
+  var input = createElement("input");
+  input.type = type;
+  input.placeholder = placeholder;
+  if (autocomplete) input.autocomplete = autocomplete;
+  return input;
 }
 export function openUsers() {
-  var box = $("ub");
-  $("ut").textContent = "Users";
-  $("usr").hidden = false;
+  var box = byId("ub");
+  byId("ut").textContent = "Users";
+  byId("usr").hidden = false;
   function load() {
-    api("GET", "/api/users")
+    callApi("GET", "/api/users")
       .then(function (list) {
         box.innerHTML = "";
-        var t = el("table");
-        t.innerHTML = "<tr><th>Username</th><th>Role</th><th></th></tr>";
-        list.forEach(function (u) {
-          var tr = el("tr");
-          tr.appendChild(el("td", 0, u.username));
-          tr.appendChild(el("td", 0, u.role));
-          var td = el("td");
-          td.appendChild(
-            btn("New password", "g s", function () {
-              var pw = prompt(
-                "New password for " + u.username + " (at least 10 characters):",
+        var table = createElement("table");
+        table.innerHTML = "<tr><th>Username</th><th>Role</th><th></th></tr>";
+        list.forEach(function (user) {
+          var row = createElement("tr");
+          row.appendChild(createElement("td", 0, user.username));
+          row.appendChild(createElement("td", 0, user.role));
+          var cell = createElement("td");
+          cell.appendChild(
+            createButton("New password", "g s", function () {
+              var new_password = prompt(
+                "New password for " +
+                  user.username +
+                  " (at least 10 characters):",
               );
-              if (!pw) return;
-              api("PUT", "/api/users/" + u.id, { password: pw })
+              if (!new_password) return;
+              callApi("PUT", "/api/users/" + user.id, {
+                password: new_password,
+              })
                 .then(function () {
-                  msg.textContent = "Password changed for " + u.username + ".";
+                  message.textContent =
+                    "Password changed for " + user.username + ".";
                 })
-                .catch(function (e) {
-                  alert(e.message);
+                .catch(function (error) {
+                  alert(error.message);
                 });
             }),
           );
-          td.appendChild(
-            btn(
-              u.role === "owner" ? "Make editor" : "Make owner",
+          cell.appendChild(
+            createButton(
+              user.role === "owner" ? "Make editor" : "Make owner",
               "g s",
               function () {
-                api("PUT", "/api/users/" + u.id, {
-                  role: u.role === "owner" ? "editor" : "owner",
+                callApi("PUT", "/api/users/" + user.id, {
+                  role: user.role === "owner" ? "editor" : "owner",
                 })
                   .then(load)
-                  .catch(function (e) {
-                    alert(e.message);
+                  .catch(function (error) {
+                    alert(error.message);
                   });
               },
             ),
           );
-          td.appendChild(
-            btn("Delete", "g s", function () {
+          cell.appendChild(
+            createButton("Delete", "g s", function () {
               if (
                 confirm(
                   "Delete the account " +
-                    u.username +
+                    user.username +
                     "? They will be logged out immediately.",
                 )
               )
-                api("DELETE", "/api/users/" + u.id)
+                callApi("DELETE", "/api/users/" + user.id)
                   .then(load)
-                  .catch(function (e) {
-                    alert(e.message);
+                  .catch(function (error) {
+                    alert(error.message);
                   });
             }),
           );
-          tr.appendChild(td);
-          t.appendChild(tr);
+          row.appendChild(cell);
+          table.appendChild(row);
         });
         if (!list.length) {
-          var e = el("tr");
-          e.appendChild(el("td", 0, "No accounts yet."));
-          t.appendChild(e);
+          var empty_row = createElement("tr");
+          empty_row.appendChild(createElement("td", 0, "No accounts yet."));
+          table.appendChild(empty_row);
         }
-        box.appendChild(t);
-        var msg = el("div", "ok");
-        box.appendChild(msg);
+        box.appendChild(table);
+        var message = createElement("div", "ok");
+        box.appendChild(message);
         box.appendChild(
-          el(
+          createElement(
             "div",
             "hint",
             "Editors can change content and upload images. Owners can also manage accounts. The main admin login (server password) always works and can't be removed here.",
           ),
         );
-        box.appendChild(el("h3", 0, "Add an account"));
-        var f = el("form"),
-          un = field2("text", "Username (a–z, 0–9, . - _)", "off"),
-          pw = field2("text", "Password (at least 10 characters)", "off"),
-          role = el("select");
-        role.innerHTML =
+        box.appendChild(createElement("h3", 0, "Add an account"));
+        var form = createElement("form"),
+          username_input = createInput(
+            "text",
+            "Username (a–z, 0–9, . - _)",
+            "off",
+          ),
+          password_input = createInput(
+            "text",
+            "Password (at least 10 characters)",
+            "off",
+          ),
+          role_select = createElement("select");
+        role_select.innerHTML =
           '<option value="editor">Editor</option><option value="owner">Owner</option>';
-        un.autocapitalize = "none";
-        un.spellcheck = false;
-        var go = el("button", 0, "Create account"),
-          err = el("div", "err");
-        f.appendChild(un);
-        f.appendChild(pw);
-        f.appendChild(role);
-        f.appendChild(go);
-        f.appendChild(err);
-        f.onsubmit = function (ev) {
-          ev.preventDefault();
-          err.textContent = "";
-          api("POST", "/api/users", {
-            username: un.value,
-            password: pw.value,
-            role: role.value,
+        username_input.autocapitalize = "none";
+        username_input.spellcheck = false;
+        var submit_button = createElement("button", 0, "Create account"),
+          feedback = createElement("div", "err");
+        form.appendChild(username_input);
+        form.appendChild(password_input);
+        form.appendChild(role_select);
+        form.appendChild(submit_button);
+        form.appendChild(feedback);
+        form.onsubmit = function (event) {
+          event.preventDefault();
+          feedback.textContent = "";
+          callApi("POST", "/api/users", {
+            username: username_input.value,
+            password: password_input.value,
+            role: role_select.value,
           })
             .then(load)
-            .catch(function (e) {
-              err.textContent = e.message;
+            .catch(function (error) {
+              feedback.textContent = error.message;
             });
         };
-        box.appendChild(f);
+        box.appendChild(form);
       })
-      .catch(function (e) {
-        box.textContent = e.message;
+      .catch(function (error) {
+        box.textContent = error.message;
       });
   }
   load();
 }
 export function openMyPassword() {
-  var box = $("ub");
-  $("ut").textContent = "My password";
-  $("usr").hidden = false;
+  var box = byId("ub");
+  byId("ut").textContent = "My password";
+  byId("usr").hidden = false;
   box.innerHTML = "";
-  var f = el("form"),
-    cur = field2("password", "Current password", "current-password"),
-    nw = field2(
+  var form = createElement("form"),
+    current_input = createInput(
+      "password",
+      "Current password",
+      "current-password",
+    ),
+    new_input = createInput(
       "password",
       "New password (at least 10 characters)",
       "new-password",
     ),
-    go = el("button", 0, "Change password"),
-    err = el("div", "err");
-  f.appendChild(cur);
-  f.appendChild(nw);
-  f.appendChild(go);
-  f.appendChild(err);
-  f.onsubmit = function (ev) {
-    ev.preventDefault();
-    err.textContent = "";
-    api("POST", "/api/me/password", {
-      current: cur.value,
-      password: nw.value,
+    submit_button = createElement("button", 0, "Change password"),
+    feedback = createElement("div", "err");
+  form.appendChild(current_input);
+  form.appendChild(new_input);
+  form.appendChild(submit_button);
+  form.appendChild(feedback);
+  form.onsubmit = function (event) {
+    event.preventDefault();
+    feedback.textContent = "";
+    callApi("POST", "/api/me/password", {
+      current: current_input.value,
+      password: new_input.value,
     })
       .then(function () {
-        err.className = "ok";
-        err.textContent = "Password changed. Other devices are logged out.";
-        cur.value = nw.value = "";
+        feedback.className = "ok";
+        feedback.textContent =
+          "Password changed. Other devices are logged out.";
+        current_input.value = new_input.value = "";
       })
-      .catch(function (e) {
-        err.className = "err";
-        err.textContent = e.message;
+      .catch(function (error) {
+        feedback.className = "err";
+        feedback.textContent = error.message;
       });
   };
-  box.appendChild(f);
+  box.appendChild(form);
 }
-$("usersbtn").onclick = openUsers;
-$("pwbtn").onclick = openMyPassword;
-$("uc").onclick = function () {
-  $("usr").hidden = true;
+byId("usersbtn").onclick = openUsers;
+byId("pwbtn").onclick = openMyPassword;
+byId("uc").onclick = function () {
+  byId("usr").hidden = true;
 };

@@ -4,95 +4,103 @@ const crypto = require("crypto");
 const users = require("../data/users");
 const { ADMIN_PASSWORD, LIMITS } = require("../config");
 const {
-  sha,
-  verOf,
+  sha256,
+  passwordVersion,
   currentUser,
   requireAuth,
   requireOwner,
-  hashPw,
-  checkPw,
+  hashPassword,
+  checkPassword,
   dummyHash,
   USERNAME,
-  pwProblem,
-  attempts,
-  tooMany,
-  cookieFor,
-  clearCookie,
+  passwordProblem,
+  login_attempts,
+  tooManyAttempts,
+  loginCookie,
+  clear_cookie,
 } = require("../auth");
 
-const r = express.Router();
+const router = express.Router();
 
-r.get("/api/me", (req, res, next) =>
-  currentUser(req).then((u) => {
+router.get("/api/me", (req, res, next) =>
+  currentUser(req).then((user) => {
     res
       .set("Cache-Control", "no-store")
       .json(
-        u
-          ? { auth: true, name: u.name, role: u.role, env: !!u.env }
+        user
+          ? { auth: true, name: user.name, role: user.role, env: !!user.env }
           : { auth: false },
       );
   }, next),
 );
 
-r.post(
+router.post(
   "/api/login",
   express.json({ limit: LIMITS.body.auth }),
   async (req, res, next) => {
     try {
       const ip = req.ip;
-      if (tooMany(ip))
+      if (tooManyAttempts(ip))
         return res
           .status(429)
           .json({ error: "Too many attempts. Try again later." });
-      const pw = req.body && req.body.password,
+      const password = req.body && req.body.password,
         name = String((req.body && req.body.username) || "")
           .trim()
           .toLowerCase();
       const fail = () => {
-        attempts.get(ip).n++;
+        login_attempts.get(ip).count++;
         res.status(401).json({ error: "Wrong username or password" });
       };
-      if (typeof pw !== "string" || pw.length > LIMITS.password.max)
+      if (typeof password !== "string" || password.length > LIMITS.password.max)
         return fail();
       if (name === "" || name === "admin") {
         // the original login: the ADMIN_PASSWORD from the server settings
-        if (!crypto.timingSafeEqual(sha(pw), sha(ADMIN_PASSWORD)))
+        if (!crypto.timingSafeEqual(sha256(password), sha256(ADMIN_PASSWORD)))
           return fail();
-        attempts.delete(ip);
-        return res.set("Set-Cookie", cookieFor(req, 0, "0")).json({ ok: true });
+        login_attempts.delete(ip);
+        return res
+          .set("Set-Cookie", loginCookie(req, 0, "0"))
+          .json({ ok: true });
       }
       const user = await users.findUserByName(name);
-      const ok = await checkPw(pw, user ? user.pass_hash : await dummyHash());
-      if (!user || !ok) return fail();
-      attempts.delete(ip);
+      const password_ok = await checkPassword(
+        password,
+        user ? user.pass_hash : await dummyHash(),
+      );
+      if (!user || !password_ok) return fail();
+      login_attempts.delete(ip);
       res
-        .set("Set-Cookie", cookieFor(req, user.id, verOf(user.pass_hash)))
+        .set(
+          "Set-Cookie",
+          loginCookie(req, user.id, passwordVersion(user.pass_hash)),
+        )
         .json({ ok: true });
-    } catch (e) {
-      next(e);
+    } catch (error) {
+      next(error);
     }
   },
 );
 
 // ---- user accounts ----
-r.get("/api/users", requireOwner, async (req, res, next) => {
+router.get("/api/users", requireOwner, async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store").json(await users.listUsers());
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
-r.post(
+router.post(
   "/api/users",
   requireOwner,
   express.json({ limit: LIMITS.body.auth }),
   async (req, res, next) => {
     try {
-      const b = req.body || {},
-        name = String(b.username || "")
+      const body = req.body || {},
+        name = String(body.username || "")
           .trim()
           .toLowerCase(),
-        role = b.role === "owner" ? "owner" : "editor";
+        role = body.role === "owner" ? "owner" : "editor";
       if (!USERNAME.test(name))
         return res.status(400).json({
           error: "Username: 3–32 characters, a–z, 0–9, dot, dash or underscore",
@@ -101,27 +109,31 @@ r.post(
         return res
           .status(400)
           .json({ error: '"admin" is reserved for the main password login' });
-      const bad = pwProblem(b.password);
-      if (bad) return res.status(400).json({ error: bad });
-      const added = await users.addUser(name, await hashPw(b.password), role);
+      const problem = passwordProblem(body.password);
+      if (problem) return res.status(400).json({ error: problem });
+      const added = await users.addUser(
+        name,
+        await hashPassword(body.password),
+        role,
+      );
       if (!added)
         return res.status(409).json({ error: "That username is taken" });
       res.status(201).json(added);
-    } catch (e) {
-      next(e);
+    } catch (error) {
+      next(error);
     }
   },
 );
-r.put(
+router.put(
   "/api/users/:id",
   requireOwner,
   express.json({ limit: LIMITS.body.auth }),
   async (req, res, next) => {
     try {
       if (!/^\d+$/.test(req.params.id)) return res.sendStatus(404);
-      const b = req.body || {};
-      if (b.role !== undefined) {
-        if (b.role !== "owner" && b.role !== "editor")
+      const body = req.body || {};
+      if (body.role !== undefined) {
+        if (body.role !== "owner" && body.role !== "editor")
           return res
             .status(400)
             .json({ error: "Role must be owner or editor" });
@@ -129,20 +141,23 @@ r.put(
           return res
             .status(400)
             .json({ error: "You can't change your own role" });
-        await users.setRole(req.params.id, b.role);
+        await users.setRole(req.params.id, body.role);
       }
-      if (b.password !== undefined) {
-        const bad = pwProblem(b.password);
-        if (bad) return res.status(400).json({ error: bad });
-        await users.setPassword(req.params.id, await hashPw(b.password));
+      if (body.password !== undefined) {
+        const problem = passwordProblem(body.password);
+        if (problem) return res.status(400).json({ error: problem });
+        await users.setPassword(
+          req.params.id,
+          await hashPassword(body.password),
+        );
       }
       res.json({ ok: true });
-    } catch (e) {
-      next(e);
+    } catch (error) {
+      next(error);
     }
   },
 );
-r.delete("/api/users/:id", requireOwner, async (req, res, next) => {
+router.delete("/api/users/:id", requireOwner, async (req, res, next) => {
   try {
     if (!/^\d+$/.test(req.params.id)) return res.sendStatus(404);
     if (+req.params.id === req.user.id)
@@ -151,11 +166,11 @@ r.delete("/api/users/:id", requireOwner, async (req, res, next) => {
         .json({ error: "You can't delete your own account" });
     await users.deleteUser(req.params.id);
     res.json({ ok: true });
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
-r.post(
+router.post(
   "/api/me/password",
   requireAuth,
   express.json({ limit: LIMITS.body.auth }),
@@ -166,29 +181,32 @@ r.post(
           error:
             "The main admin password is set in the server settings (ADMIN_PASSWORD), not here",
         });
-      const b = req.body || {},
-        bad = pwProblem(b.password);
-      if (bad) return res.status(400).json({ error: bad });
+      const body = req.body || {},
+        problem = passwordProblem(body.password);
+      if (problem) return res.status(400).json({ error: problem });
       const user = await users.findUserById(req.user.id);
       if (
-        typeof b.current !== "string" ||
-        b.current.length > LIMITS.password.max ||
-        !(await checkPw(b.current, user.pass_hash))
+        typeof body.current !== "string" ||
+        body.current.length > LIMITS.password.max ||
+        !(await checkPassword(body.current, user.pass_hash))
       )
         return res.status(401).json({ error: "Current password is wrong" });
-      const h = await hashPw(b.password);
-      await users.setPassword(req.user.id, h);
+      const new_hash = await hashPassword(body.password);
+      await users.setPassword(req.user.id, new_hash);
       res
-        .set("Set-Cookie", cookieFor(req, req.user.id, verOf(h)))
+        .set(
+          "Set-Cookie",
+          loginCookie(req, req.user.id, passwordVersion(new_hash)),
+        )
         .json({ ok: true });
-    } catch (e) {
-      next(e);
+    } catch (error) {
+      next(error);
     }
   },
 );
 
-r.post("/api/logout", (req, res) => {
-  res.set("Set-Cookie", clearCookie).json({ ok: true });
+router.post("/api/logout", (req, res) => {
+  res.set("Set-Cookie", clear_cookie).json({ ok: true });
 });
 
-module.exports = r;
+module.exports = router;

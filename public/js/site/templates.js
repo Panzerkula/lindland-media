@@ -1,111 +1,115 @@
 // Pieces of HTML that several pages use: cards, sections, banner photos, video embeds.
-import { D } from "./state.js";
-import { esc, link } from "./dom.js";
-import { slugs } from "./slugs.js";
+import { site_content } from "./state.js";
+import { escapeHtml, link } from "./dom.js";
+import { slugsOf } from "./slugs.js";
 
 // A card with a photo shows only the photo (no title on it); without a photo it shows a coloured box with the title.
-export function media(item) {
+export function cardMedia(item) {
   return item.image
     ? '<div class="ph photo"><img src="' +
-        esc(item.image) +
+        escapeHtml(item.image) +
         '" alt="' +
-        esc(item.title) +
+        escapeHtml(item.title) +
         '"></div>'
     : '<div class="ph ' +
-        esc(item.color || "") +
+        escapeHtml(item.color || "") +
         '">' +
-        esc(item.title) +
+        escapeHtml(item.title) +
         "</div>";
 }
 // Full web addresses (https://...) open in a new tab; page addresses stay in the site.
-export function isExternal(h) {
-  return /^https?:\/\//i.test(String(h || "").trim());
+export function isExternal(href) {
+  return /^https?:\/\//i.test(String(href || "").trim());
 }
-function newTab(h) {
-  return isExternal(h) ? ' target="_blank" rel="noopener"' : "";
+function newTab(href) {
+  return isExternal(href) ? ' target="_blank" rel="noopener"' : "";
 }
-// whole = the entire card is the link (the button then is only a look, since links cannot sit inside links).
-export function card(item, btnLabel, whole) {
-  var all = whole && item.href;
+// whole_card = the entire card is the link (the button then is only a look, since links cannot sit inside links).
+export function card(item, button_label, whole_card) {
+  var is_link = whole_card && item.href;
   return (
-    (all
+    (is_link
       ? '<a class="card link" href="' +
-        esc(link(item.href)) +
+        escapeHtml(link(item.href)) +
         '"' +
         newTab(item.href) +
         ">"
       : '<div class="card">') +
-    media(item) +
+    cardMedia(item) +
     '<div class="t"><h3>' +
-    esc(item.title) +
+    escapeHtml(item.title) +
     "</h3><p>" +
-    esc(item.text) +
+    escapeHtml(item.text) +
     "</p>" +
-    (btnLabel && all
-      ? '<span class="btn">' + esc(btnLabel) + "</span>"
-      : btnLabel
+    (button_label && is_link
+      ? '<span class="btn">' + escapeHtml(button_label) + "</span>"
+      : button_label
         ? '<a class="btn" href="' +
-          esc(link(item.href || "#kontakt")) +
+          escapeHtml(link(item.href || "#kontakt")) +
           '"' +
           newTab(item.href) +
           ">" +
-          esc(btnLabel) +
+          escapeHtml(button_label) +
           "</a>"
         : "") +
     "</div>" +
-    (all ? "</a>" : "</div>")
+    (is_link ? "</a>" : "</div>")
   );
 }
 // The portfolio page that belongs to a front-page category: same title, otherwise same position.
-export function portfolioLink(cat, n) {
-  var its = D.portfolio.items,
-    ss = slugs(its),
-    t = String(cat.title).trim().toLowerCase();
-  var k = its
-    .map(function (x) {
-      return String(x.title).trim().toLowerCase();
+export function portfolioLink(category, index) {
+  var projects = site_content.portfolio.items,
+    project_slugs = slugsOf(projects),
+    title = String(category.title).trim().toLowerCase();
+  var match = projects
+    .map(function (project) {
+      return String(project.title).trim().toLowerCase();
     })
-    .indexOf(t);
-  if (k < 0) k = n < its.length ? n : -1;
-  if (k < 0) return "";
-  return isExternal(its[k].externalUrl)
-    ? its[k].externalUrl.trim()
-    : "#portefolje/" + ss[k];
+    .indexOf(title);
+  if (match < 0) match = index < projects.length ? index : -1;
+  if (match < 0) return "";
+  return isExternal(projects[match].externalUrl)
+    ? projects[match].externalUrl.trim()
+    : "#portefolje/" + project_slugs[match];
 }
-export function section(cls, inner) {
+export function section(class_name, inner_html) {
   return (
-    '<section class="' + cls + '"><div class="w">' + inner + "</div></section>"
+    '<section class="' +
+    class_name +
+    '"><div class="w">' +
+    inner_html +
+    "</div></section>"
   );
 }
 
 // A banner entry can be a short video (MP4 or WebM) instead of a photo.
-export function isVideo(u) {
-  return /\.(mp4|webm)(\?|#|$)|^data:video\//i.test(String(u || ""));
+export function isVideo(url) {
+  return /\.(mp4|webm)(\?|#|$)|^data:video\//i.test(String(url || ""));
 }
 
 // All banner photos, in order: the "image" field first, then the extra "images" list.
 // The banner's photos and videos. On a phone, a slide's "mobile version" (if it has one) replaces its normal file.
-export function heroImages(h, mobile) {
-  var pick = function (normal, small) {
-    return (mobile && small) || normal;
+export function heroImages(hero, mobile) {
+  var pick = function (normal, mobile_version) {
+    return (mobile && mobile_version) || normal;
   };
-  return [pick(h.image, h.mobileImage)]
+  return [pick(hero.image, hero.mobileImage)]
     .concat(
-      (h.images || []).map(function (o) {
-        return o && pick(o.image, o.mobileImage);
+      (hero.images || []).map(function (slide) {
+        return slide && pick(slide.image, slide.mobileImage);
       }),
     )
     .filter(Boolean);
 }
 // The photo shown when a banner video doesn't play ("" = none).
-export function heroStill(h, mobile) {
-  return (mobile && h.stillMobileImage) || h.stillImage || "";
+export function heroStill(hero, mobile) {
+  return (mobile && hero.stillMobileImage) || hero.stillImage || "";
 }
 // Does the banner look different on a phone? (If not, switching between phone and desktop width needs no redraw.)
-export function heroDiffers(h) {
+export function heroDiffers(hero) {
   return (
-    heroImages(h, true).join("|") !== heroImages(h, false).join("|") ||
-    heroStill(h, true) !== heroStill(h, false)
+    heroImages(hero, true).join("|") !== heroImages(hero, false).join("|") ||
+    heroStill(hero, true) !== heroStill(hero, false)
   );
 }
 
@@ -113,30 +117,30 @@ export function heroDiffers(h) {
 export function videoHtml(url) {
   url = String(url || "").trim();
   if (!url) return "";
-  var m,
-    src = "";
+  var match,
+    embed_url = "";
   if (
-    (m =
+    (match =
       /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(
         url,
       ))
   )
-    src = "https://www.youtube-nocookie.com/embed/" + m[1];
-  else if ((m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url)))
-    src = "https://player.vimeo.com/video/" + m[1];
-  if (src)
+    embed_url = "https://www.youtube-nocookie.com/embed/" + match[1];
+  else if ((match = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url)))
+    embed_url = "https://player.vimeo.com/video/" + match[1];
+  if (embed_url)
     return (
       '<iframe class="pf-video" src="' +
-      src +
+      embed_url +
       '" loading="lazy" allowfullscreen title="' +
-      esc(D.ui.videoTitle) +
+      escapeHtml(site_content.ui.videoTitle) +
       '" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
     );
   return /^https?:\/\//i.test(url)
     ? '<p><a class="l" href="' +
-        esc(url) +
+        escapeHtml(url) +
         '" target="_blank" rel="noopener">' +
-        esc(url) +
+        escapeHtml(url) +
         "</a></p>"
     : "";
 }

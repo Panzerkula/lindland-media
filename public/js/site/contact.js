@@ -1,42 +1,42 @@
 // The contact form: sends the message to the server (or to a form service if one is set in the editor).
-import { D } from "./state.js";
-import { $ } from "./dom.js";
+import { site_content } from "./state.js";
+import { byId } from "./dom.js";
 
 export function bindForm() {
-  var f = D.contact.form,
+  var form = site_content.contact.form,
     token = "";
   // A signed timestamp from the server; together with the hidden field it keeps bots out.
-  if (!f.endpoint && location.protocol !== "file:")
+  if (!form.endpoint && location.protocol !== "file:")
     fetch("/api/contact-token", { cache: "no-store" })
-      .then(function (r) {
-        return r.json();
+      .then(function (response) {
+        return response.json();
       })
-      .then(function (j) {
-        token = j.token || "";
+      .then(function (result) {
+        token = result.token || "";
       })
       .catch(function () {});
-  $("cs").onclick = function () {
-    var btn = $("cs"),
-      name = $("cn").value.trim(),
-      email = $("ce").value.trim(),
-      msg = $("cm").value.trim(),
-      out = $("cx");
-    if (!name || !msg) {
-      out.textContent = f.missing;
+  byId("cs").onclick = function () {
+    var button = byId("cs"),
+      name = byId("cn").value.trim(),
+      email = byId("ce").value.trim(),
+      message = byId("cm").value.trim(),
+      status_text = byId("cx");
+    if (!name || !message) {
+      status_text.textContent = form.missing;
       return;
     }
-    if (location.protocol === "file:" && !f.endpoint) {
-      out.textContent = f.demo;
+    if (location.protocol === "file:" && !form.endpoint) {
+      status_text.textContent = form.demo;
       return;
     }
-    var url = f.endpoint || "/api/contact",
-      body = { name: name, email: email, message: msg };
-    if (!f.endpoint) {
-      body.website = $("ch").value;
+    var url = form.endpoint || "/api/contact",
+      body = { name: name, email: email, message: message };
+    if (!form.endpoint) {
+      body.website = byId("ch").value;
       body.token = token;
     }
-    btn.disabled = true;
-    out.textContent = "";
+    button.disabled = true;
+    status_text.textContent = "";
     fetch(url, {
       method: "POST",
       headers: {
@@ -45,44 +45,44 @@ export function bindForm() {
       },
       body: JSON.stringify(body),
     })
-      .then(function (r) {
-        if (r.ok) {
-          out.textContent = f.ok;
-          $("cn").value = $("ce").value = $("cm").value = "";
+      .then(function (response) {
+        if (response.ok) {
+          status_text.textContent = form.ok;
+          byId("cn").value = byId("ce").value = byId("cm").value = "";
           return;
         }
-        return r
+        return response
           .json()
           .catch(function () {
             return {};
           })
-          .then(function (j) {
-            out.textContent =
-              j.error === "invalid"
-                ? f.invalid || f.missing
-                : j.error === "links"
-                  ? f.tooManyLinks || f.error
-                  : j.error === "wait"
-                    ? f.wait || f.error
-                    : j.error === "limit"
-                      ? f.limit || f.error
-                      : f.error;
-            if (j.error === "wait")
+          .then(function (result) {
+            status_text.textContent =
+              result.error === "invalid"
+                ? form.invalid || form.missing
+                : result.error === "links"
+                  ? form.tooManyLinks || form.error
+                  : result.error === "wait"
+                    ? form.wait || form.error
+                    : result.error === "limit"
+                      ? form.limit || form.error
+                      : form.error;
+            if (result.error === "wait")
               fetch("/api/contact-token", { cache: "no-store" })
-                .then(function (x) {
-                  return x.json();
+                .then(function (token_response) {
+                  return token_response.json();
                 })
-                .then(function (t) {
-                  token = t.token || "";
+                .then(function (token_result) {
+                  token = token_result.token || "";
                 })
                 .catch(function () {});
           });
       })
       .catch(function () {
-        out.textContent = f.error;
+        status_text.textContent = form.error;
       })
       .then(function () {
-        btn.disabled = false;
+        button.disabled = false;
       });
   };
 }

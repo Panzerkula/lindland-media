@@ -1,45 +1,46 @@
 // Light/dark mode: the switch in the header. The choice lasts for the visit; the default follows the device.
-import { $, reduceMotion } from "./dom.js";
+import { byId, reduce_motion } from "./dom.js";
 
-var themeTimer = null;
+var theme_timer = null;
 function isDark() {
-  var t = document.documentElement.getAttribute("data-theme");
+  var theme = document.documentElement.getAttribute("data-theme");
   return (
-    t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches)
+    theme === "dark" ||
+    (!theme && matchMedia("(prefers-color-scheme:dark)").matches)
   );
 }
 export function syncSwitch() {
-  var b = $("th");
-  if (b) b.setAttribute("aria-checked", isDark() ? "true" : "false");
+  var button = byId("th");
+  if (button) button.setAttribute("aria-checked", isDark() ? "true" : "false");
 }
 function toggleTheme() {
-  var r = document.documentElement,
+  var root = document.documentElement,
     dark = isDark();
-  var apply = function () {
-    r.setAttribute("data-theme", dark ? "light" : "dark");
+  var applyTheme = function () {
+    root.setAttribute("data-theme", dark ? "light" : "dark");
     syncSwitch();
   };
-  if (reduceMotion) return apply();
+  if (reduce_motion) return applyTheme();
   // Best: the browser crossfades the whole page (also the logo swap). Fallback: fade the colours.
   if (document.startViewTransition) {
-    document.startViewTransition(apply);
+    document.startViewTransition(applyTheme);
     return;
   }
-  clearTimeout(themeTimer);
-  r.classList.add("theme-fade");
-  apply();
-  themeTimer = setTimeout(function () {
-    r.classList.remove("theme-fade");
+  clearTimeout(theme_timer);
+  root.classList.add("theme-fade");
+  applyTheme();
+  theme_timer = setTimeout(function () {
+    root.classList.remove("theme-fade");
   }, 450);
 }
 
 export function initTheme() {
-  $("th").onclick = toggleTheme;
+  byId("th").onclick = toggleTheme;
   syncSwitch();
   try {
     matchMedia("(prefers-color-scheme:dark)").addEventListener(
       "change",
       syncSwitch,
     );
-  } catch (e) {}
+  } catch (error) {}
 }

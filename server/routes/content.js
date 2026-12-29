@@ -5,36 +5,36 @@ const { getContent } = require("../content");
 const { LIMITS } = require("../config");
 const { requireAuth } = require("../auth");
 
-const r = express.Router();
+const router = express.Router();
 
-r.get("/api/content", async (req, res, next) => {
+router.get("/api/content", async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store").json(await getContent());
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
 
-r.put(
+router.put(
   "/api/content",
   requireAuth,
   express.json({ limit: LIMITS.body.content }),
   async (req, res, next) => {
     try {
-      const d = req.body;
-      if (!d || typeof d !== "object" || Array.isArray(d))
+      const content = req.body;
+      if (!content || typeof content !== "object" || Array.isArray(content))
         return res.status(400).json({ error: "Invalid content" });
-      await saveContent(d);
+      await saveContent(content);
       res.json({ ok: true });
-    } catch (e) {
-      next(e);
+    } catch (error) {
+      next(error);
     }
   },
 );
 
-r.get("/js/data.js", async (req, res, next) => {
+router.get("/js/data.js", async (req, res, next) => {
   try {
-    const js =
+    const script =
       "// Generated from the database – edit content in /admin, not here.\nwindow.SITE_DATA = " +
       JSON.stringify(await getContent(), null, 2) +
       ";\n";
@@ -43,10 +43,10 @@ r.get("/js/data.js", async (req, res, next) => {
         "Content-Type": "application/javascript; charset=utf-8",
         "Cache-Control": "no-store",
       })
-      .send(js);
-  } catch (e) {
-    next(e);
+      .send(script);
+  } catch (error) {
+    next(error);
   }
 });
 
-module.exports = r;
+module.exports = router;

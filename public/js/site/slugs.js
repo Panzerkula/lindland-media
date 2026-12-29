@@ -1,6 +1,6 @@
 // Web addresses for portfolio projects. (server/text.js does the same on the server: keep them in step.)
-export function slugify(t) {
-  return String(t || "")
+export function slugify(text) {
+  return String(text || "")
     .toLowerCase()
     .replace(/æ/g, "ae")
     .replace(/ø/g, "o")
@@ -11,32 +11,32 @@ export function slugify(t) {
     .replace(/^-+|-+$/g, "");
 }
 // The cards on a project page (photo style "Cards"). Each one has a page of its own, at /portefolje/<project>/<card>.
-export function cardsOf(it) {
-  return it && it.galleryStyle === "cards"
-    ? (it.gallery || []).filter(function (x) {
-        return x && x.image;
+export function cardsOf(project) {
+  return project && project.galleryStyle === "cards"
+    ? (project.gallery || []).filter(function (card) {
+        return card && card.image;
       })
     : [];
 }
 // What an address like "webutvikling/my-project" points to: { project, projectSlug, card }, or null.
 export function findCard(items, param) {
   var parts = param.split("/"),
-    it = items[slugs(items).indexOf(parts[0])],
-    cards = cardsOf(it),
-    c = cards[slugs(cards).indexOf(parts[1])];
-  return c && parts.length === 2
-    ? { project: it, projectSlug: parts[0], card: c }
+    project = items[slugsOf(items).indexOf(parts[0])],
+    cards = cardsOf(project),
+    card = cards[slugsOf(cards).indexOf(parts[1])];
+  return card && parts.length === 2
+    ? { project: project, projectSlug: parts[0], card: card }
     : null;
 }
 // One unique page address per portfolio item (or per card on a project page): the "slug" field, or made from the title.
-export function slugs(items) {
-  var seen = {};
-  return items.map(function (it) {
-    var base = slugify(it.slug || it.title) || "prosjekt",
-      s = base,
-      k = 2;
-    while (seen[s]) s = base + "-" + k++;
-    seen[s] = 1;
-    return s;
+export function slugsOf(items) {
+  var used_slugs = {};
+  return items.map(function (item) {
+    var base = slugify(item.slug || item.title) || "prosjekt",
+      slug = base,
+      number = 2;
+    while (used_slugs[slug]) slug = base + "-" + number++;
+    used_slugs[slug] = 1;
+    return slug;
   });
 }

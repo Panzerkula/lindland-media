@@ -1,15 +1,15 @@
 // Which page is showing: reads the address, draws the page, and keeps links inside the site from reloading it.
-import { D, setFromHome } from "./state.js";
-import { $, phoneQuery } from "./dom.js";
-import { slugs, findCard } from "./slugs.js";
+import { site_content, setFromHome } from "./state.js";
+import { byId, phone_query } from "./dom.js";
+import { slugsOf, findCard } from "./slugs.js";
 import { views, notFoundView } from "./views.js";
 import { heroDiffers } from "./templates.js";
 import { setMenu } from "./shell.js";
-import { lbClose } from "./viewer.js";
+import { closeViewer } from "./viewer.js";
 import { bindForm } from "./contact.js";
 import {
   swipe,
-  reveal,
+  revealOnScroll,
   guardHero,
   cardPhotos,
   galleryLayout,
@@ -17,80 +17,88 @@ import {
 } from "./effects.js";
 import { startQuotes } from "./quotes.js";
 
-var prevIdx = -1,
-  lastId = "",
-  lastKey = "";
+var previous_position = -1,
+  last_page_id = "",
+  last_key = "";
 
-export function route(skipFx) {
-  lbClose();
+export function route(skip_effects) {
+  closeViewer();
   setMenu(false);
   var parts = location.pathname.split("/").filter(Boolean),
-    id = parts[0] || "hjem",
+    page_id = parts[0] || "hjem",
     param = "";
   try {
     param = decodeURIComponent(parts.slice(1).join("/"));
-  } catch (e) {}
+  } catch (error) {}
   if (parts[parts.length - 1] === "index.html") {
-    id = "hjem"; // the site opened as a plain file
+    page_id = "hjem"; // the site opened as a plain file
     param = "";
   }
   // Pages without sub-pages: /kontakt/noe does not exist either.
   var found =
-    Object.prototype.hasOwnProperty.call(views, id) &&
-    (!param || id === "portefolje");
+    Object.prototype.hasOwnProperty.call(views, page_id) &&
+    (!param || page_id === "portefolje");
   if (!found) {
-    id = "404";
+    page_id = "404";
     param = "";
   }
   // position = menu order, plus 1 for each level below it, so list -> detail swipes forward and back again swipes back
-  var pos =
-    D.nav
-      .map(function (x) {
-        return x.id;
+  var position =
+    site_content.nav
+      .map(function (page) {
+        return page.id;
       })
-      .indexOf(id) *
+      .indexOf(page_id) *
       10 +
     (param ? param.split("/").length : 0);
-  var dir = prevIdx >= 0 && pos !== prevIdx ? (pos > prevIdx ? 1 : -1) : 0;
-  prevIdx = pos;
-  var key = id + "/" + param;
-  if (key !== lastKey) {
+  var direction =
+    previous_position >= 0 && position !== previous_position
+      ? position > previous_position
+        ? 1
+        : -1
+      : 0;
+  previous_position = position;
+  var key = page_id + "/" + param;
+  if (key !== last_key) {
     // (moving between a project and its cards doesn't change where the project's "back" goes)
-    if (!param || param.split("/")[0] !== lastKey.split("/")[1])
-      setFromHome(lastId === "hjem");
-    lastId = id;
-    lastKey = key;
+    if (!param || param.split("/")[0] !== last_key.split("/")[1])
+      setFromHome(last_page_id === "hjem");
+    last_page_id = page_id;
+    last_key = key;
   } // (a live-preview refresh keeps the same page)
-  $("app").innerHTML = found ? views[id](param) : notFoundView();
+  byId("app").innerHTML = found ? views[page_id](param) : notFoundView();
   guardHero();
   cardPhotos();
   galleryLayout();
   startSlides();
   startQuotes();
-  if (!skipFx) reveal(); // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
-  if (dir) swipe(dir);
-  document.querySelectorAll("#links a").forEach(function (a) {
-    a.classList.toggle("on", a.getAttribute("data-v") === id);
+  if (!skip_effects) revealOnScroll(); // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
+  if (direction) swipe(direction);
+  document.querySelectorAll("#links a").forEach(function (anchor) {
+    anchor.classList.toggle("on", anchor.getAttribute("data-v") === page_id);
   });
-  var n = D.nav.filter(function (x) {
-    return x.id === id;
+  var menu_entry = site_content.nav.filter(function (page) {
+    return page.id === page_id;
   })[0];
-  var pre = !found
-    ? D.seo.notFoundTitle + " – "
-    : n && id !== "hjem"
-      ? n.label + " – "
+  var title_start = !found
+    ? site_content.seo.notFoundTitle + " – "
+    : menu_entry && page_id !== "hjem"
+      ? menu_entry.label + " – "
       : "";
-  if (id === "portefolje" && param) {
-    var k = slugs(D.portfolio.items).indexOf(param),
-      c = findCard(D.portfolio.items, param);
-    if (c) pre = (c.card.title || c.project.title) + " – ";
-    else if (k >= 0) pre = D.portfolio.items[k].title + " – ";
+  if (page_id === "portefolje" && param) {
+    var index = slugsOf(site_content.portfolio.items).indexOf(param),
+      found_card = findCard(site_content.portfolio.items, param);
+    if (found_card)
+      title_start = (found_card.card.title || found_card.project.title) + " – ";
+    else if (index >= 0)
+      title_start = site_content.portfolio.items[index].title + " – ";
   }
   document.title =
-    id === "hjem"
-      ? D.brand.name + (D.brand.tagline ? " – " + D.brand.tagline : "")
-      : pre + D.brand.name; // (the server sends the same titles)
-  if (id === "kontakt") bindForm();
+    page_id === "hjem"
+      ? site_content.brand.name +
+        (site_content.brand.tagline ? " – " + site_content.brand.tagline : "")
+      : title_start + site_content.brand.name; // (the server sends the same titles)
+  if (page_id === "kontakt") bindForm();
   window.scrollTo(0, 0);
 }
 
@@ -100,51 +108,52 @@ export function initRouter() {
     route();
   });
   // Turning a phone sideways (or resizing past the phone width) swaps the banner files, if they differ.
-  if (phoneQuery.addEventListener)
-    phoneQuery.addEventListener("change", function () {
-      if (lastId === "hjem" && heroDiffers(D.hero)) route(true);
+  if (phone_query.addEventListener)
+    phone_query.addEventListener("change", function () {
+      if (last_page_id === "hjem" && heroDiffers(site_content.hero))
+        route(true);
     });
   // Links inside the site change the address without reloading the page.
-  document.addEventListener("click", function (e) {
+  document.addEventListener("click", function (event) {
     if (
-      e.defaultPrevented ||
-      e.button !== 0 ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.shiftKey ||
-      e.altKey
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
     )
       return;
-    var a = e.target.closest && e.target.closest("a");
-    if (!a || a.target || a.hasAttribute("download")) return;
-    var h = a.getAttribute("href");
-    if (!h || h.charAt(0) !== "/" || h.charAt(1) === "/") return;
-    var u = new URL(a.href),
-      first = u.pathname.split("/").filter(Boolean)[0] || "hjem";
-    if (u.origin !== location.origin || !views[first]) return; // other addresses (e.g. /admin) load normally
-    e.preventDefault();
-    if (u.pathname === location.pathname) {
+    var anchor = event.target.closest && event.target.closest("a");
+    if (!anchor || anchor.target || anchor.hasAttribute("download")) return;
+    var href = anchor.getAttribute("href");
+    if (!href || href.charAt(0) !== "/" || href.charAt(1) === "/") return;
+    var url = new URL(anchor.href),
+      first_part = url.pathname.split("/").filter(Boolean)[0] || "hjem";
+    if (url.origin !== location.origin || !views[first_part]) return; // other addresses (e.g. /admin) load normally
+    event.preventDefault();
+    if (url.pathname === location.pathname) {
       window.scrollTo(0, 0);
       return;
     }
-    history.pushState(null, "", u.pathname);
+    history.pushState(null, "", url.pathname);
     route();
   });
   // Old addresses such as /#portefolje/foto become /portefolje/foto.
-  var old = /^#\/?([^\/]+)(\/.*)?$/.exec(location.hash);
+  var old_address = /^#\/?([^\/]+)(\/.*)?$/.exec(location.hash);
   if (
-    old &&
+    old_address &&
     (location.pathname === "/" || /\/index\.html$/.test(location.pathname))
   ) {
     try {
       history.replaceState(
         null,
         "",
-        views[old[1]] && old[1] !== "hjem"
-          ? "/" + old[1] + (old[2] || "")
+        views[old_address[1]] && old_address[1] !== "hjem"
+          ? "/" + old_address[1] + (old_address[2] || "")
           : "/",
       );
-    } catch (e) {}
+    } catch (error) {}
   }
   route();
 }

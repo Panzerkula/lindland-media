@@ -4,32 +4,36 @@ const { SEED, fillMissing } = require("./seed");
 
 // Saved portfolio items that predate a field get the default from the item with the same title in data.js
 // (this is how older saved content picks up new fields such as externalUrl or linkUrl).
-function topUpItems(D) {
-  const seed = (SEED.portfolio && SEED.portfolio.items) || [],
-    items = (D.portfolio && D.portfolio.items) || [];
-  const same = (a, b) =>
-    String(a.title || "")
+function topUpItems(content) {
+  const seed_items = (SEED.portfolio && SEED.portfolio.items) || [],
+    items = (content.portfolio && content.portfolio.items) || [];
+  const sameTitle = (first, second) =>
+    String(first.title || "")
       .trim()
       .toLowerCase() ===
-    String(b.title || "")
+    String(second.title || "")
       .trim()
       .toLowerCase();
-  items.forEach((it) => {
-    const d = seed.find((x) => same(x, it));
-    if (d) fillMissing(it, d);
+  items.forEach((item) => {
+    const seed_item = seed_items.find((candidate) =>
+      sameTitle(candidate, item),
+    );
+    if (seed_item) fillMissing(item, seed_item);
   });
-  return D;
+  return content;
 }
 
-// Content saved before there could be several quotes has just one, directly in D.quote: make it the
+// Content saved before there could be several quotes has just one, directly in content.quote: make it the
 // first in the list. (Must happen before the top-up, or the list would come from data.js instead.)
-function quoteList(D) {
-  const q = D.quote;
-  if (q && !q.items)
-    D.quote = {
-      items: q.text ? [{ text: q.text, author: q.author || "" }] : [],
+function quoteList(content) {
+  const quote = content.quote;
+  if (quote && !quote.items)
+    content.quote = {
+      items: quote.text
+        ? [{ text: quote.text, author: quote.author || "" }]
+        : [],
     };
-  return D;
+  return content;
 }
 
 async function getContent() {

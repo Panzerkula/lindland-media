@@ -1,7 +1,7 @@
 // The three pages (home, portfolio, contact) and the project pages. Each returns HTML.
-import { D, fromHome } from "./state.js";
-import { esc, cssUrl, link, isMobile } from "./dom.js";
-import { slugs, cardsOf, findCard } from "./slugs.js";
+import { site_content, from_home } from "./state.js";
+import { escapeHtml, cssUrl, link, isMobile } from "./dom.js";
+import { slugsOf, cardsOf, findCard } from "./slugs.js";
 import {
   card,
   portfolioLink,
@@ -15,61 +15,68 @@ import {
 
 // The picture on a project card. With a separate light or dark mode version, both are in the page
 // and the stylesheet shows the one that fits (the browser only downloads the one that is shown).
-function cardImage(x, alt) {
-  var light = x.imageLight || x.image,
-    dark = x.imageDark || x.image;
-  var img = function (src, cls) {
+function cardImage(card_data, alt) {
+  var light = card_data.imageLight || card_data.image,
+    dark = card_data.imageDark || card_data.image;
+  var imageTag = function (src, class_name) {
     return (
       "<img" +
-      (cls ? ' class="' + cls + '"' : "") +
+      (class_name ? ' class="' + class_name + '"' : "") +
       ' src="' +
-      esc(src) +
+      escapeHtml(src) +
       '" alt="' +
-      esc(alt) +
+      escapeHtml(alt) +
       '" loading="lazy">'
     );
   };
   return light === dark
-    ? img(light)
-    : img(light, "only-light") + img(dark, "only-dark");
+    ? imageTag(light)
+    : imageTag(light, "only-light") + imageTag(dark, "only-dark");
 }
 
 // Page text from the editor: a blank line starts a new paragraph.
 function bodyHtml(text) {
-  var paras = String(text || "")
+  var paragraphs = String(text || "")
     .split(/\n\s*\n/)
-    .map(function (t) {
-      return t.trim();
+    .map(function (paragraph) {
+      return paragraph.trim();
     })
     .filter(Boolean);
-  return paras.length
+  return paragraphs.length
     ? '<div class="pf-body">' +
-        paras
-          .map(function (t) {
-            return "<p>" + esc(t).replace(/\n/g, "<br>") + "</p>";
+        paragraphs
+          .map(function (paragraph) {
+            return (
+              "<p>" + escapeHtml(paragraph).replace(/\n/g, "<br>") + "</p>"
+            );
           })
           .join("") +
         "</div>"
     : "";
 }
 
-// Photos in tidy rows; a click opens them in the photo viewer. cls = extra class names.
-function galleryHtml(photos, alt, cls) {
+// Photos in tidy rows; a click opens them in the photo viewer. class_name = extra class names.
+function galleryHtml(photos, alt, class_name) {
   return (
     '<div class="pf-gallery' +
-    (cls || "") +
+    (class_name || "") +
     '">' +
     photos
-      .map(function (x) {
+      .map(function (photo) {
         return (
           '<figure tabindex="0" role="button" aria-label="' +
-          esc(D.ui.photoOpen + (x.caption ? ": " + x.caption : "")) +
+          escapeHtml(
+            site_content.ui.photoOpen +
+              (photo.caption ? ": " + photo.caption : ""),
+          ) +
           '"><img src="' +
-          esc(x.image) +
+          escapeHtml(photo.image) +
           '" alt="' +
-          esc(x.caption || alt) +
+          escapeHtml(photo.caption || alt) +
           '" loading="lazy">' +
-          (x.caption ? "<figcaption>" + esc(x.caption) + "</figcaption>" : "") +
+          (photo.caption
+            ? "<figcaption>" + escapeHtml(photo.caption) + "</figcaption>"
+            : "") +
           "</figure>"
         );
       })
@@ -78,60 +85,68 @@ function galleryHtml(photos, alt, cls) {
   );
 }
 // The photos on a card's page (when the project's card pages are "Text, then photos").
-function cardPhotosHtml(x, title) {
-  var photos = (x.photos || []).filter(function (f) {
-    return f && f.image;
+function cardPhotosHtml(card_data, title) {
+  var photos = (card_data.photos || []).filter(function (photo) {
+    return photo && photo.image;
   });
   // The card's own picture comes first, unless it is switched off (but never leave the page without any).
-  if (x.ownPhoto !== "no" || !photos.length)
-    photos = [{ image: x.image, caption: "" }].concat(photos);
+  if (card_data.ownPhoto !== "no" || !photos.length)
+    photos = [{ image: card_data.image, caption: "" }].concat(photos);
   return galleryHtml(photos, title, photos.length > 1 ? " big" : " one");
 }
 
 // The page of one card on a project page: picture, text, and buttons to the project's website and code.
 // With several photos per card, the text comes first and the photos below it.
 function cardView(found) {
-  var p = D.portfolio,
-    x = found.card,
-    title = x.title || x.caption || found.project.title;
-  var many = found.project.cardPages === "photos",
-    text = bodyHtml(x.body || (x.title ? x.caption : ""));
+  var portfolio = site_content.portfolio,
+    card_data = found.card,
+    title = card_data.title || card_data.caption || found.project.title;
+  var several_photos = found.project.cardPages === "photos",
+    text = bodyHtml(
+      card_data.body || (card_data.title ? card_data.caption : ""),
+    );
   // The back link names the project page, with the same arrow as the other back links.
-  var arrow = /^[^\p{L}\p{N}]*/u.exec(p.backLabel || "← ")[0];
+  var arrow = /^[^\p{L}\p{N}]*/u.exec(portfolio.backLabel || "← ")[0];
   return section(
     "",
     '<a class="back" href="/portefolje/' +
-      esc(found.projectSlug) +
+      escapeHtml(found.projectSlug) +
       '">' +
-      esc(arrow + found.project.title) +
+      escapeHtml(arrow + found.project.title) +
       '</a><h1 class="page">' +
-      esc(title) +
+      escapeHtml(title) +
       "</h1>" +
       // Its own picture is as wide as the page; the card's picture (often a logo) sits in a box. Neither is cut off.
-      (many
-        ? text + cardPhotosHtml(x, title)
-        : x.pageImage
+      (several_photos
+        ? text + cardPhotosHtml(card_data, title)
+        : card_data.pageImage
           ? '<img class="pf-cover full" src="' +
-            esc(x.pageImage) +
+            escapeHtml(card_data.pageImage) +
             '" alt="' +
-            esc(title) +
+            escapeHtml(title) +
             '">'
-          : '<div class="pf-cover whole">' + cardImage(x, title) + "</div>") +
-      (many ? "" : text) +
-      (isExternal(x.link) || isExternal(x.repoUrl)
+          : '<div class="pf-cover whole">' +
+            cardImage(card_data, title) +
+            "</div>") +
+      (several_photos ? "" : text) +
+      (isExternal(card_data.link) || isExternal(card_data.repoUrl)
         ? '<div class="pf-actions">' +
-          (isExternal(x.link)
+          (isExternal(card_data.link)
             ? '<a class="btn" href="' +
-              esc(x.link.trim()) +
+              escapeHtml(card_data.link.trim()) +
               '" target="_blank" rel="noopener">' +
-              esc(x.visitLabel || p.visitLabel || "Besøk nettsiden") +
+              escapeHtml(
+                card_data.visitLabel ||
+                  portfolio.visitLabel ||
+                  "Besøk nettsiden",
+              ) +
               "</a>"
             : "") +
-          (isExternal(x.repoUrl)
+          (isExternal(card_data.repoUrl)
             ? '<a class="btn o" href="' +
-              esc(x.repoUrl.trim()) +
+              escapeHtml(card_data.repoUrl.trim()) +
               '" target="_blank" rel="noopener">' +
-              esc(p.repoLabel || "GitHub >") +
+              escapeHtml(portfolio.repoLabel || "GitHub >") +
               "</a>"
             : "") +
           "</div>"
@@ -140,91 +155,100 @@ function cardView(found) {
 }
 
 function projectView(slug) {
-  var p = D.portfolio,
-    i = slugs(p.items).indexOf(slug);
+  var portfolio = site_content.portfolio,
+    index = slugsOf(portfolio.items).indexOf(slug);
   // Back goes to the front page if the visitor came from there, otherwise to the portfolio list.
-  var back = fromHome
-    ? '<a class="back" href="/">' + esc(p.backLabelHome || "← Hjem") + "</a>"
+  var back_link = from_home
+    ? '<a class="back" href="/">' +
+      escapeHtml(portfolio.backLabelHome || "← Hjem") +
+      "</a>"
     : '<a class="back" href="/portefolje">' +
-      esc(p.backLabel || "← Portefølje") +
+      escapeHtml(portfolio.backLabel || "← Portefølje") +
       "</a>";
-  if (i < 0)
+  if (index < 0)
     return section(
       "",
-      back +
+      back_link +
         '<h1 class="page">' +
-        esc(p.title) +
+        escapeHtml(portfolio.title) +
         "</h1><p>" +
-        esc(p.notFound || "Fant ikke dette prosjektet.") +
+        escapeHtml(portfolio.notFound || "Fant ikke dette prosjektet.") +
         "</p>",
     );
-  var it = p.items[i];
+  var project = portfolio.items[index];
   // Old links to a project that now lives on another site go straight there.
-  if (isExternal(it.externalUrl)) {
-    location.replace(it.externalUrl.trim());
+  if (isExternal(project.externalUrl)) {
+    location.replace(project.externalUrl.trim());
     return "";
   }
-  var gal = (it.gallery || []).filter(function (x) {
-    return x && x.image;
+  var photos = (project.gallery || []).filter(function (photo) {
+    return photo && photo.image;
   });
-  var cards = cardsOf(it),
-    cardSlugs = slugs(cards);
+  var cards = cardsOf(project),
+    card_slugs = slugsOf(cards);
   return section(
     "",
-    back +
+    back_link +
       '<h1 class="page">' +
-      esc(it.title) +
+      escapeHtml(project.title) +
       "</h1>" +
-      (it.image
+      (project.image
         ? '<img class="pf-cover" src="' +
-          esc(it.image) +
+          escapeHtml(project.image) +
           '" alt="' +
-          esc(it.title) +
+          escapeHtml(project.title) +
           '">'
         : "") +
-      bodyHtml(it.body) +
-      (it.videos || [])
-        .map(function (v) {
-          return videoHtml(v && v.url);
+      bodyHtml(project.body) +
+      (project.videos || [])
+        .map(function (video) {
+          return videoHtml(video && video.url);
         })
         .join("") +
       (cards.length
         ? '<div class="grid pf-cards' +
-          (it.cardPages === "photos" ? " fill" : "") +
+          (project.cardPages === "photos" ? " fill" : "") +
           '">' +
           cards
-            .map(function (x, n) {
+            .map(function (card_data, index) {
               return (
                 '<a class="card link" href="/portefolje/' +
-                esc(slug + "/" + cardSlugs[n]) +
+                escapeHtml(slug + "/" + card_slugs[index]) +
                 '">' +
-                cardImage(x, x.title || x.caption || it.title) +
+                cardImage(
+                  card_data,
+                  card_data.title || card_data.caption || project.title,
+                ) +
                 '<div class="t">' +
-                (x.title ? "<h3>" + esc(x.title) + "</h3>" : "") +
-                (x.caption ? "<p>" + esc(x.caption) + "</p>" : "") +
+                (card_data.title
+                  ? "<h3>" + escapeHtml(card_data.title) + "</h3>"
+                  : "") +
+                (card_data.caption
+                  ? "<p>" + escapeHtml(card_data.caption) + "</p>"
+                  : "") +
                 "</div></a>"
               );
             })
             .join("") +
           "</div>"
-        : gal.length
-          ? galleryHtml(gal, it.title)
+        : photos.length
+          ? galleryHtml(photos, project.title)
           : "") +
       // The buttons sit side by side; the contact button always comes last.
       '<div class="pf-actions">' +
-      (isExternal(it.linkUrl)
+      (isExternal(project.linkUrl)
         ? '<a class="btn ' +
-          (/(?:youtube\.com|youtu\.be)\//i.test(it.linkUrl) ? "yt" : "o") +
+          (/(?:youtube\.com|youtu\.be)\//i.test(project.linkUrl) ? "yt" : "o") +
           '" href="' +
-          esc(it.linkUrl.trim()) +
+          escapeHtml(project.linkUrl.trim()) +
           '" target="_blank" rel="noopener">' +
-          esc(it.linkLabel || it.linkUrl) +
+          escapeHtml(project.linkLabel || project.linkUrl) +
           "</a>"
         : "") +
       '<a class="btn" href="' +
-      esc(link(D.about.cta.href)) +
+      escapeHtml(link(site_content.about.cta.href)) +
       '">' +
-      esc(D.about.cta.label) +
+      escapeHtml(site_content.about.cta.label) +
       "</a></div>",
   );
 }
@@ -234,113 +258,113 @@ export function notFoundView() {
   return section(
     "",
     '<h1 class="page">' +
-      esc(D.seo.notFoundTitle) +
+      escapeHtml(site_content.seo.notFoundTitle) +
       "</h1><p>" +
-      esc(D.ui.notFoundText) +
+      escapeHtml(site_content.ui.notFoundText) +
       '</p><a class="btn" href="/">' +
-      esc(D.portfolio.backLabelHome || "← Hjem") +
+      escapeHtml(site_content.portfolio.backLabelHome || "← Hjem") +
       "</a>",
   );
 }
 
 export var views = {
   hjem: function () {
-    var h = D.hero,
-      imgs = heroImages(h, isMobile()), // phones get each slide's mobile version, where it has one
-      a = D.about,
-      s = D.services,
-      quotes = D.quote.items.filter(function (q) {
-        return q.text;
+    var hero = site_content.hero,
+      slides = heroImages(hero, isMobile()), // phones get each slide's mobile version, where it has one
+      about = site_content.about,
+      services = site_content.services,
+      quotes = site_content.quote.items.filter(function (quote) {
+        return quote.text;
       });
     return (
       '<div class="w"><div class="hero' +
-      (imgs.length ? " has-img" : "") +
+      (slides.length ? " has-img" : "") +
       '">' +
-      (imgs.length
+      (slides.length
         ? '<div class="hero-clip"><div class="hero-bg" data-src="' +
-          esc(imgs[0]) +
+          escapeHtml(slides[0]) +
           '" data-still="' +
-          esc(heroStill(h, isMobile())) +
+          escapeHtml(heroStill(hero, isMobile())) +
           '" data-interval="' +
-          esc(h.interval) +
+          escapeHtml(hero.interval) +
           '" style="--zoom:' +
           // each photo drifts in slowly for as long as it is shown (plus the fade out)
-          ((parseFloat(h.interval) >= 2
-            ? Math.min(parseFloat(h.interval), 60)
+          ((parseFloat(hero.interval) >= 2
+            ? Math.min(parseFloat(hero.interval), 60)
             : 5) +
             1.5) +
           's"><div class="hero-still"></div>' +
-          imgs
-            .map(function (u, i) {
+          slides
+            .map(function (url, index) {
               // A video plays muted and on a loop, like a moving photo.
-              return isVideo(u)
+              return isVideo(url)
                 ? '<div class="hero-slide vid' +
-                    (i ? "" : " on") +
+                    (index ? "" : " on") +
                     '" data-src="' +
-                    esc(u) +
+                    escapeHtml(url) +
                     '"><video src="' +
-                    esc(u) +
+                    escapeHtml(url) +
                     '" muted loop playsinline preload="' +
-                    (i ? "metadata" : "auto") +
+                    (index ? "metadata" : "auto") +
                     '" aria-hidden="true"></video></div>'
                 : '<div class="hero-slide' +
-                    (i ? "" : " on init") +
+                    (index ? "" : " on init") +
                     '" data-src="' +
-                    esc(u) +
+                    escapeHtml(url) +
                     '" style="--hero-img:' +
-                    esc(cssUrl(u)) +
+                    escapeHtml(cssUrl(url)) +
                     '"></div>';
             })
             .join("") +
           "</div></div>"
         : "") +
       '<div class="cap"><h1>' +
-      esc(h.title) +
+      escapeHtml(hero.title) +
       "</h1><p>" +
-      esc(h.text) +
+      escapeHtml(hero.text) +
       '</p><a class="btn" href="' +
-      esc(link(h.cta.href)) +
+      escapeHtml(link(hero.cta.href)) +
       '">' +
-      esc(h.cta.label) +
+      escapeHtml(hero.cta.label) +
       "</a></div></div></div>" +
       section(
         "",
         '<div class="two">' +
-          (a.image
+          (about.image
             ? '<div class="ph photo"><img src="' +
-              esc(a.image) +
+              escapeHtml(about.image) +
               '" alt="' +
-              esc(a.imageAlt) +
+              escapeHtml(about.imageAlt) +
               '"></div>'
-            : '<div class="ph">' + esc(a.imageAlt) + "</div>") +
+            : '<div class="ph">' + escapeHtml(about.imageAlt) + "</div>") +
           '<div class="x"><h2>' +
-          esc(a.title) +
+          escapeHtml(about.title) +
           "</h2>" +
-          a.paragraphs
-            .map(function (p) {
-              return "<p>" + esc(p) + "</p>";
+          about.paragraphs
+            .map(function (paragraph) {
+              return "<p>" + escapeHtml(paragraph) + "</p>";
             })
             .join("") +
           '<a class="btn" href="' +
-          esc(link(a.cta.href)) +
+          escapeHtml(link(about.cta.href)) +
           '">' +
-          esc(a.cta.label) +
+          escapeHtml(about.cta.label) +
           "</a></div></div>",
       ) +
       section(
         "",
         "<h2>" +
-          esc(s.title) +
+          escapeHtml(services.title) +
           '</h2><div class="grid">' +
-          s.items
-            .map(function (i, n) {
+          services.items
+            .map(function (service, index) {
               return card(
                 {
-                  title: i.title,
-                  text: i.text,
-                  image: i.image,
-                  color: i.color,
-                  href: portfolioLink(i, n),
+                  title: service.title,
+                  text: service.text,
+                  image: service.image,
+                  color: service.color,
+                  href: portfolioLink(service, index),
                 },
                 "",
                 true,
@@ -354,12 +378,14 @@ export var views = {
             "",
             '<div class="quotes">' +
               quotes
-                .map(function (q) {
+                .map(function (quote) {
                   return (
                     "<blockquote>“" +
-                    esc(q.text) +
+                    escapeHtml(quote.text) +
                     "”" +
-                    (q.author ? "<br><b>– " + esc(q.author) + "</b>" : "") +
+                    (quote.author
+                      ? "<br><b>– " + escapeHtml(quote.author) + "</b>"
+                      : "") +
                     "</blockquote>"
                   );
                 })
@@ -370,44 +396,44 @@ export var views = {
     );
   },
   portefolje: function (slug) {
-    var p = D.portfolio;
+    var portfolio = site_content.portfolio;
     if (slug) {
-      var found = findCard(p.items, slug);
+      var found = findCard(portfolio.items, slug);
       return found && !isExternal(found.project.externalUrl)
         ? cardView(found)
         : projectView(slug);
     }
-    var ss = slugs(p.items),
-      cats = D.services.items;
+    var project_slugs = slugsOf(portfolio.items),
+      categories = site_content.services.items;
     // The portfolio cards mirror the front-page categories: same title (or same position) = same photo.
-    var catImage = function (i, n) {
-      var c =
-        cats.filter(function (x) {
+    var catImage = function (project, index) {
+      var category =
+        categories.filter(function (candidate) {
           return (
-            String(x.title).trim().toLowerCase() ===
-            String(i.title).trim().toLowerCase()
+            String(candidate.title).trim().toLowerCase() ===
+            String(project.title).trim().toLowerCase()
           );
-        })[0] || cats[n];
-      return (c && c.image) || i.image;
+        })[0] || categories[index];
+      return (category && category.image) || project.image;
     };
     return section(
       "",
       '<h1 class="page">' +
-        esc(p.title) +
+        escapeHtml(portfolio.title) +
         '</h1><p style="color:var(--mute)">' +
-        esc(p.intro) +
+        escapeHtml(portfolio.intro) +
         '</p><div class="grid">' +
-        p.items
-          .map(function (i, n) {
+        portfolio.items
+          .map(function (project, index) {
             return card(
               {
-                title: i.title,
-                text: i.text,
-                image: catImage(i, n),
-                color: i.color,
-                href: isExternal(i.externalUrl)
-                  ? i.externalUrl.trim()
-                  : "/portefolje/" + ss[n],
+                title: project.title,
+                text: project.text,
+                image: catImage(project, index),
+                color: project.color,
+                href: isExternal(project.externalUrl)
+                  ? project.externalUrl.trim()
+                  : "/portefolje/" + project_slugs[index],
               },
               "",
               true,
@@ -418,50 +444,50 @@ export var views = {
     );
   },
   kontakt: function () {
-    var c = D.contact,
-      f = c.form;
+    var contact = site_content.contact,
+      form = contact.form;
     return section(
       "",
       '<div class="two"><div class="x"><h1 class="page">' +
-        esc(c.title) +
+        escapeHtml(contact.title) +
         "</h1><p>" +
-        esc(c.phoneLabel) +
+        escapeHtml(contact.phoneLabel) +
         ': <a class="l" href="tel:' +
-        esc(c.phone.replace(/\s/g, "")) +
+        escapeHtml(contact.phone.replace(/\s/g, "")) +
         '">' +
-        esc(c.phone) +
+        escapeHtml(contact.phone) +
         "</a><br>" +
-        esc(c.mailLabel) +
+        escapeHtml(contact.mailLabel) +
         ': <a class="l" href="mailto:' +
-        esc(c.email) +
+        escapeHtml(contact.email) +
         '">' +
-        esc(c.email) +
+        escapeHtml(contact.email) +
         "</a><br>" +
-        c.links
-          .map(function (l) {
+        contact.links
+          .map(function (contact_link) {
             return (
               '<a class="l" href="' +
-              esc(link(l.href)) +
+              escapeHtml(link(contact_link.href)) +
               '">' +
-              esc(l.label) +
+              escapeHtml(contact_link.label) +
               "</a>"
             );
           })
           .join(" · ") +
         "</p></div>" +
         '<div class="x"><label>' +
-        esc(f.name) +
+        escapeHtml(form.name) +
         '<input id="cn"></label><label>' +
-        esc(f.email) +
+        escapeHtml(form.email) +
         '<input id="ce" type="email" autocomplete="email"></label>' +
         '<div class="hp" aria-hidden="true"><label>' +
-        esc(D.ui.honeypotLabel) +
+        escapeHtml(site_content.ui.honeypotLabel) +
         '<input id="ch" tabindex="-1" autocomplete="off"></label></div>' +
         "<label>" +
-        esc(f.message) +
+        escapeHtml(form.message) +
         '<textarea id="cm" rows="4"></textarea></label>' +
         '<button class="btn" id="cs" style="border:0;cursor:pointer">' +
-        esc(f.submit) +
+        escapeHtml(form.submit) +
         '</button><p id="cx" style="color:var(--acc)"></p></div></div>',
     );
   },

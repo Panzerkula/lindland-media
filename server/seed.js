@@ -4,27 +4,27 @@ const vm = require("vm");
 const { PATHS } = require("./config");
 
 function readSeed() {
-  const ctx = { window: {} };
-  vm.runInNewContext(fs.readFileSync(PATHS.seed, "utf8"), ctx);
-  return ctx.window.SITE_DATA;
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(PATHS.seed, "utf8"), context);
+  return context.window.SITE_DATA;
 }
 const SEED = readSeed();
-const clone = (o) => JSON.parse(JSON.stringify(o));
-function fillMissing(t, d) {
+const clone = (object) => JSON.parse(JSON.stringify(object));
+function fillMissing(target, defaults) {
   // add fields that exist in the seed file but not in the saved content
-  Object.keys(d).forEach((k) => {
-    if (t[k] === undefined) t[k] = clone(d[k]);
+  Object.keys(defaults).forEach((key) => {
+    if (target[key] === undefined) target[key] = clone(defaults[key]);
     else if (
-      t[k] &&
-      d[k] &&
-      typeof t[k] === "object" &&
-      typeof d[k] === "object" &&
-      !Array.isArray(t[k]) &&
-      !Array.isArray(d[k])
+      target[key] &&
+      defaults[key] &&
+      typeof target[key] === "object" &&
+      typeof defaults[key] === "object" &&
+      !Array.isArray(target[key]) &&
+      !Array.isArray(defaults[key])
     )
-      fillMissing(t[k], d[k]);
+      fillMissing(target[key], defaults[key]);
   });
-  return t;
+  return target;
 }
 
 module.exports = { SEED, clone, fillMissing };

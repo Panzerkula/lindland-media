@@ -4,90 +4,97 @@ const express = require("express");
 const fs = require("fs");
 const { getContent } = require("./content");
 const { SITE_URL, SITE_NAME, PATHS } = require("./config");
-const { escHtml, clip, slugsOf, cardsOf } = require("./text");
+const { escapeHtml, shorten, slugsOf, cardsOf } = require("./text");
 
 const INDEX_HTML = fs.readFileSync(PATHS.indexHtml, "utf8");
-const r = express.Router();
+const router = express.Router();
 
 const baseUrl = (req) =>
   (SITE_URL || req.protocol + "://" + req.get("host")).replace(/\/+$/, "");
-const absUrl = (req, u) =>
-  !u
+const absUrl = (req, url) =>
+  !url
     ? ""
-    : /^https?:\/\//i.test(u)
-      ? u
-      : baseUrl(req) + (u.charAt(0) === "/" ? "" : "/") + u;
+    : /^https?:\/\//i.test(url)
+      ? url
+      : baseUrl(req) + (url.charAt(0) === "/" ? "" : "/") + url;
 
-function pageMeta(D, id, slug, cardSlug) {
-  // -> { title, desc, image, status }
-  const brand = D.brand || {},
-    T = D.seo || {}, // wording for search results and link previews (editable in the editor)
+function pageMeta(content, id, slug, card_slug) {
+  // -> { title, description, image, status }
+  const brand = content.brand || {},
+    seo = content.seo || {}, // wording for search results and link previews (editable in the editor)
     name = brand.name || SITE_NAME;
   // Page titles use the same words as the menu.
-  const label = (pageId) =>
-    ((D.nav || []).find((n) => n.id === pageId) || {}).label || pageId;
-  const cats = (D.services && D.services.items) || [],
-    items = (D.portfolio && D.portfolio.items) || [];
+  const label = (page_id) =>
+    ((content.nav || []).find((entry) => entry.id === page_id) || {}).label ||
+    page_id;
+  const categories = (content.services && content.services.items) || [],
+    items = (content.portfolio && content.portfolio.items) || [];
   // Link previews need a photo, so the first banner entry that is not a video.
   const hero =
-    [(D.hero || {}).image]
-      .concat(((D.hero || {}).images || []).map((o) => o && o.image))
-      .find((u) => u && !/\.(mp4|webm)(\?|#|$)|^data:video\//i.test(u)) || "";
+    [(content.hero || {}).image]
+      .concat(
+        ((content.hero || {}).images || []).map(
+          (slide) => slide && slide.image,
+        ),
+      )
+      .find((url) => url && !/\.(mp4|webm)(\?|#|$)|^data:video\//i.test(url)) ||
+    "";
   const logo = brand.logoLight || brand.logoDark || "";
-  const catImage = (it, n) => {
-    const t = String(it.title || "")
+  const catImage = (item, index) => {
+    const title = String(item.title || "")
       .trim()
       .toLowerCase();
-    const c =
-      cats.find(
-        (x) =>
-          String(x.title || "")
+    const category =
+      categories.find(
+        (candidate) =>
+          String(candidate.title || "")
             .trim()
-            .toLowerCase() === t,
-      ) || cats[n];
-    return (c && c.image) || it.image || "";
+            .toLowerCase() === title,
+      ) || categories[index];
+    return (category && category.image) || item.image || "";
   };
   if (id === "404")
     return {
-      title: T.notFoundTitle + " – " + name,
-      desc: (D.ui || {}).notFoundText || "",
+      title: seo.notFoundTitle + " – " + name,
+      description: (content.ui || {}).notFoundText || "",
       image: "",
       status: 404,
     };
   if (id === "portefolje" && slug) {
-    const k = slugsOf(items).indexOf(slug);
-    if (k < 0)
+    const index = slugsOf(items).indexOf(slug);
+    if (index < 0)
       return {
-        title: T.notFoundTitle + " – " + name,
-        desc: "",
+        title: seo.notFoundTitle + " – " + name,
+        description: "",
         image: hero || logo,
         status: 404,
       };
-    const it = items[k];
-    if (cardSlug) {
-      const cards = cardsOf(it),
-        c = cards[slugsOf(cards).indexOf(cardSlug)];
-      return c
+    const item = items[index];
+    if (card_slug) {
+      const cards = cardsOf(item),
+        card = cards[slugsOf(cards).indexOf(card_slug)];
+      return card
         ? {
-            title: (c.title || it.title) + " – " + name,
-            desc: clip(c.body || c.caption, 200),
-            image: (it.cardPages !== "photos" && c.pageImage) || c.image,
+            title: (card.title || item.title) + " – " + name,
+            description: shorten(card.body || card.caption, 200),
+            image:
+              (item.cardPages !== "photos" && card.pageImage) || card.image,
             status: 200,
           }
         : {
-            title: T.notFoundTitle + " – " + name,
-            desc: "",
+            title: seo.notFoundTitle + " – " + name,
+            description: "",
             image: hero || logo,
             status: 404,
           };
     }
     return {
-      title: it.title + " – " + name,
-      desc: clip(it.body || it.text, 200),
+      title: item.title + " – " + name,
+      description: shorten(item.body || item.text, 200),
       image:
-        it.image ||
-        (it.gallery && it.gallery[0] && it.gallery[0].image) ||
-        catImage(it, k) ||
+        item.image ||
+        (item.gallery && item.gallery[0] && item.gallery[0].image) ||
+        catImage(item, index) ||
         hero,
       status: 200,
     };
@@ -95,19 +102,23 @@ function pageMeta(D, id, slug, cardSlug) {
   if (id === "portefolje")
     return {
       title: label("portefolje") + " – " + name,
-      desc: clip(D.portfolio && D.portfolio.intro, 200),
+      description: shorten(content.portfolio && content.portfolio.intro, 200),
       image: catImage(items[0] || {}, 0) || hero,
       status: 200,
     };
   if (id === "kontakt")
     return {
       title: label("kontakt") + " – " + name,
-      desc: clip(
-        T.contactIntro +
+      description: shorten(
+        seo.contactIntro +
           " " +
           name +
-          (D.contact && D.contact.email ? " – " + D.contact.email : "") +
-          (D.contact && D.contact.phone ? ", " + D.contact.phone : ""),
+          (content.contact && content.contact.email
+            ? " – " + content.contact.email
+            : "") +
+          (content.contact && content.contact.phone
+            ? ", " + content.contact.phone
+            : ""),
         200,
       ),
       image: hero || logo,
@@ -115,58 +126,65 @@ function pageMeta(D, id, slug, cardSlug) {
     };
   return {
     title: name + (brand.tagline ? " – " + brand.tagline : ""),
-    desc: clip((D.hero && D.hero.text) || "", 200),
+    description: shorten((content.hero && content.hero.text) || "", 200),
     image: hero || logo,
     status: 200,
   };
 }
 
 function iconTags(req, brand) {
-  const L = (brand && brand.faviconLight) || "",
-    Dk = (brand && brand.faviconDark) || "";
-  const tag = (u, media) =>
+  const light_icon = (brand && brand.faviconLight) || "",
+    dark_icon = (brand && brand.faviconDark) || "";
+  const tag = (url, media) =>
     '<link rel="icon" href="' +
-    escHtml(absUrl(req, u)) +
+    escapeHtml(absUrl(req, url)) +
     '"' +
     (media ? ' media="(prefers-color-scheme: dark)"' : "") +
     ">";
-  if (L && Dk) return [tag(L), tag(Dk, true)];
-  return L || Dk ? [tag(L || Dk)] : [];
+  if (light_icon && dark_icon) return [tag(light_icon), tag(dark_icon, true)];
+  return light_icon || dark_icon ? [tag(light_icon || dark_icon)] : [];
 }
 
-async function sendPage(req, res, next, id, slug, cardSlug) {
+async function sendPage(req, res, next, id, slug, card_slug) {
   try {
-    const D = await getContent(),
-      m = pageMeta(D, id, slug, cardSlug);
+    const content = await getContent(),
+      meta = pageMeta(content, id, slug, card_slug);
     const url =
       baseUrl(req) +
       (id === "hjem"
         ? "/"
         : "/" +
-          [id, slug, cardSlug]
+          [id, slug, card_slug]
             .filter(Boolean)
             .map(encodeURIComponent)
             .join("/"));
-    const img = absUrl(req, m.image);
+    const image_url = absUrl(req, meta.image);
     const tags = [
-      ...iconTags(req, D.brand),
-      m.desc && '<meta name="description" content="' + escHtml(m.desc) + '">',
-      m.status === 200 && '<link rel="canonical" href="' + escHtml(url) + '">',
+      ...iconTags(req, content.brand),
+      meta.description &&
+        '<meta name="description" content="' +
+          escapeHtml(meta.description) +
+          '">',
+      meta.status === 200 &&
+        '<link rel="canonical" href="' + escapeHtml(url) + '">',
       '<meta property="og:type" content="website">',
       '<meta property="og:locale" content="' +
-        escHtml((D.seo || {}).locale) +
+        escapeHtml((content.seo || {}).locale) +
         '">',
       '<meta property="og:site_name" content="' +
-        escHtml((D.brand && D.brand.name) || "") +
+        escapeHtml((content.brand && content.brand.name) || "") +
         '">',
-      '<meta property="og:title" content="' + escHtml(m.title) + '">',
-      m.desc &&
-        '<meta property="og:description" content="' + escHtml(m.desc) + '">',
-      m.status === 200 &&
-        '<meta property="og:url" content="' + escHtml(url) + '">',
-      img && '<meta property="og:image" content="' + escHtml(img) + '">',
+      '<meta property="og:title" content="' + escapeHtml(meta.title) + '">',
+      meta.description &&
+        '<meta property="og:description" content="' +
+          escapeHtml(meta.description) +
+          '">',
+      meta.status === 200 &&
+        '<meta property="og:url" content="' + escapeHtml(url) + '">',
+      image_url &&
+        '<meta property="og:image" content="' + escapeHtml(image_url) + '">',
       '<meta name="twitter:card" content="' +
-        (img ? "summary_large_image" : "summary") +
+        (image_url ? "summary_large_image" : "summary") +
         '">',
     ]
       .filter(Boolean)
@@ -174,73 +192,75 @@ async function sendPage(req, res, next, id, slug, cardSlug) {
     const html = INDEX_HTML.replace(/<link\s[^>]*\brel="icon"[^>]*>\s*/g, "") // the file ships with default icons; the saved ones replace them
       .replace(
         /<title>[\s\S]*?<\/title>/,
-        () => "<title>" + escHtml(m.title) + "</title>",
+        () => "<title>" + escapeHtml(meta.title) + "</title>",
       )
       .replace("</head>", () => tags + "\n</head>")
       .replace(
         '<main id="app"></main>',
         () =>
           '<main id="app"><noscript><h1>' +
-          escHtml(m.title) +
+          escapeHtml(meta.title) +
           "</h1><p>" +
-          escHtml(m.desc) +
+          escapeHtml(meta.description) +
           "</p></noscript></main>",
       );
     res
-      .status(m.status)
+      .status(meta.status)
       .set({
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-cache",
       })
       .send(html);
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 }
-r.get("/", (req, res, next) => sendPage(req, res, next, "hjem"));
-r.get("/portefolje", (req, res, next) =>
+router.get("/", (req, res, next) => sendPage(req, res, next, "hjem"));
+router.get("/portefolje", (req, res, next) =>
   sendPage(req, res, next, "portefolje"),
 );
 // A project with an external address has no page of its own: send visitors there.
-const externalUrl = (it) =>
-  /^https?:\/\//i.test(String((it && it.externalUrl) || "").trim())
-    ? it.externalUrl.trim()
+const externalUrl = (item) =>
+  /^https?:\/\//i.test(String((item && item.externalUrl) || "").trim())
+    ? item.externalUrl.trim()
     : "";
-r.get("/portefolje/:slug", async (req, res, next) => {
+router.get("/portefolje/:slug", async (req, res, next) => {
   try {
     const items = ((await getContent()).portfolio || {}).items || [];
-    const to = externalUrl(items[slugsOf(items).indexOf(req.params.slug)]);
-    if (to) return res.redirect(302, to);
+    const target = externalUrl(items[slugsOf(items).indexOf(req.params.slug)]);
+    if (target) return res.redirect(302, target);
     sendPage(req, res, next, "portefolje", req.params.slug);
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
 // A card on a project page (photo style "Cards") has its own page.
-r.get("/portefolje/:slug/:card", async (req, res, next) => {
+router.get("/portefolje/:slug/:card", async (req, res, next) => {
   try {
     const items = ((await getContent()).portfolio || {}).items || [];
-    const to = externalUrl(items[slugsOf(items).indexOf(req.params.slug)]);
-    if (to) return res.redirect(302, to);
+    const target = externalUrl(items[slugsOf(items).indexOf(req.params.slug)]);
+    if (target) return res.redirect(302, target);
     sendPage(req, res, next, "portefolje", req.params.slug, req.params.card);
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
-r.get("/kontakt", (req, res, next) => sendPage(req, res, next, "kontakt"));
-r.get(["/hjem", "/blogg", "/index.html"], (req, res) => res.redirect(301, "/"));
+router.get("/kontakt", (req, res, next) => sendPage(req, res, next, "kontakt"));
+router.get(["/hjem", "/blogg", "/index.html"], (req, res) =>
+  res.redirect(301, "/"),
+);
 
-r.get("/favicon.ico", async (req, res, next) => {
+router.get("/favicon.ico", async (req, res, next) => {
   try {
-    const b = (await getContent()).brand || {},
-      u = b.faviconLight || b.faviconDark;
-    u ? res.redirect(302, u) : res.sendStatus(404);
-  } catch (e) {
-    next(e);
+    const brand = (await getContent()).brand || {},
+      icon = brand.faviconLight || brand.faviconDark;
+    icon ? res.redirect(302, icon) : res.sendStatus(404);
+  } catch (error) {
+    next(error);
   }
 });
 
-r.get("/robots.txt", (req, res) =>
+router.get("/robots.txt", (req, res) =>
   res
     .type("text/plain")
     .send(
@@ -249,21 +269,21 @@ r.get("/robots.txt", (req, res) =>
         "/sitemap.xml\n",
     ),
 );
-r.get("/sitemap.xml", async (req, res, next) => {
+router.get("/sitemap.xml", async (req, res, next) => {
   try {
-    const D = await getContent(),
-      b = baseUrl(req);
-    const items = (D.portfolio && D.portfolio.items) || [];
+    const content = await getContent(),
+      base = baseUrl(req);
+    const items = (content.portfolio && content.portfolio.items) || [];
     const urls = [
       "/",
       "/portefolje",
-      ...slugsOf(items).flatMap((s, k) =>
-        externalUrl(items[k])
+      ...slugsOf(items).flatMap((slug, index) =>
+        externalUrl(items[index])
           ? []
           : [
-              "/portefolje/" + s,
-              ...slugsOf(cardsOf(items[k])).map(
-                (c) => "/portefolje/" + s + "/" + c,
+              "/portefolje/" + slug,
+              ...slugsOf(cardsOf(items[index])).map(
+                (card_slug) => "/portefolje/" + slug + "/" + card_slug,
               ),
             ],
       ),
@@ -274,12 +294,15 @@ r.get("/sitemap.xml", async (req, res, next) => {
       .send(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           urls
-            .map((u) => "  <url><loc>" + escHtml(b + u) + "</loc></url>")
+            .map(
+              (path) =>
+                "  <url><loc>" + escapeHtml(base + path) + "</loc></url>",
+            )
             .join("\n") +
           "\n</urlset>\n",
       );
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
 
@@ -293,4 +316,4 @@ const notFound = (req, res, next) => {
   sendPage(req, res, next, "404");
 };
 
-module.exports = { pages: r, notFound };
+module.exports = { pages: router, notFound };

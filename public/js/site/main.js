@@ -14,22 +14,25 @@ function start() {
 }
 
 // Live preview: the editor (admin.html) sends draft content to this page.
-window.addEventListener("message", function (e) {
-  if (e.origin !== location.origin) return; // never take content from other websites
-  var m = e.data;
-  if (m && m.type === "site-preview" && m.data) {
-    var y = window.scrollY;
-    if (typeof m.path === "string" && m.path !== location.pathname) {
+window.addEventListener("message", function (event) {
+  if (event.origin !== location.origin) return; // never take content from other websites
+  var message = event.data;
+  if (message && message.type === "site-preview" && message.data) {
+    var scroll_position = window.scrollY;
+    if (
+      typeof message.path === "string" &&
+      message.path !== location.pathname
+    ) {
       // the editor moved to something on another page (replaceState: the editor's back button must not step through these)
       try {
-        history.replaceState(null, "", m.path);
-        y = 0;
-      } catch (x) {}
+        history.replaceState(null, "", message.path);
+        scroll_position = 0;
+      } catch (error) {}
     }
-    setData(m.data);
+    setData(message.data);
     renderShell();
     route(true);
-    window.scrollTo(0, y);
+    window.scrollTo(0, scroll_position);
   }
 });
 
@@ -38,10 +41,12 @@ window.addEventListener("message", function (e) {
 if (window.SITE_DATA) start();
 else
   fetch("/api/content", { cache: "no-store" })
-    .then(function (r) {
-      return r.ok ? r.json() : Promise.reject(new Error("No content"));
+    .then(function (response) {
+      return response.ok
+        ? response.json()
+        : Promise.reject(new Error("No content"));
     })
-    .then(function (j) {
-      setData(j);
+    .then(function (content) {
+      setData(content);
       start();
     });

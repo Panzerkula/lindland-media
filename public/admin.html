@@ -15,15 +15,15 @@
     <script>
       // Light or dark mode, set before anything is drawn (see js/editor/theme.js).
       (function () {
-        var t = null;
+        var theme = null;
         try {
-          t = localStorage.getItem("site-editor-theme");
-        } catch (e) {}
-        if (t !== "dark" && t !== "light")
-          t = matchMedia("(prefers-color-scheme: dark)").matches
+          theme = localStorage.getItem("site-editor-theme");
+        } catch (error) {}
+        if (theme !== "dark" && theme !== "light")
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"
             : "light";
-        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>
     <link rel="stylesheet" href="css/admin.css" />

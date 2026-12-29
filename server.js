@@ -43,7 +43,7 @@ createTables()
   .then(seedContent)
   .then(dummyHash)
   .then(() => app.listen(PORT, () => console.log("Listening on " + PORT)))
-  .catch((e) => {
-    console.error("Startup failed:", e);
+  .catch((error) => {
+    console.error("Startup failed:", error);
     process.exit(1);
   });

@@ -1,82 +1,93 @@
 // The inbox: messages from the contact form.
-import { $, el, btn } from "./util.js";
-import { ONLINE } from "./state.js";
-import { api } from "./api.js";
+import { byId, createElement, createButton } from "./util.js";
+import { is_online } from "./state.js";
+import { callApi } from "./api.js";
 
 // ---- inbox (messages from the contact form) ----
-export function msgCount() {
-  if (!ONLINE) return;
-  api("GET", "/api/messages")
-    .then(function (j) {
-      $("msgbtn").textContent =
-        "Messages" + (j.unread ? " (" + j.unread + ")" : "");
+export function updateMessageCount() {
+  if (!is_online) return;
+  callApi("GET", "/api/messages")
+    .then(function (inbox) {
+      byId("msgbtn").textContent =
+        "Messages" + (inbox.unread ? " (" + inbox.unread + ")" : "");
     })
     .catch(function () {});
 }
 export function openMessages() {
-  var box = $("msgbox");
-  $("msg").hidden = false;
+  var box = byId("msgbox");
+  byId("msg").hidden = false;
   function load() {
-    api("GET", "/api/messages")
-      .then(function (j) {
+    callApi("GET", "/api/messages")
+      .then(function (inbox) {
         box.innerHTML = "";
-        $("msgbtn").textContent =
-          "Messages" + (j.unread ? " (" + j.unread + ")" : "");
-        if (!j.messages.length) {
-          box.appendChild(el("div", "hint", "No messages yet."));
+        byId("msgbtn").textContent =
+          "Messages" + (inbox.unread ? " (" + inbox.unread + ")" : "");
+        if (!inbox.messages.length) {
+          box.appendChild(createElement("div", "hint", "No messages yet."));
           return;
         }
-        j.messages.forEach(function (m) {
-          var c = el("div", "item" + (m.is_read ? "" : " unread"));
-          c.appendChild(el("b", 0, m.name));
-          c.appendChild(
-            el(
+        inbox.messages.forEach(function (message) {
+          var message_box = createElement(
+            "div",
+            "item" + (message.is_read ? "" : " unread"),
+          );
+          message_box.appendChild(createElement("b", 0, message.name));
+          message_box.appendChild(
+            createElement(
               "div",
               "mmeta",
-              m.email +
+              message.email +
                 " \u00b7 " +
-                new Date(m.created_at).toLocaleString("nb-NO"),
+                new Date(message.created_at).toLocaleString("nb-NO"),
             ),
           );
-          c.appendChild(el("div", "mbody", m.message));
-          var act = el("div", "mact");
-          var reply = el("a", "btn g s", "Reply");
-          reply.href =
+          message_box.appendChild(
+            createElement("div", "mbody", message.message),
+          );
+          var actions = createElement("div", "mact");
+          var reply_link = createElement("a", "btn g s", "Reply");
+          reply_link.href =
             "mailto:" +
-            m.email +
+            message.email +
             "?subject=" +
             encodeURIComponent("Re: Henvendelse via lindlandmedia.no");
-          act.appendChild(reply);
-          act.appendChild(
-            btn(m.is_read ? "Mark unread" : "Mark read", "g s", function () {
-              api("PUT", "/api/messages/" + m.id, { read: !m.is_read })
-                .then(load)
-                .catch(function (e) {
-                  alert(e.message);
-                });
-            }),
-          );
-          act.appendChild(
-            btn("Delete", "g s", function () {
-              if (confirm("Delete this message?"))
-                api("DELETE", "/api/messages/" + m.id)
+          actions.appendChild(reply_link);
+          actions.appendChild(
+            createButton(
+              message.is_read ? "Mark unread" : "Mark read",
+              "g s",
+              function () {
+                callApi("PUT", "/api/messages/" + message.id, {
+                  read: !message.is_read,
+                })
                   .then(load)
-                  .catch(function (e) {
-                    alert(e.message);
+                  .catch(function (error) {
+                    alert(error.message);
+                  });
+              },
+            ),
+          );
+          actions.appendChild(
+            createButton("Delete", "g s", function () {
+              if (confirm("Delete this message?"))
+                callApi("DELETE", "/api/messages/" + message.id)
+                  .then(load)
+                  .catch(function (error) {
+                    alert(error.message);
                   });
             }),
           );
-          c.appendChild(act);
-          box.appendChild(c);
+          message_box.appendChild(actions);
+          box.appendChild(message_box);
         });
       })
-      .catch(function (e) {
-        box.textContent = e.message;
+      .catch(function (error) {
+        box.textContent = error.message;
       });
   }
   load();
 }
-$("msgbtn").onclick = openMessages;
-$("mc").onclick = function () {
-  $("msg").hidden = true;
+byId("msgbtn").onclick = openMessages;
+byId("mc").onclick = function () {
+  byId("msg").hidden = true;
 };

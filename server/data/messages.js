@@ -9,11 +9,11 @@ async function addMessage(name, email, message) {
 }
 // The newest messages, at most max.
 async function listMessages(max) {
-  const r = await pool.query(
+  const result = await pool.query(
     "select id, name, email, message, created_at, is_read from site_messages order by created_at desc limit $1",
     [max],
   );
-  return r.rows;
+  return result.rows;
 }
 async function setRead(id, read) {
   await pool.query("update site_messages set is_read = $1 where id = $2", [

@@ -4,20 +4,20 @@ const messages = require("../data/messages");
 const { LIMITS } = require("../config");
 const { requireAuth } = require("../auth");
 
-const r = express.Router();
+const router = express.Router();
 
-r.get("/api/messages", requireAuth, async (req, res, next) => {
+router.get("/api/messages", requireAuth, async (req, res, next) => {
   try {
     const list = await messages.listMessages(LIMITS.listSize);
     res.set("Cache-Control", "no-store").json({
-      unread: list.filter((m) => !m.is_read).length,
+      unread: list.filter((message) => !message.is_read).length,
       messages: list,
     });
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
-r.put(
+router.put(
   "/api/messages/:id",
   requireAuth,
   express.json({ limit: LIMITS.body.small }),
@@ -26,20 +26,20 @@ r.put(
       if (!/^\d+$/.test(req.params.id)) return res.sendStatus(404);
       await messages.setRead(req.params.id, !!(req.body && req.body.read));
       res.json({ ok: true });
-    } catch (e) {
-      next(e);
+    } catch (error) {
+      next(error);
     }
   },
 );
 
-r.delete("/api/messages/:id", requireAuth, async (req, res, next) => {
+router.delete("/api/messages/:id", requireAuth, async (req, res, next) => {
   try {
     if (!/^\d+$/.test(req.params.id)) return res.sendStatus(404);
     await messages.deleteMessage(req.params.id);
     res.json({ ok: true });
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 });
 
-module.exports = r;
+module.exports = router;

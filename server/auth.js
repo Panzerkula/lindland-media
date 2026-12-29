@@ -3,48 +3,53 @@ const crypto = require("crypto");
 const { findUserById } = require("./data/users");
 const { SECRET, LIMITS } = require("./config");
 
-const sha = (s) => crypto.createHash("sha256").update(s).digest();
-const sign = (v) => crypto.createHmac("sha256", SECRET).update(v).digest("hex");
-const safeEq = (a, b) => {
-  const x = Buffer.from(a),
-    y = Buffer.from(b);
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
+const sha256 = (text) => crypto.createHash("sha256").update(text).digest();
+const sign = (value) =>
+  crypto.createHmac("sha256", SECRET).update(value).digest("hex");
+const safeEqual = (first, second) => {
+  const first_buffer = Buffer.from(first),
+    second_buffer = Buffer.from(second);
+  return (
+    first_buffer.length === second_buffer.length &&
+    crypto.timingSafeEqual(first_buffer, second_buffer)
+  );
 };
 
-function makeToken(uid, ver) {
-  const exp = Date.now() + LIMITS.sessionDays * 864e5,
-    body = exp + "." + uid + "." + ver;
+function makeToken(user_id, version) {
+  const expires = Date.now() + LIMITS.sessionDays * 864e5,
+    body = expires + "." + user_id + "." + version;
   return body + "." + sign(body);
 }
-function readToken(t) {
-  // -> { uid, ver } or null
-  if (!t) return null;
-  const p = t.split(".");
-  if (p.length !== 4 || !(+p[0] > Date.now())) return null;
-  return safeEq(sign(p[0] + "." + p[1] + "." + p[2]), p[3])
-    ? { uid: p[1], ver: p[2] }
+function readToken(token) {
+  // -> { userId, version } or null
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 4 || !(+parts[0] > Date.now())) return null;
+  return safeEqual(sign(parts[0] + "." + parts[1] + "." + parts[2]), parts[3])
+    ? { userId: parts[1], version: parts[2] }
     : null;
 }
 function getCookie(req) {
-  const m = (req.headers.cookie || "").match(/(?:^|;\s*)sid=([^;]+)/);
-  return m && m[1];
+  const match = (req.headers.cookie || "").match(/(?:^|;\s*)sid=([^;]+)/);
+  return match && match[1];
 }
-const verOf = (hash) =>
+const passwordVersion = (hash) =>
   crypto.createHash("sha256").update(hash).digest("hex").slice(0, 10);
 async function currentUser(req) {
   // -> { id, name, role } or null
-  const t = readToken(getCookie(req));
-  if (!t) return null;
-  if (t.uid === "0") return { id: 0, name: "admin", role: "owner", env: true };
-  if (!/^\d+$/.test(t.uid)) return null;
-  const u = await findUserById(t.uid);
-  if (!u || verOf(u.pass_hash) !== t.ver) return null; // deleted user or changed password
-  return { id: u.id, name: u.username, role: u.role };
+  const token = readToken(getCookie(req));
+  if (!token) return null;
+  if (token.userId === "0")
+    return { id: 0, name: "admin", role: "owner", env: true };
+  if (!/^\d+$/.test(token.userId)) return null;
+  const user = await findUserById(token.userId);
+  if (!user || passwordVersion(user.pass_hash) !== token.version) return null; // deleted user or changed password
+  return { id: user.id, name: user.username, role: user.role };
 }
 const requireAuth = (req, res, next) =>
-  currentUser(req).then((u) => {
-    if (!u) return res.status(401).json({ error: "Not logged in" });
-    req.user = u;
+  currentUser(req).then((user) => {
+    if (!user) return res.status(401).json({ error: "Not logged in" });
+    req.user = user;
     next();
   }, next);
 const requireOwner = (req, res, next) =>
@@ -54,70 +59,75 @@ const requireOwner = (req, res, next) =>
       : res.status(403).json({ error: "Only owners can do this" }),
   );
 
-const scrypt = (pw, salt) =>
-  new Promise((ok, no) =>
-    crypto.scrypt(pw, salt, 64, (e, k) => (e ? no(e) : ok(k))),
+const scrypt = (password, salt) =>
+  new Promise((resolve, reject) =>
+    crypto.scrypt(password, salt, 64, (error, key) =>
+      error ? reject(error) : resolve(key),
+    ),
   );
-async function hashPw(pw) {
+async function hashPassword(password) {
   const salt = crypto.randomBytes(16);
   return (
     "scrypt$" +
     salt.toString("hex") +
     "$" +
-    (await scrypt(pw, salt)).toString("hex")
+    (await scrypt(password, salt)).toString("hex")
   );
 }
-async function checkPw(pw, stored) {
+async function checkPassword(password, stored) {
   const [, salt, hash] = String(stored).split("$");
-  return safeEq(
-    (await scrypt(pw, Buffer.from(salt || "", "hex"))).toString("hex"),
+  return safeEqual(
+    (await scrypt(password, Buffer.from(salt || "", "hex"))).toString("hex"),
     hash || "",
   );
 }
 const USERNAME = /^[a-z0-9._-]{3,32}$/;
-const pwProblem = (pw) =>
-  typeof pw !== "string" || pw.length < LIMITS.password.min
+const passwordProblem = (password) =>
+  typeof password !== "string" || password.length < LIMITS.password.min
     ? "Password must be at least " + LIMITS.password.min + " characters"
-    : pw.length > LIMITS.password.max
+    : password.length > LIMITS.password.max
       ? "Password is too long"
       : "";
 
-const attempts = new Map(); // ip -> {n, t}
-function tooMany(ip) {
+const login_attempts = new Map(); // ip -> {n, t}
+function tooManyAttempts(ip) {
   const now = Date.now(),
-    a = attempts.get(ip);
-  if (!a || now - a.t > LIMITS.login.windowMs) {
-    attempts.set(ip, { n: 0, t: now });
+    entry = login_attempts.get(ip);
+  if (!entry || now - entry.since > LIMITS.login.windowMs) {
+    login_attempts.set(ip, { count: 0, since: now });
     return false;
   }
-  return a.n >= LIMITS.login.attempts;
+  return entry.count >= LIMITS.login.attempts;
 }
 
-// The login cookie for a user (uid 0 = the ADMIN_PASSWORD login).
-const cookieFor = (req, uid, ver) =>
-  `sid=${makeToken(uid, ver)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${LIMITS.sessionDays * 86400}${req.secure ? "; Secure" : ""}`;
-const clearCookie = "sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0";
+// The login cookie for a user (user id 0 = the ADMIN_PASSWORD login).
+const loginCookie = (req, user_id, version) =>
+  `sid=${makeToken(user_id, version)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${LIMITS.sessionDays * 86400}${req.secure ? "; Secure" : ""}`;
+const clear_cookie = "sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0";
 
 // Used to spend the same time on an unknown username as on a wrong password.
-let dummy;
+let cached_dummy_hash;
 const dummyHash = async () =>
-  dummy || (dummy = await hashPw(crypto.randomBytes(8).toString("hex")));
+  cached_dummy_hash ||
+  (cached_dummy_hash = await hashPassword(
+    crypto.randomBytes(8).toString("hex"),
+  ));
 
 module.exports = {
-  sha,
+  sha256,
   sign,
-  safeEq,
-  verOf,
+  safeEqual,
+  passwordVersion,
   currentUser,
   requireAuth,
   requireOwner,
-  hashPw,
-  checkPw,
+  hashPassword,
+  checkPassword,
   dummyHash,
   USERNAME,
-  pwProblem,
-  attempts,
-  tooMany,
-  cookieFor,
-  clearCookie,
+  passwordProblem,
+  login_attempts,
+  tooManyAttempts,
+  loginCookie,
+  clear_cookie,
 };

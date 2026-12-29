@@ -1,37 +1,37 @@
 // The login box.
-import { $ } from "./util.js";
-import { data } from "./state.js";
-import { whoami } from "./accounts.js";
+import { byId } from "./util.js";
+import { edited_content } from "./state.js";
+import { refreshUser } from "./accounts.js";
 import { loadOnline } from "./session.js";
 
 // ---- login ----
 export function showLogin() {
-  $("login").hidden = false;
-  ($("un").value ? $("pw") : $("un")).focus();
+  byId("login").hidden = false;
+  (byId("un").value ? byId("pw") : byId("un")).focus();
 }
-$("lf").onsubmit = function (e) {
-  e.preventDefault();
+byId("lf").onsubmit = function (event) {
+  event.preventDefault();
   fetch("/api/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      username: $("un").value,
-      password: $("pw").value,
+      username: byId("un").value,
+      password: byId("pw").value,
     }),
   })
-    .then(function (r) {
-      return r.json().then(function (j) {
-        if (!r.ok) throw new Error(j.error);
+    .then(function (response) {
+      return response.json().then(function (result) {
+        if (!response.ok) throw new Error(result.error);
       });
     })
     .then(function () {
-      $("login").hidden = true;
-      $("pw").value = "";
-      $("le").textContent = "";
-      whoami();
-      if (!data) loadOnline();
+      byId("login").hidden = true;
+      byId("pw").value = "";
+      byId("le").textContent = "";
+      refreshUser();
+      if (!edited_content) loadOnline();
     })
     .catch(function (err) {
-      $("le").textContent = err.message || "Login failed";
+      byId("le").textContent = err.message || "Login failed";
     });
 };

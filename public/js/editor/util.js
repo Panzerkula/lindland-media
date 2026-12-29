@@ -1,51 +1,51 @@
 // Small helpers used all over the editor.
 
-export var $ = function (id) {
+export var byId = function (id) {
   return document.getElementById(id);
 };
-export var clone = function (o) {
-  return JSON.parse(JSON.stringify(o));
+export var clone = function (object) {
+  return JSON.parse(JSON.stringify(object));
 };
-export function el(tag, cls, text) {
-  var e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
+export function createElement(tag, class_name, text) {
+  var element = document.createElement(tag);
+  if (class_name) element.className = class_name;
+  if (text != null) element.textContent = text;
+  return element;
 }
-export function btn(label, cls, fn) {
-  var b = el("button", cls, label);
-  b.type = "button";
-  b.onclick = fn;
-  return b;
+export function createButton(label, class_name, onClick) {
+  var button = createElement("button", class_name, label);
+  button.type = "button";
+  button.onclick = onClick;
+  return button;
 }
-export function cap(s) {
+export function labelFromName(name) {
   return (
-    s.charAt(0).toUpperCase() +
-    s
+    name.charAt(0).toUpperCase() +
+    name
       .slice(1)
       .replace(/([A-Z])/g, " $1")
       .toLowerCase()
   );
 }
 
-export function fillMissing(t, d) {
+export function fillMissing(target, defaults) {
   // add fields that are new in data.js but not yet in the saved content
-  Object.keys(d).forEach(function (k) {
-    if (t[k] === undefined) t[k] = clone(d[k]);
+  Object.keys(defaults).forEach(function (key) {
+    if (target[key] === undefined) target[key] = clone(defaults[key]);
     else if (
-      t[k] &&
-      d[k] &&
-      typeof t[k] === "object" &&
-      typeof d[k] === "object" &&
-      !Array.isArray(t[k]) &&
-      !Array.isArray(d[k])
+      target[key] &&
+      defaults[key] &&
+      typeof target[key] === "object" &&
+      typeof defaults[key] === "object" &&
+      !Array.isArray(target[key]) &&
+      !Array.isArray(defaults[key])
     )
-      fillMissing(t[k], d[k]);
+      fillMissing(target[key], defaults[key]);
   });
-  return t;
+  return target;
 }
 
 // Is this address a video (an uploaded MP4/WebM, or an embedded one)?
-export function isVideo(u) {
-  return /\.(mp4|webm)(\?|#|$)|^data:video\//i.test(String(u || ""));
+export function isVideo(url) {
+  return /\.(mp4|webm)(\?|#|$)|^data:video\//i.test(String(url || ""));
 }

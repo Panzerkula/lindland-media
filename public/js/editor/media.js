@@ -1,7 +1,7 @@
 // Image upload (shrunk in the browser first) and the media library.
-import { $, el, btn } from "./util.js";
+import { byId, createElement, createButton } from "./util.js";
 import { IMAGE, VIDEO } from "./schema.js";
-import { ONLINE, ORIGINAL, data } from "./state.js";
+import { is_online, saved_content, edited_content } from "./state.js";
 import { status } from "./preview.js";
 import { showLogin } from "./login.js";
 
@@ -13,11 +13,11 @@ export function resizeToBlob(file) {
       img = new Image();
     img.onload = function () {
       var max = IMAGE.maxPx,
-        s = Math.min(1, max / Math.max(img.width, img.height));
-      var c = el("canvas");
-      c.width = Math.round(img.width * s);
-      c.height = Math.round(img.height * s);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        scale = Math.min(1, max / Math.max(img.width, img.height));
+      var canvas = createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       // JPEG has no transparency (it turns black), so formats that can have it keep it.
       var type =
@@ -26,9 +26,9 @@ export function resizeToBlob(file) {
           "image/webp": "image/webp",
           "image/svg+xml": "image/png",
         }[file.type] || "image/jpeg";
-      c.toBlob(
-        function (b) {
-          b ? resolve(b) : reject();
+      canvas.toBlob(
+        function (blob) {
+          blob ? resolve(blob) : reject();
         },
         type,
         IMAGE.quality,
@@ -38,24 +38,24 @@ export function resizeToBlob(file) {
     img.src = url;
   });
 }
-export function blobToDataURL(b) {
-  return new Promise(function (res) {
-    var r = new FileReader();
-    r.onload = function () {
-      res(r.result);
+export function blobToDataURL(blob) {
+  return new Promise(function (resolve) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      resolve(reader.result);
     };
-    r.readAsDataURL(b);
+    reader.readAsDataURL(blob);
   });
 }
-export function uploadFile(file, allowVideo) {
+export function uploadFile(file, allow_video) {
   // -> Promise<url>
   var video = /^video\//.test(file.type);
   if (video) {
-    if (!allowVideo)
+    if (!allow_video)
       return Promise.reject(
         new Error("Videos can only be used in the front-page banner."),
       );
-    if (!ONLINE)
+    if (!is_online)
       return Promise.reject(
         new Error("Videos can only be uploaded in the online editor."),
       );
@@ -74,56 +74,62 @@ export function uploadFile(file, allowVideo) {
   }
   return (video ? Promise.resolve(file) : resizeToBlob(file)).then(
     function (blob) {
-      if (!ONLINE) return blobToDataURL(blob);
+      if (!is_online) return blobToDataURL(blob);
       return fetch("/api/media", {
         method: "POST",
         headers: { "Content-Type": blob.type },
         body: blob,
-      }).then(function (r) {
-        if (r.status === 401) {
+      }).then(function (response) {
+        if (response.status === 401) {
           showLogin();
           throw new Error("login");
         }
-        return r.json().then(function (j) {
-          if (!r.ok) throw new Error(j.error || "Upload failed");
-          return j.url;
+        return response.json().then(function (result) {
+          if (!response.ok) throw new Error(result.error || "Upload failed");
+          return result.url;
         });
       });
     },
   );
 }
-export function pickAndUpload(onUrl, allowVideo) {
-  var f = el("input");
-  f.type = "file";
-  f.accept = allowVideo ? "image/*," + VIDEO.types.join(",") : "image/*";
-  f.onchange = function () {
-    if (!f.files[0]) return;
+export function pickAndUpload(onUrl, allow_video) {
+  var file_input = createElement("input");
+  file_input.type = "file";
+  file_input.accept = allow_video
+    ? "image/*," + VIDEO.types.join(",")
+    : "image/*";
+  file_input.onchange = function () {
+    if (!file_input.files[0]) return;
     status(
-      /^video\//.test(f.files[0].type) ? "Uploading video…" : "Uploading…",
+      /^video\//.test(file_input.files[0].type)
+        ? "Uploading video…"
+        : "Uploading…",
     );
-    uploadFile(f.files[0], allowVideo)
+    uploadFile(file_input.files[0], allow_video)
       .then(onUrl)
-      .catch(function (e) {
-        if (e.message !== "login") alert(e.message || "Upload failed");
+      .catch(function (error) {
+        if (error.message !== "login") alert(error.message || "Upload failed");
         status();
       });
   };
-  f.click();
+  file_input.click();
 }
 
 // Choose several photos at once. They are uploaded one after the other; onUrl is called for each.
 export function pickSeveral(onUrl) {
-  var f = el("input");
-  f.type = "file";
-  f.accept = "image/*";
-  f.multiple = true;
-  f.onchange = function () {
-    var files = Array.prototype.slice.call(f.files),
+  var file_input = createElement("input");
+  file_input.type = "file";
+  file_input.accept = "image/*";
+  file_input.multiple = true;
+  file_input.onchange = function () {
+    var files = Array.prototype.slice.call(file_input.files),
       failed = [];
     files
-      .reduce(function (before, file, i) {
+      .reduce(function (before, file, index) {
         return before.then(function () {
-          status("Uploading photo " + (i + 1) + " of " + files.length + "…");
+          status(
+            "Uploading photo " + (index + 1) + " of " + files.length + "…",
+          );
           return uploadFile(file).then(onUrl, function () {
             failed.push(file.name);
           });
@@ -135,129 +141,131 @@ export function pickSeveral(onUrl) {
           alert("These could not be uploaded: " + failed.join(", "));
       });
   };
-  f.click();
+  file_input.click();
 }
 
 // ---- media library (online only) ----
-var libTarget = null,
-  libVideo = false;
+var onLibraryPick = null,
+  library_allows_video = false;
 // where = what the picture is for, shown at the top ("Webutvikling › Photo 2 › Image").
-export function openLibrary(onPick, allowVideo, where) {
-  $("libt").textContent = where ? "Choose for: " + where : "Media library";
-  libTarget = onPick || null;
-  libVideo = !!allowVideo;
-  $("lib").hidden = false;
+export function openLibrary(onPick, allow_video, where) {
+  byId("libt").textContent = where ? "Choose for: " + where : "Media library";
+  onLibraryPick = onPick || null;
+  library_allows_video = !!allow_video;
+  byId("lib").hidden = false;
   refreshLibrary();
 }
 // All content that may use a file, as text: what is on the site now (someone else may have saved since this
 // page was opened), what was there when it was opened, and the unsaved changes here. -> Promise<string>
 function contentText() {
-  var here = JSON.stringify([ORIGINAL, data]);
+  var local_content = JSON.stringify([saved_content, edited_content]);
   return fetch("/api/content", { cache: "no-store" })
-    .then(function (r) {
-      return r.ok ? r.text() : "";
+    .then(function (response) {
+      return response.ok ? response.text() : "";
     })
     .then(
-      function (t) {
-        return here + t;
+      function (text) {
+        return local_content + text;
       },
       function () {
-        return here;
+        return local_content;
       },
     );
 }
 export function refreshLibrary() {
-  var g = $("lg"),
+  var grid = byId("lg"),
     content = "";
-  g.innerHTML = "";
+  grid.innerHTML = "";
   contentText()
-    .then(function (t) {
-      content = t;
+    .then(function (text) {
+      content = text;
       return fetch("/api/media", { cache: "no-store" });
     })
-    .then(function (r) {
-      if (r.status === 401) {
+    .then(function (response) {
+      if (response.status === 401) {
         showLogin();
         throw 0;
       }
-      return r.json();
+      return response.json();
     })
     .then(function (list) {
       if (!list.length)
-        g.appendChild(el("div", "hint", "No images yet. Click Upload."));
-      list.forEach(function (m) {
-        var vid = /^video\//.test(m.mime),
-          used = content.indexOf("/media/" + m.id) >= 0;
+        grid.appendChild(
+          createElement("div", "hint", "No images yet. Click Upload."),
+        );
+      list.forEach(function (file) {
+        var is_video_file = /^video\//.test(file.mime),
+          is_used = content.indexOf("/media/" + file.id) >= 0;
         // Picking for a photo field: videos are hidden (they only fit the banner).
-        if (vid && libTarget && !libVideo) return;
-        var box = el("div", "m"),
-          img = el(vid ? "video" : "img");
-        if (vid) {
-          img.muted = true;
-          img.preload = "metadata";
-          img.setAttribute("playsinline", "");
-          img.src = m.url + "#t=0.1";
-        } else img.src = m.url;
-        img.alt = "";
-        if (libTarget)
-          img.onclick = function () {
-            libTarget(m.url);
-            $("lib").hidden = true;
+        if (is_video_file && onLibraryPick && !library_allows_video) return;
+        var tile = createElement("div", "m"),
+          picture = createElement(is_video_file ? "video" : "img");
+        if (is_video_file) {
+          picture.muted = true;
+          picture.preload = "metadata";
+          picture.setAttribute("playsinline", "");
+          picture.src = file.url + "#t=0.1";
+        } else picture.src = file.url;
+        picture.alt = "";
+        if (onLibraryPick)
+          picture.onclick = function () {
+            onLibraryPick(file.url);
+            byId("lib").hidden = true;
           };
-        var row = el("div");
+        var row = createElement("div");
         row.appendChild(
-          el(
+          createElement(
             "span",
             0,
-            (vid ? "Video, " : "") +
-              (m.size > 1048576
-                ? (m.size / 1048576).toFixed(1) + " MB"
-                : Math.round(m.size / 1024) + " KB"),
+            (is_video_file ? "Video, " : "") +
+              (file.size > 1048576
+                ? (file.size / 1048576).toFixed(1) + " MB"
+                : Math.round(file.size / 1024) + " KB"),
           ),
         );
         row.appendChild(
-          btn("Delete", "d s", function () {
+          createButton("Delete", "d s", function () {
             if (
               confirm(
-                used
+                is_used
                   ? "This " +
-                      (vid ? "video" : "picture") +
+                      (is_video_file ? "video" : "picture") +
                       " is IN USE on the site. If you delete it, it will be missing there. Delete it anyway?"
                   : "Delete this " +
-                      (vid ? "video" : "picture") +
+                      (is_video_file ? "video" : "picture") +
                       "? It is not used on the site. This cannot be undone.",
               )
             )
-              fetch("/api/media/" + m.id, { method: "DELETE" }).then(
+              fetch("/api/media/" + file.id, { method: "DELETE" }).then(
                 refreshLibrary,
               );
           }),
         );
-        box.appendChild(img);
-        if (used) box.appendChild(el("span", "used", "In use"));
-        box.appendChild(row);
-        g.appendChild(box);
+        tile.appendChild(picture);
+        if (is_used) tile.appendChild(createElement("span", "used", "In use"));
+        tile.appendChild(row);
+        grid.appendChild(tile);
       });
     })
     .catch(function () {});
 }
-$("lc").onclick = function () {
-  $("lib").hidden = true;
+byId("lc").onclick = function () {
+  byId("lib").hidden = true;
 };
-$("lu").onchange = function () {
+byId("lu").onchange = function () {
   var files = Array.prototype.slice.call(this.files),
     input = this;
   files
-    .reduce(function (p, f) {
-      return p.then(function () {
-        return uploadFile(f, true);
+    .reduce(function (previous, file) {
+      return previous.then(function () {
+        return uploadFile(file, true);
       });
     }, Promise.resolve())
     .then(function () {
       input.value = "";
       refreshLibrary();
     })
-    .catch(function (e) {
-      alert(e.message || "Upload failed");
+    .catch(function (error) {
+      alert(error.message || "Upload failed");
     });
 };

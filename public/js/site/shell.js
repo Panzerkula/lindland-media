@@ -1,64 +1,68 @@
 // The frame around the pages: logo, menu, footer.
-import { D } from "./state.js";
-import { $, esc } from "./dom.js";
+import { site_content } from "./state.js";
+import { byId, escapeHtml } from "./dom.js";
 import { views } from "./views.js";
 
 export function renderShell() {
-  D.nav = D.nav.filter(function (n) {
-    return views[n.id];
+  site_content.nav = site_content.nav.filter(function (page) {
+    return views[page.id];
   }); // ignore menu entries for pages that no longer exist (e.g. old saved "Blogg")
-  var b = D.brand,
-    light = b.logoLight,
-    dark = b.logoDark;
+  var brand = site_content.brand,
+    light = brand.logoLight,
+    dark = brand.logoDark;
   if (light || dark) {
     // image logo; one image is used for both modes if only one is set
-    var alt = esc(b.logoAlt || b.name);
-    $("logo").innerHTML =
+    var alt = escapeHtml(brand.logoAlt || brand.name);
+    byId("logo").innerHTML =
       light && dark
         ? '<img class="logo-light" src="' +
-          esc(light) +
+          escapeHtml(light) +
           '" alt="' +
           alt +
           '"><img class="logo-dark" src="' +
-          esc(dark) +
+          escapeHtml(dark) +
           '" alt="' +
           alt +
           '">'
-        : '<img src="' + esc(light || dark) + '" alt="' + alt + '">';
+        : '<img src="' + escapeHtml(light || dark) + '" alt="' + alt + '">';
   } else {
-    $("logo").innerHTML = esc(b.name) + "<small>" + esc(b.tagline) + "</small>";
+    byId("logo").innerHTML =
+      escapeHtml(brand.name) +
+      "<small>" +
+      escapeHtml(brand.tagline) +
+      "</small>";
   }
-  $("links").innerHTML = D.nav
-    .map(function (n) {
+  byId("links").innerHTML = site_content.nav
+    .map(function (page) {
       return (
         '<a href="' +
-        (n.id === "hjem" ? "/" : "/" + n.id) +
+        (page.id === "hjem" ? "/" : "/" + page.id) +
         '" data-v="' +
-        n.id +
+        page.id +
         '">' +
-        esc(n.label) +
+        escapeHtml(page.label) +
         "</a>"
       );
     })
     .join("");
-  $("foot").textContent = D.brand.footer;
+  byId("foot").textContent = site_content.brand.footer;
 }
 
 export function setMenu(open) {
-  $("links").classList.toggle("open", open);
-  $("mb").setAttribute("aria-expanded", open ? "true" : "false");
+  byId("links").classList.toggle("open", open);
+  byId("mb").setAttribute("aria-expanded", open ? "true" : "false");
 }
 
 // The hamburger button on small screens: opens and closes the menu.
 export function initMenu() {
-  $("mb").onclick = function (e) {
-    e.stopPropagation();
-    setMenu(!$("links").classList.contains("open"));
+  byId("mb").onclick = function (event) {
+    event.stopPropagation();
+    setMenu(!byId("links").classList.contains("open"));
   };
-  document.addEventListener("click", function (e) {
-    if (!$("links").contains(e.target)) setMenu(false);
+  document.addEventListener("click", function (event) {
+    if (!byId("links").contains(event.target)) setMenu(false);
   });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") setMenu(false);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") setMenu(false);
   });
 }

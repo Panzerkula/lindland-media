@@ -1,169 +1,183 @@
 // Photo viewer: click a project photo to flip through all of them, full size.
-import { D } from "./state.js";
-import { $, esc } from "./dom.js";
+import { site_content } from "./state.js";
+import { byId, escapeHtml } from "./dom.js";
 import { preload } from "./effects.js";
 
-var lb = null,
-  lbItems = [],
-  lbAt = 0,
-  lbFrom = null,
-  lbToken = 0;
-function lbBuild() {
-  lb = document.createElement("div");
-  lb.id = "lb";
-  lb.setAttribute("role", "dialog");
-  lb.setAttribute("aria-modal", "true");
-  lb.setAttribute("aria-label", D.ui.viewerLabel);
-  lb.innerHTML =
+var viewer = null,
+  viewer_photos = [],
+  current_index = 0,
+  opened_from = null,
+  load_token = 0;
+function buildViewer() {
+  viewer = document.createElement("div");
+  viewer.id = "lb";
+  viewer.setAttribute("role", "dialog");
+  viewer.setAttribute("aria-modal", "true");
+  viewer.setAttribute("aria-label", site_content.ui.viewerLabel);
+  viewer.innerHTML =
     '<div class="lb-stage"><img alt="" draggable="false"></div>' +
     '<button type="button" class="lb-x" aria-label="' +
-    esc(D.ui.close) +
+    escapeHtml(site_content.ui.close) +
     '">\u00d7</button>' +
     '<button type="button" class="lb-nav lb-prev" aria-label="' +
-    esc(D.ui.prevPhoto) +
+    escapeHtml(site_content.ui.prevPhoto) +
     '">\u2039</button>' +
     '<button type="button" class="lb-nav lb-next" aria-label="' +
-    esc(D.ui.nextPhoto) +
+    escapeHtml(site_content.ui.nextPhoto) +
     '">\u203a</button>' +
     '<div class="lb-cap" aria-live="polite"><span class="lb-n"></span><span class="lb-t"></span></div>';
-  document.body.appendChild(lb);
-  lb.querySelector(".lb-x").onclick = lbClose;
-  lb.querySelector(".lb-prev").onclick = function () {
-    lbGo(-1);
+  document.body.appendChild(viewer);
+  viewer.querySelector(".lb-x").onclick = closeViewer;
+  viewer.querySelector(".lb-prev").onclick = function () {
+    stepPhoto(-1);
   };
-  lb.querySelector(".lb-next").onclick = function () {
-    lbGo(1);
+  viewer.querySelector(".lb-next").onclick = function () {
+    stepPhoto(1);
   };
   // a click on the dark area (not on the photo or a button) closes it
-  lb.addEventListener("click", function (e) {
-    if (e.target === lb || e.target.classList.contains("lb-stage")) lbClose();
+  viewer.addEventListener("click", function (event) {
+    if (event.target === viewer || event.target.classList.contains("lb-stage"))
+      closeViewer();
   });
   // keep the page behind from scrolling
-  lb.addEventListener(
+  viewer.addEventListener(
     "wheel",
-    function (e) {
-      e.preventDefault();
+    function (event) {
+      event.preventDefault();
     },
     { passive: false },
   );
   // swipe left/right on touch screens
-  var sx = 0,
-    sy = 0,
-    multi = false;
-  lb.addEventListener(
+  var start_x = 0,
+    start_y = 0,
+    multi_touch = false;
+  viewer.addEventListener(
     "touchstart",
-    function (e) {
-      multi = e.touches.length > 1;
-      sx = e.touches[0].clientX;
-      sy = e.touches[0].clientY;
+    function (event) {
+      multi_touch = event.touches.length > 1;
+      start_x = event.touches[0].clientX;
+      start_y = event.touches[0].clientY;
     },
     { passive: true },
   );
-  lb.addEventListener(
+  viewer.addEventListener(
     "touchend",
-    function (e) {
-      if (multi || !e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - sx,
-        dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
-        lbGo(dx < 0 ? 1 : -1);
+    function (event) {
+      if (multi_touch || !event.changedTouches.length) return;
+      var distance_x = event.changedTouches[0].clientX - start_x,
+        distance_y = event.changedTouches[0].clientY - start_y;
+      if (
+        Math.abs(distance_x) > 50 &&
+        Math.abs(distance_x) > Math.abs(distance_y) * 1.5
+      )
+        stepPhoto(distance_x < 0 ? 1 : -1);
     },
     { passive: true },
   );
-  document.addEventListener("keydown", function (e) {
-    if (!lb.classList.contains("open")) return;
-    if (e.key === "Escape") lbClose();
-    else if (e.key === "ArrowRight") lbGo(1);
-    else if (e.key === "ArrowLeft") lbGo(-1);
-    else if (e.key === "Tab") {
+  document.addEventListener("keydown", function (event) {
+    if (!viewer.classList.contains("open")) return;
+    if (event.key === "Escape") closeViewer();
+    else if (event.key === "ArrowRight") stepPhoto(1);
+    else if (event.key === "ArrowLeft") stepPhoto(-1);
+    else if (event.key === "Tab") {
       // keep keyboard focus inside the viewer
-      var b = Array.prototype.filter.call(
-        lb.querySelectorAll("button"),
-        function (x) {
-          return x.offsetParent !== null;
+      var buttons = Array.prototype.filter.call(
+        viewer.querySelectorAll("button"),
+        function (button) {
+          return button.offsetParent !== null;
         },
       );
-      var i = b.indexOf(document.activeElement);
-      e.preventDefault();
-      b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+      var focused_index = buttons.indexOf(document.activeElement);
+      event.preventDefault();
+      buttons[
+        (focused_index + (event.shiftKey ? buttons.length - 1 : 1)) %
+          buttons.length
+      ].focus();
       return;
-    } else if (e.key === " " || e.key === "Spacebar") {
-      if (document.activeElement.tagName !== "BUTTON") e.preventDefault();
+    } else if (event.key === " " || event.key === "Spacebar") {
+      if (document.activeElement.tagName !== "BUTTON") event.preventDefault();
       return;
     } else return;
-    e.preventDefault();
+    event.preventDefault();
   });
 }
-// Show photo number i. The full uploaded file is used, scaled down only to fit the window.
-function lbShow(i) {
-  var n = lbItems.length;
-  lbAt = (i + n) % n;
-  var it = lbItems[lbAt],
-    im = lb.querySelector(".lb-stage img"),
-    token = ++lbToken;
-  lb.classList.add("loading");
-  lb.querySelector(".lb-n").textContent = n > 1 ? lbAt + 1 + " / " + n : "";
-  lb.querySelector(".lb-t").textContent = it.caption;
-  lb.querySelector(".lb-cap").classList.toggle("empty", !it.caption && n < 2);
-  var show = function () {
-    if (token !== lbToken) return;
-    im.alt = it.caption || "";
-    im.src = it.src;
-    lb.classList.remove("loading");
+// Show the photo with this index. The full uploaded file is used, scaled down only to fit the window.
+function showPhoto(index) {
+  var count = viewer_photos.length;
+  current_index = (index + count) % count;
+  var photo = viewer_photos[current_index],
+    image = viewer.querySelector(".lb-stage img"),
+    token = ++load_token;
+  viewer.classList.add("loading");
+  viewer.querySelector(".lb-n").textContent =
+    count > 1 ? current_index + 1 + " / " + count : "";
+  viewer.querySelector(".lb-t").textContent = photo.caption;
+  viewer
+    .querySelector(".lb-cap")
+    .classList.toggle("empty", !photo.caption && count < 2);
+  var swapPhoto = function () {
+    if (token !== load_token) return;
+    image.alt = photo.caption || "";
+    image.src = photo.src;
+    viewer.classList.remove("loading");
   };
-  preload(it.src).then(show); // swap once the file is ready, so the old photo fades out cleanly
-  if (n > 1) {
-    preload(lbItems[(lbAt + 1) % n].src); // warm up the neighbours
-    preload(lbItems[(lbAt + n - 1) % n].src);
+  preload(photo.src).then(swapPhoto); // swap once the file is ready, so the old photo fades out cleanly
+  if (count > 1) {
+    preload(viewer_photos[(current_index + 1) % count].src); // warm up the neighbours
+    preload(viewer_photos[(current_index + count - 1) % count].src);
   }
 }
-function lbGo(d) {
-  if (lbItems.length > 1) lbShow(lbAt + d);
+function stepPhoto(step) {
+  if (viewer_photos.length > 1) showPhoto(current_index + step);
 }
-function lbOpen(items, i) {
-  if (!lb) lbBuild();
-  lbItems = items;
-  lbFrom = document.activeElement;
-  lb.classList.toggle("single", items.length < 2);
-  lb.classList.add("open");
-  lbShow(i);
-  lb.querySelector(".lb-x").focus();
+function openViewer(items, index) {
+  if (!viewer) buildViewer();
+  viewer_photos = items;
+  opened_from = document.activeElement;
+  viewer.classList.toggle("single", items.length < 2);
+  viewer.classList.add("open");
+  showPhoto(index);
+  viewer.querySelector(".lb-x").focus();
 }
-export function lbClose() {
-  if (!lb || !lb.classList.contains("open")) return;
-  lbToken++;
-  lb.classList.remove("open");
-  lb.querySelector(".lb-stage img").removeAttribute("src");
-  if (lbFrom && document.body.contains(lbFrom)) lbFrom.focus();
-  lbFrom = null;
+export function closeViewer() {
+  if (!viewer || !viewer.classList.contains("open")) return;
+  load_token++;
+  viewer.classList.remove("open");
+  viewer.querySelector(".lb-stage img").removeAttribute("src");
+  if (opened_from && document.body.contains(opened_from)) opened_from.focus();
+  opened_from = null;
 }
-var FIG = ".pf-gallery figure"; // everything that opens the viewer
+var FIGURE_SELECTOR = ".pf-gallery figure"; // everything that opens the viewer
 export function galleryClicks() {
-  var app = $("app");
-  var open = function (fig) {
-    var figs = Array.prototype.slice.call(
-      fig.parentNode.querySelectorAll("figure"),
+  var app = byId("app");
+  var openFigure = function (figure) {
+    var figures = Array.prototype.slice.call(
+      figure.parentNode.querySelectorAll("figure"),
     );
-    lbOpen(
-      figs.map(function (f) {
-        var c = f.querySelector("figcaption");
+    openViewer(
+      figures.map(function (item) {
+        var caption = item.querySelector("figcaption");
         return {
-          src: f.querySelector("img").getAttribute("src"),
-          caption: c ? c.textContent : "",
+          src: item.querySelector("img").getAttribute("src"),
+          caption: caption ? caption.textContent : "",
         };
       }),
-      figs.indexOf(fig),
+      figures.indexOf(figure),
     );
   };
-  app.addEventListener("click", function (e) {
-    var f = e.target.closest && e.target.closest(FIG);
-    if (f) open(f);
+  app.addEventListener("click", function (event) {
+    var figure = event.target.closest && event.target.closest(FIGURE_SELECTOR);
+    if (figure) openFigure(figure);
   });
-  app.addEventListener("keydown", function (e) {
-    var f = e.target.closest && e.target.closest(FIG);
-    if (f && e.target === f && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      open(f);
+  app.addEventListener("keydown", function (event) {
+    var figure = event.target.closest && event.target.closest(FIGURE_SELECTOR);
+    if (
+      figure &&
+      event.target === figure &&
+      (event.key === "Enter" || event.key === " ")
+    ) {
+      event.preventDefault();
+      openFigure(figure);
     }
   });
 }
