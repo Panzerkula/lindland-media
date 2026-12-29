@@ -288,7 +288,7 @@ export var HINTS = {
     "Same, for browsers in dark mode (usually a light-coloured icon). If you only set one, it is used for both.",
   slug: "Short name used in the web address, e.g. webutvikling. Leave empty to create it from the title.",
   galleryStyle:
-    "Mosaic: photos in tidy rows, caption on hover. Cards: every photo becomes a card with a title and text, and clicking it opens a page of its own with more about it.",
+    "Mosaic: whole photos fitted together, caption on hover. Cards: every photo becomes a card with a title and text, and clicking it opens a page of its own with more about it.",
   "portfolio.items.gallery.title":
     "The heading on the card, and on its page.",
   "portfolio.items.gallery.link":

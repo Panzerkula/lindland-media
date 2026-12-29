@@ -1,4 +1,4 @@
-// Motion and image loading: page swipe, fade-in while scrolling, banner slideshow, photo fade-in, gallery rows.
+// Motion and image loading: page swipe, fade-in while scrolling, banner slideshow, photo fade-in.
 import { byId, cssUrl, reduce_motion } from "./dom.js";
 import { isVideo } from "./templates.js";
 
@@ -122,7 +122,8 @@ function fadeDone(event) {
   if (event.target !== element || !element.classList.contains("shown")) return;
   element.classList.remove("rv", "shown");
 }
-export function revealOnScroll() {
+// galleries_ready = promise: the photo mosaics are in place (until then their photos have no position to watch).
+export function revealOnScroll(galleries_ready) {
   if (observer) observer.disconnect();
   var token = ++reveal_token;
   if (reduce_motion || !("IntersectionObserver" in window)) return;
@@ -165,6 +166,10 @@ export function revealOnScroll() {
       (element === background || element.matches(".hero .cap"))
     ) {
       banner_ready.then(function () {
+        if (token === reveal_token) current_observer.observe(element);
+      });
+    } else if (element.matches(".pf-gallery figure")) {
+      galleries_ready.then(function () {
         if (token === reveal_token) current_observer.observe(element);
       });
     } else current_observer.observe(element);
@@ -384,20 +389,5 @@ export function cardPhotos() {
     };
     if (image.complete && image.naturalWidth) showImage();
     else image.onload = showImage;
-  });
-}
-// Project photos sit in even rows: each one is as wide as its own proportions need, so rows fill the page width.
-export function galleryLayout() {
-  document.querySelectorAll(".pf-gallery img").forEach(function (image) {
-    var figure = image.parentNode;
-    var setProportions = function () {
-      if (image.naturalWidth && image.naturalHeight)
-        figure.style.setProperty(
-          "--ar",
-          (image.naturalWidth / image.naturalHeight).toFixed(3),
-        );
-    };
-    if (image.complete) setProportions();
-    else image.addEventListener("load", setProportions);
   });
 }

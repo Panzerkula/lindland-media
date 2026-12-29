@@ -12,9 +12,9 @@ import {
   revealOnScroll,
   guardHero,
   cardPhotos,
-  galleryLayout,
   startSlides,
 } from "./effects.js";
+import { arrangeGalleries } from "./mosaic.js";
 import { startQuotes } from "./quotes.js";
 
 var previous_position = -1,
@@ -69,10 +69,10 @@ export function route(skip_effects) {
   byId("app").innerHTML = found ? views[page_id](param) : notFoundView();
   guardHero();
   cardPhotos();
-  galleryLayout();
+  var galleries_ready = arrangeGalleries();
   startSlides();
   startQuotes();
-  if (!skip_effects) revealOnScroll(); // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
+  if (!skip_effects) revealOnScroll(galleries_ready); // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
   if (direction) swipe(direction);
   document.querySelectorAll("#links a").forEach(function (anchor) {
     anchor.classList.toggle("on", anchor.getAttribute("data-v") === page_id);

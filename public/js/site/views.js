@@ -55,7 +55,7 @@ function bodyHtml(text) {
     : "";
 }
 
-// Photos in tidy rows; a click opens them in the photo viewer. class_name = extra class names.
+// A mosaic of photos (arranged by mosaic.js); a click opens them in the photo viewer. class_name = extra class names.
 function galleryHtml(photos, alt, class_name) {
   return (
     '<div class="pf-gallery' +
@@ -73,7 +73,7 @@ function galleryHtml(photos, alt, class_name) {
           escapeHtml(photo.image) +
           '" alt="' +
           escapeHtml(photo.caption || alt) +
-          '" loading="lazy">' +
+          '">' +
           (photo.caption
             ? "<figcaption>" + escapeHtml(photo.caption) + "</figcaption>"
             : "") +

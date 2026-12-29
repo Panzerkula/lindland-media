@@ -912,36 +912,31 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   margin: 18px 0;
   background: #000;
 }
+/* The photo mosaic. js/site/mosaic.js gives every photo its place and size; until then they are hidden. */
 .pf-gallery {
-  --rh: 240px; /* row height */
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
+  position: relative;
+  min-height: 60vh;
   margin: 18px 0;
 }
-.pf-gallery::after {
-  content: ""; /* keeps the last row from stretching */
-  flex-grow: 1000000;
+.pf-gallery.arranged,
+.pf-gallery.one {
+  min-height: 0;
 }
 .pf-gallery figure {
   cursor: zoom-in;
-  --ar: 1.5; /* width / height, set from the real photo in js/site/effects.js */
-  position: relative;
+  position: absolute;
   overflow: hidden;
   margin: 0;
-  min-width: 0;
-  /* width follows the photo's proportions, so every photo in a row ends up the same height without cropping */
-  flex: var(--ar) 1 calc(var(--ar) * var(--rh));
+  visibility: hidden;
+}
+.pf-gallery.arranged figure {
+  visibility: visible;
 }
 .pf-gallery img {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: calc(
-    var(--rh) * 1.8
-  ); /* a lone tall photo is cropped instead of taking over the page */
-  object-fit: cover;
+  height: 100%;
+  object-fit: cover; /* (the place has the photo's own proportions, so nothing is cut off) */
 }
 .pf-gallery figcaption {
   position: absolute;
@@ -971,10 +966,6 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
   .two .ph {
     flex: 1 1 100%; /* the About portrait is as wide as the banner above it */
   }
-  .pf-gallery {
-    --rh: 150px;
-    gap: 6px;
-  }
 }
 @media (max-width: 720px) {
   .card .ph,
@@ -983,22 +974,16 @@ html.theme-fade *:not(.rv):not(.hero-slide):after {
     height: 160px;
   }
 }
-/* The photos on a card's own page: larger than on a project page; a single one gets the whole width. */
-.pf-gallery.big {
-  --rh: 340px;
-}
+/* A single photo on a card's own page gets the whole width. */
 .pf-gallery.one figure {
-  flex: 1 1 100%;
+  position: relative;
+  visibility: visible;
 }
 .pf-gallery.one img {
+  height: auto;
   max-height: 85vh;
   object-fit: contain;
   object-position: left;
-}
-@media (max-width: 720px) {
-  .pf-gallery.big {
-    --rh: 200px;
-  }
 }
 .pf-actions {
   display: flex;
