@@ -147,8 +147,20 @@ body {
     order: -1;
     flex-basis: 100%;
   }
+  .top {
+    gap: 8px 6px;
+  }
+  #status {
+    flex: 1; /* a long message wraps here instead of pushing the buttons down */
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: right;
+  }
   .top button:not(#theme) {
-    padding: 6px 8px;
+    flex: 1 1 auto; /* all three on one line */
+    padding: 7px 4px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }
 button,
@@ -193,8 +205,10 @@ button.d {
   grid-template-columns: 200px minmax(0, 860px);
   justify-content: center;
 }
-.no-pv .pv {
-  display: none;
+@media (min-width: 1000.02px) {
+  .no-pv .pv {
+    display: none;
+  }
 }
 .side {
   position: sticky;
@@ -359,10 +373,6 @@ button.t.on {
   body:not(.start) .side {
     display: none;
   }
-  .pv {
-    position: static !important;
-    height: 70vh !important;
-  }
 }
 fieldset {
   border: 1px solid var(--line);
@@ -466,6 +476,19 @@ button.open:hover .edit {
   border-radius: 3px;
   background: var(--thumb);
 }
+/* Phones: picture and name get the whole line, the buttons for moving and deleting go below */
+@media (max-width: 600px) {
+  .row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  button.open {
+    flex: 1 0 100%;
+  }
+  .row > button.s {
+    padding: 6px 14px;
+  }
+}
 /* Every picture field is a box of its own */
 .pic {
   padding: 8px 10px;
@@ -531,6 +554,40 @@ button.open:hover .edit {
   width: 100%;
   height: 100%;
   border: 0;
+}
+/* Small screens: the preview slides in from the right and covers the form, but not the bar at the top.
+   (It is moved, not removed, so both the form and the preview stay where they were scrolled to.) */
+@media (max-width: 1000px) {
+  .pv {
+    position: fixed;
+    z-index: 9;
+    top: var(--top-height, 90px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    visibility: hidden;
+    transform: translateX(100%);
+    transition:
+      transform 0.28s ease,
+      visibility 0s 0.28s;
+  }
+  .pv-open .pv {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.28s ease;
+  }
+  body.pv-open {
+    overflow: hidden; /* the form behind it stays put */
+  }
+}
+@media (max-width: 1000px) and (prefers-reduced-motion: reduce) {
+  .pv,
+  .pv-open .pv {
+    transition: none;
+  }
 }
 .login {
   position: fixed;
