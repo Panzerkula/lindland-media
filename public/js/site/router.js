@@ -9,10 +9,9 @@ import { closeViewer } from "./viewer.js";
 import { bindForm } from "./contact.js";
 import {
   swipe,
-  liftCard,
-  zoomCard,
   liftPage,
-  zoomPage,
+  growPage,
+  shrinkPage,
   findOrigin,
   startPosition,
   clearLifted,
@@ -31,11 +30,11 @@ var previous_position = -1,
 // clicked = the link that was clicked to get here, if any: a card, a "back" link and the logo have their own animation
 export function route(skip_effects, clicked) {
   clearLifted(); // (left over if you move on before a zoom has finished)
-  var animated = clicked && !reduce_motion,
-    lifted_card =
-      animated && clicked.matches(".card") ? liftCard(clicked) : null,
-    lifted_page =
-      animated && clicked.matches(".back, .logo") ? liftPage() : null,
+  var is_card = !!clicked && clicked.matches(".card"),
+    lifted =
+      !reduce_motion && clicked && (is_card || clicked.matches(".back, .logo"))
+        ? liftPage(clicked)
+        : null,
     left_page = last_key;
   closeViewer();
   setMenu(false);
@@ -87,16 +86,18 @@ export function route(skip_effects, clicked) {
   var galleries_ready = arrangeGalleries();
   startSlides();
   startQuotes();
-  var zooming = !!(lifted_card || lifted_page),
-    origin_card = lifted_page ? findOrigin(left_page) : null;
+  var origin_card = lifted && !is_card ? findOrigin(left_page) : null;
   // The logo always leads to the top of the front page; a "back" link may start further down, at the card.
-  var to_top = !!lifted_page && clicked.matches(".logo");
-  if (!skip_effects)
-    revealOnScroll(galleries_ready, zooming, to_top ? null : origin_card);
+  var to_top = !!lifted && clicked.matches(".logo");
+  var zoom = lifted
+    ? { is_opening: is_card, origin_card: to_top ? null : origin_card }
+    : null;
+  // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
+  if (!skip_effects) revealOnScroll(galleries_ready, zoom);
   if (to_top && origin_card && startPosition(origin_card) > 0)
-    origin_card = null; // (out of sight from the top) // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
-  if (lifted_card) zoomCard(lifted_card);
-  else if (lifted_page) zoomPage(lifted_page, origin_card);
+    origin_card = null; // (out of sight from the top)
+  if (lifted && is_card) growPage(lifted);
+  else if (lifted) shrinkPage(lifted, origin_card);
   else if (direction) swipe(direction);
   document.querySelectorAll("#links a").forEach(function (anchor) {
     anchor.classList.toggle("on", anchor.getAttribute("data-v") === page_id);
@@ -123,7 +124,7 @@ export function route(skip_effects, clicked) {
         (site_content.brand.tagline ? " – " + site_content.brand.tagline : "")
       : title_start + site_content.brand.name; // (the server sends the same titles)
   if (page_id === "kontakt") bindForm();
-  if (!zooming) window.scrollTo(0, 0); // (otherwise revealOnScroll has done it)
+  if (!lifted) window.scrollTo(0, 0); // (otherwise revealOnScroll has done it)
 }
 
 // Call once at start-up: back/forward buttons, internal links, old #addresses, then the first page.

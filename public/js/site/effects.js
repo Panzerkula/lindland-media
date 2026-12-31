@@ -17,96 +17,30 @@ export function swipe(direction) {
   });
 }
 
-// ---------- opening a card: it zooms towards you and fades out, while its page fades in behind it ----------
-// ---------- going back: the page you are leaving shrinks into the card it was opened from ----------
-var ZOOM_MS = 520;
-var FADE_START = 0.4; // how far the zoom has come (0 to 1) when the fading starts
-// The same timing for what leaves and what appears, so one fades in exactly as fast as the other fades out.
-var ZOOM_TIMING = {
-  duration: ZOOM_MS,
-  easing: "cubic-bezier(0.3, 0, 0.2, 1)",
-  fill: "forwards", // what left stays invisible until it is removed
-};
-// Going back:
-var BACK_MS = 620;
-var BACK_FADE_START = 0.35; // when the page starts to fade (part of the time); by then it is well on its way to the card
-var BACK_STEPS = 24; // the shape is worked out for this many moments along the way
-// With no card to go to (e.g. the logo on the contact page) it just gets smaller and moves a little to the right.
+// ---------- opening a card: its outline grows until it is the new page ----------
+// ---------- going back: the page shrinks into the card it was opened from ----------
+var OPEN_MS = 560,
+  BACK_MS = 620;
+// What leaves and what appears fade at the same rate. These are parts of the time above:
+var OPEN_FADE_END = 0.5; // opening: the new page is fully visible while it is still growing
+var BACK_FADE_START = 0.35; // going back: the page starts to fade when it is well on its way to the card
+var OPEN_EASING = "cubic-bezier(0.5, 0, 0.15, 1)",
+  BACK_EASING = "cubic-bezier(0.3, 0, 0.2, 1)";
+var SHAPE_STEPS = 24; // the shape is worked out for this many moments along the way
+var LANDING_MS = 380; // the card's little bounce when the page has landed in it
+var READY_MS = 200; // photos that are ready within this time appear together with the page
+// With no card to go back to (e.g. the logo on the contact page) the page just gets smaller and moves a little to the right.
 var PAGE_SCALE = 0.7,
   PAGE_PAN = 0.12; // (part of the screen's width)
 var page_animations = [];
-// Lifts the card off the page, so it stays on screen while the page behind it is replaced.
-// Returns what zoomCard() needs. Call it before the new page is drawn.
-export function liftCard(card) {
-  var place = card.getBoundingClientRect(),
-    layer = document.createElement("div");
-  // (same classes as the card's list, because the look of a card depends on them)
-  layer.className = card.parentNode.className + " card-zoom";
-  layer.setAttribute("aria-hidden", "true");
-  ["left", "top", "width", "height"].forEach(function (property) {
-    layer.style[property] = place[property] + "px";
-  });
-  card.classList.remove("rv", "shown");
-  card.tabIndex = -1;
-  layer.appendChild(card);
-  document.body.appendChild(layer);
-  return { layer: layer, place: place };
-}
-export function zoomCard(lifted) {
-  var place = lifted.place,
-    screen_width = document.documentElement.clientWidth,
-    screen_height = window.innerHeight;
-  // Grows towards the size of the screen (a card on a phone is nearly that wide already, so it always grows a little)
-  var scale = Math.min(2.4, Math.max(1.35, (screen_width * 0.9) / place.width));
-  // ... and moves most of the way to the middle.
-  var move_x = (screen_width / 2 - (place.left + place.width / 2)) * 0.8,
-    move_y = (screen_height / 2 - (place.top + place.height / 2)) * 0.8;
-  var end =
-    "translate(" + move_x + "px, " + move_y + "px) scale(" + scale + ")";
-  showPage(0.94);
-  zoomAway(lifted.layer, end);
-}
-// The new page fades in (with the footer), growing from the given size.
-function showPage(scale) {
-  var origin = "50% 40vh"; // about the middle of the screen, however long the page is
-  fadeInPage(FADE_START, ZOOM_TIMING);
-  page_animations.push(
-    byId("app").animate(
-      [
-        { transform: "scale(" + scale + ")", transformOrigin: origin },
-        { transform: "none", transformOrigin: origin },
-      ],
-      ZOOM_TIMING,
-    ),
-  );
-}
-function fadeInPage(fade_start, timing) {
-  page_animations = [byId("app"), document.querySelector("body > footer")].map(
-    function (element) {
-      return element.animate(
-        [{ opacity: 0 }, { opacity: 0, offset: fade_start }, { opacity: 1 }],
-        timing,
-      );
-    },
-  );
-}
-function zoomAway(layer, end) {
-  layer.animate(
-    [
-      { transform: "none", opacity: 1 },
-      { opacity: 1, offset: FADE_START },
-      { transform: end, opacity: 0 },
-    ],
-    ZOOM_TIMING,
-  ).onfinish = clearLifted;
-}
 
 // Takes the page you are leaving out of the flow, but keeps it on screen, and puts an empty one in its place.
 // (It isn't moved to another element: that would make embedded videos load again and flash.)
-// Returns what zoomPage() needs. Call it before the new page is drawn.
-export function liftPage() {
+// Returns what growPage() and shrinkPage() need. Call it before the new page is drawn.
+export function liftPage(clicked) {
   var old_page = byId("app"),
     place = old_page.getBoundingClientRect(),
+    clicked_place = clicked.getBoundingClientRect(),
     new_page = document.createElement("main"),
     shadow = document.createElement("div"),
     bar_height = document.querySelector("header").offsetHeight;
@@ -120,13 +54,13 @@ export function liftPage() {
   shadow.className = "page-zoom-shadow";
   shadow.style.top = bar_height + "px";
   new_page.id = "app";
-  old_page.before(new_page, shadow);
+  old_page.before(shadow, new_page);
   return {
     page: old_page,
     shadow: shadow,
     top: place.top,
-    full_height: old_page.offsetHeight,
-    // the part that is on the screen, below the menu bar: only this shrinks, not the rest of a long page
+    clicked_place: clicked_place,
+    // the part of a page that is on the screen, below the menu bar: only this changes size, not the rest of a long page
     seen: {
       left: 0,
       top: bar_height,
@@ -184,88 +118,153 @@ export function startPosition(origin_card) {
     place.top - (bar_height + window.innerHeight - place.height) / 2,
   );
 }
-export function zoomPage(lifted, origin_card) {
-  var from = lifted.seen,
-    to;
-  if (origin_card) {
-    to = placeOf(origin_card);
-    to.top -= window.scrollY;
-  } else
-    to = {
-      left: from.width * ((1 - PAGE_SCALE) / 2 + PAGE_PAN),
-      top: from.top + (from.height * (1 - PAGE_SCALE)) / 2,
-      width: from.width * PAGE_SCALE,
-      height: from.height * PAGE_SCALE,
-    };
-  var page_steps = [],
-    shadow_steps = [];
-  for (var step = 0; step <= BACK_STEPS; step++) {
+// The movement of a page, whose top is at page_top on the screen, from filling the screen to having the place
+// and shape of a card (or any other rectangle), and that of the shadow around it.
+function shapeSteps(seen, target, page_top) {
+  var steps = { page: [], shadow: [] };
+  for (var step = 0; step <= SHAPE_STEPS; step++) {
     var between = function (name) {
-      return from[name] + ((to[name] - from[name]) * step) / BACK_STEPS;
+      return seen[name] + ((target[name] - seen[name]) * step) / SHAPE_STEPS;
     };
     var left = between("left"),
       top = between("top"),
       width = between("width"),
       height = between("height");
     // The page keeps its proportions and always fills the shape; what sticks out is cut off evenly.
-    var scale = Math.max(width / from.width, height / from.height),
-      cut_x = (from.width - width / scale) / 2,
-      cut_y = from.top - lifted.top + (from.height - height / scale) / 2;
-    page_steps.push({
+    var scale = Math.max(width / seen.width, height / seen.height),
+      cut_left = (seen.width - width / scale) / 2,
+      cut_top = seen.top - page_top + (seen.height - height / scale) / 2,
+      cut_right = cut_left + width / scale,
+      cut_bottom = cut_top + height / scale;
+    var corners = [
+      [cut_left, cut_top],
+      [cut_right, cut_top],
+      [cut_right, cut_bottom],
+      [cut_left, cut_bottom],
+    ];
+    steps.page.push({
       transform:
         "translate(" +
-        (left - cut_x * scale) +
+        (left - cut_left * scale) +
         "px, " +
-        (top - lifted.top - cut_y * scale) +
+        (top - page_top - cut_top * scale) +
         "px) scale(" +
         scale +
         ")",
       clipPath:
-        "inset(" +
-        [cut_y, cut_x, lifted.full_height - cut_y - height / scale, cut_x]
-          .map(function (cut) {
-            return cut.toFixed(2) + "px";
+        "polygon(" +
+        corners
+          .map(function (corner) {
+            return corner[0].toFixed(2) + "px " + corner[1].toFixed(2) + "px";
           })
-          .join(" ") +
+          .join(", ") +
         ")",
     });
-    shadow_steps.push({
+    steps.shadow.push({
       transform:
         "translate(" +
         left +
         "px, " +
-        (top - from.top) +
+        (top - seen.top) +
         "px) scale(" +
-        width / from.width +
+        width / seen.width +
         ", " +
-        height / from.height +
+        height / seen.height +
         ")",
     });
   }
-  var moving = {
-    duration: BACK_MS,
-    easing: "cubic-bezier(0.3, 0, 0.2, 1)",
-    fill: "forwards",
-  };
-  var fading = { duration: BACK_MS, easing: "linear", fill: "forwards" };
-  // The new page appears exactly as fast as the old one disappears.
-  fadeInPage(BACK_FADE_START, fading);
-  lifted.page.animate(page_steps, moving);
-  lifted.shadow.animate(shadow_steps, moving);
-  [lifted.shadow, lifted.page].forEach(function (layer) {
-    layer.animate(
-      [{ opacity: 1 }, { opacity: 1, offset: BACK_FADE_START }, { opacity: 0 }],
-      fading,
-    ).onfinish = clearLifted;
+  return steps;
+}
+// Runs an animation that keeps its last frame until everything is cleared away (see clearLifted).
+function play(element, steps, duration, easing) {
+  var animation = element.animate(steps, {
+    duration: duration,
+    easing: easing || "linear",
+    fill: "both",
   });
+  page_animations.push(animation);
+  return animation;
+}
+export function growPage(lifted) {
+  var page = byId("app"),
+    footer = document.querySelector("body > footer"),
+    page_top = page.getBoundingClientRect().top,
+    steps = shapeSteps(lifted.seen, lifted.clicked_place, page_top);
+  // the new page is on top this time, on a sheet of the background colour
+  document.body.classList.add("page-opening");
+  play(page, steps.page.reverse(), OPEN_MS, OPEN_EASING);
+  play(lifted.shadow, steps.shadow.reverse(), OPEN_MS, OPEN_EASING);
+  var appear = [
+      { opacity: 0 },
+      { opacity: 1, offset: OPEN_FADE_END },
+      { opacity: 1 },
+    ],
+    disappear = [
+      { opacity: 1 },
+      { opacity: 0, offset: OPEN_FADE_END },
+      { opacity: 0 },
+    ];
+  play(page, appear, OPEN_MS);
+  play(lifted.shadow, appear, OPEN_MS);
+  play(lifted.page, disappear, OPEN_MS);
+  // (the footer is not part of the growing page, so it waits until the page has reached it)
+  play(
+    footer,
+    [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }],
+    OPEN_MS,
+  ).onfinish = clearLifted;
+}
+export function shrinkPage(lifted, origin_card) {
+  var seen = lifted.seen,
+    target;
+  if (origin_card) {
+    target = placeOf(origin_card);
+    target.top -= window.scrollY;
+  } else
+    target = {
+      left: seen.width * ((1 - PAGE_SCALE) / 2 + PAGE_PAN),
+      top: seen.top + (seen.height * (1 - PAGE_SCALE)) / 2,
+      width: seen.width * PAGE_SCALE,
+      height: seen.height * PAGE_SCALE,
+    };
+  var steps = shapeSteps(seen, target, lifted.top);
+  play(lifted.page, steps.page, BACK_MS, BACK_EASING);
+  play(lifted.shadow, steps.shadow, BACK_MS, BACK_EASING);
+  var appear = [
+      { opacity: 0 },
+      { opacity: 0, offset: BACK_FADE_START },
+      { opacity: 1 },
+    ],
+    disappear = [
+      { opacity: 1 },
+      { opacity: 1, offset: BACK_FADE_START },
+      { opacity: 0 },
+    ];
+  play(byId("app"), appear, BACK_MS);
+  play(document.querySelector("body > footer"), appear, BACK_MS);
+  play(lifted.shadow, disappear, BACK_MS);
+  play(lifted.page, disappear, BACK_MS).onfinish = clearLifted;
+  // The card gives way a little when the page lands in it. ("scale" by itself, so that it doesn't get in the way of
+  // the card's own movements, which use "transform".)
+  if (origin_card)
+    origin_card.animate(
+      [
+        { scale: "1" },
+        { scale: "1.025", offset: 0.4 },
+        { scale: "0.996", offset: 0.75 },
+        { scale: "1" },
+      ],
+      { duration: LANDING_MS, delay: BACK_MS * 0.7, easing: "ease-in-out" },
+    );
 }
 export function clearLifted() {
   page_animations.forEach(function (animation) {
     animation.cancel();
   });
   page_animations = [];
+  document.body.classList.remove("page-opening");
   document
-    .querySelectorAll(".card-zoom, .page-zoom, .page-zoom-shadow")
+    .querySelectorAll(".page-zoom, .page-zoom-shadow")
     .forEach(function (layer) {
       layer.remove();
     });
@@ -378,9 +377,10 @@ function fadeDone(event) {
   element.classList.remove("rv", "shown");
 }
 // galleries_ready = promise: the photo mosaics are in place (until then their photos have no position to watch).
-// with_page = the page itself is fading in: what is on the screen then appears together with the page (see zoomCard and zoomPage),
-// instead of each part sliding in by itself. origin_card = the card you are going back to, if any.
-export function revealOnScroll(galleries_ready, with_page, origin_card) {
+// zoom = set when a card is being opened or you are going back: the page itself is fading in, so what is on the screen
+// appears together with it (see growPage and shrinkPage) instead of each part sliding in by itself.
+// zoom.is_opening = a card is being opened; zoom.origin_card = the card you are going back to, if any.
+export function revealOnScroll(galleries_ready, zoom) {
   if (observer) observer.disconnect();
   var token = ++reveal_token;
   if (reduce_motion || !("IntersectionObserver" in window)) return;
@@ -393,11 +393,11 @@ export function revealOnScroll(galleries_ready, with_page, origin_card) {
     element.classList.add("rv");
     element.addEventListener("transitionend", fadeDone);
   });
-  if (with_page) window.scrollTo(0, startPosition(origin_card)); // before it is decided what is on the screen
+  if (zoom) window.scrollTo(0, startPosition(zoom.origin_card)); // before it is decided what is on the screen
   var started = Date.now();
-  function showWithPage(element) {
-    var top = element.getBoundingClientRect().top;
-    if (top < window.innerHeight * 0.9) element.classList.remove("rv");
+  function onScreen(element) {
+    // (placeOf, because the page itself may be small or moving at the moment)
+    return placeOf(element).top - window.scrollY < window.innerHeight * 0.9;
   }
   // Elements fade out just before they are gone: at the bottom of the screen, or under the menu bar at the top.
   var menu_bar = document.querySelector("header"),
@@ -423,13 +423,27 @@ export function revealOnScroll(galleries_ready, with_page, origin_card) {
         setTimeout(resolve, STUCK_MS + 300);
       }),
     ]);
+  // While a page grows out of a card it is small and cut to shape, so what is on the screen can't be told until it is done.
+  var grown =
+    zoom && zoom.is_opening
+      ? new Promise(function (resolve) {
+          setTimeout(resolve, OPEN_MS + 40);
+        })
+      : null;
+  function watch(element) {
+    if (!grown) return current_observer.observe(element);
+    grown.then(function () {
+      if (token === reveal_token) current_observer.observe(element);
+    });
+  }
   elements.forEach(function (element) {
     var show = function () {
       if (token !== reveal_token) return;
-      // (photos that arrive after the page has started to appear fade in by themselves)
-      if (with_page && Date.now() - started < ZOOM_MS * FADE_START)
-        showWithPage(element);
-      current_observer.observe(element);
+      if (zoom && onScreen(element)) {
+        if (Date.now() - started < READY_MS) element.classList.remove("rv");
+        else fadeIn(element); // a photo that arrives after the page has started to appear fades in by itself
+      }
+      watch(element);
     };
     if (
       banner_ready &&

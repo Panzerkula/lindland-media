@@ -626,7 +626,8 @@ main {
 .in-left {
   animation: in-l 0.35s ease-out;
 }
-/* The page you are leaving when you go back, and its shadow (see zoomPage in js/site/effects.js) */
+/* The page you are leaving when you open a card or go back, and the shadow around the page that changes size
+   (see growPage and shrinkPage in js/site/effects.js) */
 .page-zoom,
 .page-zoom-shadow {
   position: fixed;
@@ -647,20 +648,18 @@ main {
     0 10px 50px rgba(0, 0, 0, 0.45),
     0 0 14px rgba(0, 0, 0, 0.35);
 }
-/* A card that is being opened (see zoomCard in js/site/effects.js) */
-.card-zoom {
-  position: fixed;
-  z-index: 4; /* above the page, below the menu bar */
-  display: block !important;
-  margin: 0 !important;
-  pointer-events: none;
-  will-change: transform, opacity;
+/* Opening a card: the new page grows on top of the old one, on a sheet of the background colour */
+.page-opening .page-zoom {
+  z-index: 3;
 }
-.card-zoom > a.card.link {
-  width: 100%;
-  height: 100%;
-  transform: none;
-  transition: none;
+.page-opening .page-zoom-shadow {
+  background: var(--bg);
+}
+.page-opening #app,
+.page-opening > footer {
+  position: relative;
+  z-index: 4;
+  transform-origin: 0 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .in-right,
