@@ -501,6 +501,11 @@ section {
 .two .x {
   flex: 1 1 320px;
 }
+@media (min-width: 750px) {
+  .two h2 {
+    margin-top: -0.5em; /* the empty space above the letters, so that they start level with the portrait */
+  }
+}
 /* Side by side where there is room, under each other on phones */
 .quotes {
   display: grid;
