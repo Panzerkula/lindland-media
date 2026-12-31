@@ -4,11 +4,11 @@ window.SITE_DATA = {
     name: "Lindland Media",
     tagline: "grafisk design · foto · video",
     footer: "© Lindland Media",
-    logoLight: "", // logo shown in light mode, e.g. "/media/…" or "img/logo-lys.png"
-    logoDark: "", // logo shown in dark mode
+    logoLight: "",
+    logoDark: "",
     logoAlt: "Lindland Media",
-    faviconLight: "/img/favicon-light.png", // tab icon when the browser is in light mode (square image)
-    faviconDark: "/img/favicon-dark.png", // tab icon when the browser is in dark mode
+    faviconLight: "/img/favicon-light.png",
+    faviconDark: "/img/favicon-dark.png",
   },
 
   nav: [
@@ -20,12 +20,12 @@ window.SITE_DATA = {
   hero: {
     title: "Even Lindland",
     text: "Multimedieprodusent – grafisk design, foto, video og webutvikling.",
-    image: "", // first banner photo or short video, e.g. "/media/….mp4" or "img/banner.jpg"
-    mobileImage: "", // optional: what phones get instead of image (e.g. a taller video)
-    images: [], // more banner photos or videos: { image: "", mobileImage: "" }. With 2+ in total the banner fades between them.
-    interval: "5", // seconds each photo is shown (2–60)
-    stillImage: "", // optional: photo shown when a banner video can't play
-    stillMobileImage: "", // optional: what phones get instead of stillImage
+    image: "",
+    mobileImage: "",
+    images: [],
+    interval: "5",
+    stillImage: "",
+    stillMobileImage: "",
     cta: { label: "Se portefølje", href: "/portefolje" },
   },
 
@@ -36,7 +36,7 @@ window.SITE_DATA = {
       "I løpet av studietiden har jeg arbeidet for studentorganisasjoner som Align Racing UiA, først som grafisk designer og fotograf, deretter som markedsføringsleder, og MediaConnect, først som grafisk designer og teknisk ansvarlig, deretter som styreleder.",
       "Jeg har lært hvordan din bedrift, arrangement eller foretak kan bli synlig, på en profesjonell og effektiv måte. Er dette noe du kunne trenge hjelp med, har du funnet rette mann!",
     ],
-    image: "", // e.g. "img/portrett.jpg"
+    image: "",
     imageAlt: "Portrettbilde",
     cta: { label: "Kontakt meg", href: "/kontakt" },
   },
@@ -72,7 +72,7 @@ window.SITE_DATA = {
   },
 
   quote: {
-    interval: "7", // seconds between each move, when there are more quotes than fit
+    interval: "7", // seconds between each move, when there are more quotes than fit the browser
     items: [
       {
         text: "Et godt sitat er vanskelig å komme på",
@@ -85,21 +85,11 @@ window.SITE_DATA = {
     title: "Portefølje",
     intro: "Et utvalg av arbeid innen design, foto, video og webutvikling.",
     buttonLabel: "Se mer her",
-    // image: path to a photo, e.g. "img/prosjekt1.jpg" (leave "" for a coloured placeholder)
-    backLabelHome: "← Hjem",
-    backLabel: "← Portefølje",
+    backLabelHome: "< Hjem",
+    backLabel: "< Portefølje",
     notFound: "Fant ikke dette prosjektet.",
-    visitLabel: "Besøk nettsiden", // the button at the bottom of a card's own page (a card can have its own visitLabel)
-    repoLabel: "GitHub >", // the button next to it, for cards with a repoUrl
-    // Every item gets its own page at /portefolje/<slug>. Fill it in from the editor:
-    //   slug: page address (empty = made from the title)   body: page text (blank line = new paragraph)
-    //   gallery: [{ image, imageLight, imageDark, caption, title, slug, pageImage, body, link, visitLabel, repoUrl }]  (all but image and caption are only used in the "cards" style)   videos: [{ url }]  (YouTube or Vimeo links)
-    //   galleryStyle: "" = photo mosaic (default), "cards" = every photo is a card with its own page at /portefolje/<slug>/<card slug>
-    //   a card's page: slug (empty = made from the title), pageImage (empty = same as the card), body, link (the website its button opens), repoUrl (its GitHub repository: a second button)
-    //   cardPages: what a card's page looks like. "" = big picture, then text. "photos" = text, then photos:
-    //     the card's own picture (not if ownPhoto is "no") and its photos: [{ image, caption }]
-    //   linkLabel + linkUrl: an optional button under the project's content (e.g. a link to a channel)
-    //   externalUrl: a full web address (https://...). If set, the cards send visitors there instead of to the project page.
+    visitLabel: "Besøk nettsiden",
+    repoLabel: "GitHub >",
     items: [
       {
         title: "Grafisk design",
@@ -191,7 +181,7 @@ window.SITE_DATA = {
     },
   },
 
-  // Wording that isn't page content: labels for screen readers and the photo viewer.
+  // Wording that isn't page content, labels for screen readers and the photo viewer.
   ui: {
     photoOpen: "Åpne bilde",
     viewerLabel: "Bildevisning",
@@ -201,8 +191,8 @@ window.SITE_DATA = {
     videoTitle: "Video",
     quotesPause: "Stopp sitatene",
     quotesPlay: "Start sitatene",
-    honeypotLabel: "Nettsted", // a hidden field that only spam bots fill in; visitors never see it
-    notFoundText: "Siden finnes ikke, eller så har den fått en ny adresse.", // shown on addresses that don't exist
+    honeypotLabel: "Nettsted", // a hidden field that only spam bots fill in, real users never see it
+    notFoundText: "Siden finnes ikke, eller så har den fått en ny adresse.",
   },
 
   // Wording for search engines and link previews (page titles use the menu labels above).
