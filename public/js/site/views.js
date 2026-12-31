@@ -5,6 +5,7 @@ import { slugsOf, cardsOf, findCard } from "./slugs.js";
 import {
   card,
   portfolioLink,
+  categoryPhotos,
   section,
   heroImages,
   heroStill,
@@ -12,6 +13,7 @@ import {
   isExternal,
   isVideo,
 } from "./templates.js";
+import { photosInside } from "./cards.js";
 import {
   photoSize,
   coverUrl,
@@ -417,6 +419,7 @@ export var views = {
                   title: service.title,
                   text: service.text,
                   image: service.image,
+                  photos: categoryPhotos(service, index),
                   color: service.color,
                   href: portfolioLink(service, index),
                 },
@@ -485,6 +488,7 @@ export var views = {
                 title: project.title,
                 text: project.text,
                 image: catImage(project, index),
+                photos: photosInside(project),
                 color: project.color,
                 href: isExternal(project.externalUrl)
                   ? project.externalUrl.trim()

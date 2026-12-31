@@ -403,6 +403,39 @@ section {
   object-fit: cover;
   display: block;
 }
+/* The photos inside a category, that a card fades through (js/site/cards.js). Each one lies on top of the one before. */
+.card-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--card);
+  animation: card-photo 1.2s ease-in-out;
+}
+.card-photo.leaving {
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+@keyframes card-photo {
+  from {
+    opacity: 0;
+  }
+}
+.card-photo.whole img,
+.card-photo.logo img {
+  object-fit: contain;
+}
+.card-photo.whole .backdrop {
+  object-fit: cover;
+  filter: blur(14px) brightness(calc(var(--dim) * 0.7));
+  transform: scale(1.2); /* (the blur makes the edges see-through: keep them outside the card) */
+}
+.card-photo.logo {
+  background: var(--alt);
+}
+.card-photo.logo img {
+  box-sizing: border-box;
+  padding: 7%; /* margin around the logo: bigger number = smaller logo */
+}
 .card .t {
   padding: 16px;
   flex: 1;

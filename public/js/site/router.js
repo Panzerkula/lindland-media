@@ -23,6 +23,7 @@ import {
 } from "./effects.js";
 import { arrangeGalleries } from "./mosaic.js";
 import { startQuotes } from "./quotes.js";
+import { startCards } from "./cards.js";
 
 var previous_position = -1,
   last_page_id = "",
@@ -95,6 +96,7 @@ export function route(skip_effects, clicked) {
   var galleries_ready = arrangeGalleries();
   startSlides();
   startQuotes();
+  startCards();
   // (going home always leads to the top; a "back" link may start further down the page, at the card)
   var origin_card =
     lifted && !is_card && !is_home ? findOrigin(left_page) : null;

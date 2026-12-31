@@ -3,12 +3,15 @@ import { site_content } from "./state.js";
 import { escapeHtml, link } from "./dom.js";
 import { slugsOf } from "./slugs.js";
 import { coverUrl } from "./photos.js";
+import { photosInside } from "./cards.js";
 
 // A card with a photo shows only the photo (no title on it); without a photo it shows a coloured box with the title.
 // width = how wide the card is on this screen
 export function cardMedia(item, width) {
   return item.image
-    ? '<div class="ph photo"><img src="' +
+    ? '<div class="ph photo"' +
+        (item.photos || "") + // (the photos inside the category, see cards.js)
+        '><img src="' +
         escapeHtml(coverUrl(item.image, width, (width * 16) / 25)) +
         '" alt="' +
         escapeHtml(item.title) +
@@ -58,10 +61,9 @@ export function card(item, button_label, whole_card, width) {
     (is_link ? "</a>" : "</div>")
   );
 }
-// The portfolio page that belongs to a front-page category: same title, otherwise same position.
-export function portfolioLink(category, index) {
+// The project that belongs to a front-page category: same title, otherwise same position (-1 = none).
+function projectIndex(category, index) {
   var projects = site_content.portfolio.items,
-    project_slugs = slugsOf(projects),
     title = String(category.title).trim().toLowerCase();
   var match = projects
     .map(function (project) {
@@ -69,6 +71,18 @@ export function portfolioLink(category, index) {
     })
     .indexOf(title);
   if (match < 0) match = index < projects.length ? index : -1;
+  return match;
+}
+// The photos inside it, for its card.
+export function categoryPhotos(category, index) {
+  var match = projectIndex(category, index);
+  return match < 0 ? "" : photosInside(site_content.portfolio.items[match]);
+}
+// The address of its page.
+export function portfolioLink(category, index) {
+  var projects = site_content.portfolio.items,
+    project_slugs = slugsOf(projects),
+    match = projectIndex(category, index);
   if (match < 0) return "";
   return isExternal(projects[match].externalUrl)
     ? projects[match].externalUrl.trim()
