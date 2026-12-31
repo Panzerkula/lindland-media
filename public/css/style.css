@@ -494,8 +494,9 @@ section {
   flex: 0 1 344px;
   max-width: 100%;
   min-width: 0;
-  height: 300px;
-  object-fit: cover;
+  min-height: 300px;
+  aspect-ratio: auto;
+  align-self: stretch; /* the portrait is as tall as the text next to it; what sticks out is cut off */
 }
 .two .x {
   flex: 1 1 320px;

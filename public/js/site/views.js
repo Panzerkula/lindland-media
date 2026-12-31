@@ -382,7 +382,10 @@ export var views = {
           (about.image
             ? '<div class="ph photo"><img src="' +
               escapeHtml(
-                coverUrl(about.image, isMobile() ? pageWidth() : 344, 300),
+                // (next to the text it is as tall as the text: usually 400 to 600 pixels)
+                isMobile()
+                  ? coverUrl(about.image, pageWidth(), 300)
+                  : coverUrl(about.image, 344, 500),
               ) +
               '" alt="' +
               escapeHtml(about.imageAlt) +
