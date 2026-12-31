@@ -324,6 +324,12 @@ h1.page:after {
 section {
   padding: 40px 0;
 }
+/* A heading at the top of a section: take away the empty space above the letters, so that the section has as much
+   space at the top as at the bottom */
+.w > h1.page:first-child,
+.w > h2:first-child {
+  margin-top: -0.5em;
+}
 #app > :nth-child(even),
 .page-zoom > :nth-child(even):not(footer) {
   background: var(--alt);
@@ -512,6 +518,7 @@ section {
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 0 40px;
   align-items: start;
+  margin-top: -24px; /* (the space above the first row of quotes, see "blockquote") */
 }
 /* Moving along: two show at a time, one on phones (js/site/quotes.js) */
 .quotes.run {
@@ -545,7 +552,7 @@ section {
   display: block;
   width: 32px;
   height: 32px;
-  margin: 12px 0 0 auto;
+  margin: 12px 0 -10px auto; /* (the button is taller than its symbol) */
   padding: 0;
   border: 0;
   background: none;
