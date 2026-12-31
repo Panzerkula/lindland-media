@@ -217,7 +217,7 @@ export function growPage(lifted) {
     footer,
     [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }],
     OPEN_MS,
-  ).onfinish = clearLifted;
+  ).onfinish = finishZoom;
 }
 // The same rectangle, but smaller, around the same middle.
 function smaller(seen) {
@@ -260,7 +260,7 @@ export function stepBackHome(lifted) {
   );
   play(home, appear, HOME_MS);
   play(document.querySelector("body > footer"), appear, HOME_MS);
-  play(lifted.page, disappear, HOME_MS).onfinish = clearLifted;
+  play(lifted.page, disappear, HOME_MS).onfinish = finishZoom;
 }
 export function shrinkPage(lifted, origin_card) {
   var seen = lifted.seen,
@@ -283,7 +283,7 @@ export function shrinkPage(lifted, origin_card) {
     ];
   play(byId("app"), appear, BACK_MS);
   play(document.querySelector("body > footer"), appear, BACK_MS);
-  play(lifted.page, disappear, BACK_MS).onfinish = clearLifted;
+  play(lifted.page, disappear, BACK_MS).onfinish = finishZoom;
   // The card gives way a little when the page lands in it. ("scale" by itself, so that it doesn't get in the way of
   // the card's own movements, which use "transform".)
   if (origin_card)
@@ -296,6 +296,19 @@ export function shrinkPage(lifted, origin_card) {
       ],
       { duration: LANDING_MS, delay: BACK_MS * 0.7, easing: "ease-in-out" },
     );
+}
+function finishZoom() {
+  clearLifted();
+  startVideos();
+}
+// Loads the players of the embedded videos on the page.
+export function startVideos() {
+  byId("app")
+    .querySelectorAll(".pf-video[data-src]")
+    .forEach(function (player) {
+      player.src = player.getAttribute("data-src");
+      player.removeAttribute("data-src");
+    });
 }
 export function clearLifted() {
   page_animations.forEach(function (animation) {

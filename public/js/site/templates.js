@@ -132,7 +132,11 @@ export function videoHtml(url) {
     embed_url = "https://player.vimeo.com/video/" + match[1];
   if (embed_url)
     return (
-      '<iframe class="pf-video" src="' +
+      // (the player is heavy to load, so startVideos() in effects.js does that when the page has finished moving;
+      // the connection is made ready in the meantime)
+      '<link rel="preconnect" href="' +
+      new URL(embed_url).origin +
+      '"><iframe class="pf-video" data-src="' +
       embed_url +
       '" loading="lazy" allowfullscreen title="' +
       escapeHtml(site_content.ui.videoTitle) +

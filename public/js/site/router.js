@@ -19,6 +19,7 @@ import {
   guardHero,
   cardPhotos,
   startSlides,
+  startVideos,
 } from "./effects.js";
 import { arrangeGalleries } from "./mosaic.js";
 import { startQuotes } from "./quotes.js";
@@ -104,6 +105,7 @@ export function route(skip_effects, clicked) {
   else if (lifted && is_home) stepBackHome(lifted);
   else if (lifted) shrinkPage(lifted, origin_card);
   else if (direction) swipe(direction);
+  if (!lifted) startVideos(); // (otherwise when the zoom has finished)
   document.querySelectorAll("#links a").forEach(function (anchor) {
     anchor.classList.toggle("on", anchor.getAttribute("data-v") === page_id);
   });

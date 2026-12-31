@@ -12,7 +12,7 @@ var BLOCK_MAX = 6; // most photos in one block (each one more makes about five t
 
 // The height of a part is always "slope * width + extra" (extra comes from the gaps between photos).
 function photoPart(index, ratio) {
-  return { index: index, slope: 1 / ratio, extra: 0 };
+  return { index: index, slope: 1 / ratio, extra: 0, is_row: true };
 }
 function joinParts(first, second, stacked, gap) {
   var sum = first.slope + second.slope;
@@ -20,6 +20,7 @@ function joinParts(first, second, stacked, gap) {
     first: first,
     second: second,
     stacked: stacked,
+    is_row: !stacked && first.is_row && second.is_row,
     slope: stacked ? sum : (first.slope * second.slope) / sum,
     extra: stacked
       ? first.extra + second.extra + gap
@@ -46,38 +47,55 @@ function placePart(part, left, top, width, gap, places) {
     placePart(second, left, top, width, gap, places);
   } else {
     // both get the same height
-    var first_width =
-      (second.slope * (width - gap) + second.extra - first.extra) /
-      (first.slope + second.slope);
+    var first_width = firstWidth(part, width, gap);
     placePart(first, left, top, first_width, gap, places);
     left += first_width + gap;
     placePart(second, left, top, width - gap - first_width, gap, places);
   }
 }
 
-// How far a block is from the ideal (0 = every photo has exactly its fair share).
-function blockCost(part, photos, width, gap, fair_area) {
-  var places = {},
-    cost = 0;
-  placePart(part, 0, 0, width, gap, places);
-  Object.keys(places).forEach(function (index) {
-    var place = places[index],
-      photo = photos[index];
-    if (!(place.width > 0)) return (cost = Infinity);
-    var off = Math.log(
-      (place.width * place.height) / (fair_area * photo.share),
+// The width of the first of two parts that are side by side: the one that makes both equally high.
+function firstWidth(part, width, gap) {
+  return (
+    (part.second.slope * (width - gap) + part.second.extra - part.first.extra) /
+    (part.first.slope + part.second.slope)
+  );
+}
+// How far a part is from the ideal (0 = every photo has exactly its fair share), added to the cost so far.
+// This runs thousands of times just before a page opens, so it gives up as soon as the cost passes the limit.
+function addCost(part, cost, limit, photos, width, gap, fair_area) {
+  if (part.index === undefined) {
+    var first_width = part.stacked ? width : firstWidth(part, width, gap),
+      second_width = part.stacked ? width : width - gap - first_width;
+    cost = addCost(
+      part.first,
+      cost,
+      limit,
+      photos,
+      first_width,
+      gap,
+      fair_area,
     );
-    // Too small is worse than too big, and far off is much worse than a little off.
-    cost += (off * off + 3 * Math.pow(off, 4)) * (off < 0 ? 1.5 : 1);
-    // Enlarging a small file makes it blurry.
-    var enlarged = Math.log(place.width / photo.width);
-    if (enlarged > 0) cost += enlarged * enlarged * 4;
-  });
-  // A plain row of photos works, but is the least interesting to look at.
-  var one_row = Object.keys(places).every(function (index) {
-    return places[index].top === 0;
-  });
-  return cost + (one_row ? 0.25 : 0);
+    if (cost >= limit) return Infinity;
+    return addCost(
+      part.second,
+      cost,
+      limit,
+      photos,
+      second_width,
+      gap,
+      fair_area,
+    );
+  }
+  if (!(width > 0)) return Infinity;
+  var photo = photos[part.index],
+    off = Math.log((width * part.slope * width) / (fair_area * photo.share));
+  // Too small is worse than too big, and far off is much worse than a little off.
+  cost += (off * off + 3 * Math.pow(off, 4)) * (off < 0 ? 1.5 : 1);
+  // Enlarging a small file makes it blurry.
+  var enlarged = Math.log(width / photo.width);
+  if (enlarged > 0) cost += enlarged * enlarged * 4;
+  return cost;
 }
 
 // photos: [{ width, height }] in pixels. Returns { places: [{ left, top, width, height }], height }.
@@ -124,8 +142,14 @@ export function mosaicLayout(photos, width, gap, fair_area) {
     best[end] = { cost: Infinity };
     for (var start = Math.max(0, end - BLOCK_MAX); start < end; start++)
       splitsOf(start, end).forEach(function (part) {
+        // A plain row of photos works, but is the least interesting to look at.
+        var row_cost = part.is_row ? 0.25 : 0,
+          limit = best[end].cost - best[start].cost - row_cost;
+        if (limit <= 0) return;
         var cost =
-          best[start].cost + blockCost(part, photos, width, gap, fair_area);
+          best[start].cost +
+          row_cost +
+          addCost(part, 0, limit, photos, width, gap, fair_area);
         if (cost < best[end].cost)
           best[end] = { cost: cost, part: part, start: start };
       });
