@@ -229,13 +229,7 @@ export function arrangeGalleries() {
       };
       var finish = function () {
         arrange(gallery);
-        // a photo that was too slow (see WAIT_MS) gets its real proportions when it arrives
-        images.forEach(function (image) {
-          if (!sizeOf(image))
-            image.addEventListener("load", function () {
-              arrange(gallery);
-            });
-        });
+        watchSlowPhotos(gallery, images);
         followWidth(gallery);
       };
       if (images.every(sizeOf)) return finish();
@@ -250,6 +244,20 @@ export function arrangeGalleries() {
       });
     }),
   );
+}
+// A photo that was too slow (see WAIT_MS) got a guessed place, and would be cut off there. Lay out again as soon as
+// its real proportions are known, which is long before the whole file has arrived.
+function watchSlowPhotos(gallery, images) {
+  var known_count = images.filter(sizeOf).length;
+  if (known_count === images.length) return;
+  var timer = setInterval(function () {
+    var count = gallery.isConnected ? images.filter(sizeOf).length : 0;
+    if (count > known_count) {
+      known_count = count;
+      arrange(gallery);
+    }
+    if (!gallery.isConnected || count === images.length) clearInterval(timer);
+  }, 100);
 }
 // Lay out again when the page gets wider or narrower (e.g. a phone turned sideways).
 function followWidth(gallery) {
