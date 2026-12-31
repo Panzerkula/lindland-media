@@ -149,7 +149,6 @@ export function closeViewer() {
 }
 var FIGURE_SELECTOR = ".pf-gallery figure"; // everything that opens the viewer
 export function galleryClicks() {
-  var app = byId("app");
   var openFigure = function (figure) {
     var figures = Array.prototype.slice.call(
       figure.parentNode.querySelectorAll("figure"),
@@ -165,11 +164,12 @@ export function galleryClicks() {
       figures.indexOf(figure),
     );
   };
-  app.addEventListener("click", function (event) {
+  // (on the document, because the page element is replaced when you go back: see liftPage in effects.js)
+  document.addEventListener("click", function (event) {
     var figure = event.target.closest && event.target.closest(FIGURE_SELECTOR);
     if (figure) openFigure(figure);
   });
-  app.addEventListener("keydown", function (event) {
+  document.addEventListener("keydown", function (event) {
     var figure = event.target.closest && event.target.closest(FIGURE_SELECTOR);
     if (
       figure &&

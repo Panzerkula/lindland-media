@@ -201,7 +201,7 @@ export function arrangeGalleries() {
   });
   resize_observers = [];
   var galleries = Array.prototype.slice.call(
-    document.querySelectorAll(".pf-gallery:not(.one)"),
+    document.querySelectorAll("#app .pf-gallery:not(.one)"),
   );
   return Promise.all(
     galleries.map(function (gallery) {
