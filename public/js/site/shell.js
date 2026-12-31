@@ -2,6 +2,10 @@
 import { site_content } from "./state.js";
 import { byId, escapeHtml } from "./dom.js";
 import { views } from "./views.js";
+import { containUrl, placeHolder } from "./photos.js";
+
+var LOGO_HEIGHT = 48, // as in css/style.css
+  LOGO_MAX_WIDTH = 600;
 
 export function renderShell() {
   site_content.nav = site_content.nav.filter(function (page) {
@@ -12,19 +16,23 @@ export function renderShell() {
     dark = brand.logoDark;
   if (light || dark) {
     // image logo; one image is used for both modes if only one is set
-    var alt = escapeHtml(brand.logoAlt || brand.name);
+    var logoImage = function (url, class_name) {
+      return (
+        '<img class="' +
+        class_name +
+        '" src="' +
+        escapeHtml(containUrl(url, LOGO_MAX_WIDTH, LOGO_HEIGHT)) +
+        '"' +
+        placeHolder(url) +
+        ' alt="' +
+        escapeHtml(brand.logoAlt || brand.name) +
+        '">'
+      );
+    };
     byId("logo").innerHTML =
       light && dark
-        ? '<img class="logo-light" src="' +
-          escapeHtml(light) +
-          '" alt="' +
-          alt +
-          '"><img class="logo-dark" src="' +
-          escapeHtml(dark) +
-          '" alt="' +
-          alt +
-          '">'
-        : '<img src="' + escapeHtml(light || dark) + '" alt="' + alt + '">';
+        ? logoImage(light, "logo-light") + logoImage(dark, "logo-dark")
+        : logoImage(light || dark, "");
   } else {
     byId("logo").innerHTML =
       escapeHtml(brand.name) +

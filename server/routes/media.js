@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const media = require("../data/media");
 const { LIMITS } = require("../config");
 const { requireAuth } = require("../auth");
+const { queueVersions } = require("../photos");
 
 const router = express.Router();
 
@@ -33,6 +34,7 @@ router.post("/api/media", requireAuth, readUpload, async (req, res, next) => {
     const id = crypto.randomUUID(),
       mime = req.headers["content-type"].split(";")[0];
     await media.addFile(id, mime, req.body);
+    queueVersions(id); // (carries on in the background)
     // Videos get a file ending in their address (/media/<id>.mp4) so the site can tell them from photos.
     res.json({ id, url: "/media/" + id + (LIMITS.video.ext[mime] || "") });
   } catch (error) {
@@ -77,6 +79,15 @@ router.get("/media/:id", async (req, res, next) => {
       "Content-Type": mime,
       "Cache-Control": "public, max-age=31536000, immutable",
     });
+    // ?w=800 asks for a smaller version of a photo.
+    const wanted_width = +req.query.w;
+    if (LIMITS.photo.versions.some(({ width }) => width === wanted_width)) {
+      const version = await media.readVersion(id, wanted_width);
+      if (version) return res.type("image/webp").send(version);
+      // Not made yet: the full photo for now, but ask again soon.
+      if (LIMITS.photo.types.includes(mime) && !info.width)
+        res.set("Cache-Control", "public, max-age=60");
+    }
     if (!LIMITS.video.types.includes(mime))
       return res.send(await media.readFile(id));
     // Videos are sent in pieces on request (Range), which browsers need to play and seek them (Safari insists).

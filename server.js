@@ -7,6 +7,7 @@ const { createTables } = require("./server/db");
 const { seedContent } = require("./server/content");
 const { dummyHash } = require("./server/auth");
 const { pages, notFound } = require("./server/pages");
+const { queueUnfinished } = require("./server/photos");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -43,6 +44,7 @@ createTables()
   .then(seedContent)
   .then(dummyHash)
   .then(() => app.listen(PORT, () => console.log("Listening on " + PORT)))
+  .then(queueUnfinished)
   .catch((error) => {
     console.error("Startup failed:", error);
     process.exit(1);

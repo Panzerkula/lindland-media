@@ -18,6 +18,19 @@ const absUrl = (req, url) =>
       ? url
       : baseUrl(req) + (url.charAt(0) === "/" ? "" : "/") + url;
 
+// For search results, when the banner has no text: the "About me" text, from the first real paragraph
+// (so not a short greeting or name).
+function aboutText(content) {
+  const paragraphs = (content.about && content.about.paragraphs) || [];
+  return paragraphs
+    .slice(
+      Math.max(
+        paragraphs.findIndex((paragraph) => String(paragraph).length > 60),
+        0,
+      ),
+    )
+    .join(" ");
+}
 function pageMeta(content, id, slug, card_slug) {
   // -> { title, description, image, status }
   const brand = content.brand || {},
@@ -29,8 +42,9 @@ function pageMeta(content, id, slug, card_slug) {
     page_id;
   const categories = (content.services && content.services.items) || [],
     items = (content.portfolio && content.portfolio.items) || [];
-  // Link previews need a photo, so the first banner entry that is not a video.
+  // Link previews need a photo, so the banner's still image, or the first banner entry that is not a video.
   const hero =
+    (content.hero || {}).stillImage ||
     [(content.hero || {}).image]
       .concat(
         ((content.hero || {}).images || []).map(
@@ -102,7 +116,11 @@ function pageMeta(content, id, slug, card_slug) {
   if (id === "portefolje")
     return {
       title: label("portefolje") + " – " + name,
-      description: shorten(content.portfolio && content.portfolio.intro, 200),
+      description: shorten(
+        (content.portfolio && content.portfolio.intro) ||
+          items.map((item) => item.title).join(", "),
+        200,
+      ),
       image: catImage(items[0] || {}, 0) || hero,
       status: 200,
     };
@@ -126,7 +144,10 @@ function pageMeta(content, id, slug, card_slug) {
     };
   return {
     title: name + (brand.tagline ? " – " + brand.tagline : ""),
-    description: shorten((content.hero && content.hero.text) || "", 200),
+    description: shorten(
+      (content.hero && content.hero.text) || aboutText(content),
+      200,
+    ),
     image: hero || logo,
     status: 200,
   };

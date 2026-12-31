@@ -1,3 +1,5 @@
+import { photoSize, photoUrl } from "./photos.js";
+
 // The photo mosaic on project pages. Every photo is shown whole, there are no holes, and tall, wide and square
 // photos get about the same amount of space (in rows of equal height, tall ones would look tiny).
 //
@@ -142,19 +144,31 @@ export function mosaicLayout(photos, width, gap, fair_area) {
 }
 
 // ---------- on the page ----------
-var known_sizes = {}; // file sizes in pixels by address, so a redrawn page can be laid out at once
+var known_sizes = {}; // sizes in pixels by address, of photos the server didn't know the size of
 var UNKNOWN_SIZE = { width: 1500, height: 1000 }; // for a photo that can't be loaded
 var WAIT_MS = 4000; // longest wait for the photos' sizes
 var resize_observers = [];
 
 function sizeOf(image) {
-  var url = image.getAttribute("src");
+  var url = image.getAttribute("data-photo"),
+    size = photoSize(url);
+  if (size) return size;
   if (image.naturalWidth && image.naturalHeight)
     known_sizes[url] = {
       width: image.naturalWidth,
       height: image.naturalHeight,
     };
   return known_sizes[url];
+}
+// Now that its place is known, choose the file for it (a larger one if the place has become larger).
+function loadPhoto(image, shown_width) {
+  var url = image.getAttribute("data-photo");
+  if (!photoSize(url)) return; // (is loading the uploaded file already)
+  var loaded_for = +image.getAttribute("data-width") || 0;
+  if (shown_width <= loaded_for) return;
+  image.setAttribute("data-width", Math.ceil(shown_width));
+  var src = photoUrl(url, shown_width);
+  if (image.getAttribute("src") !== src) image.src = src;
 }
 function arrange(gallery) {
   var width = gallery.clientWidth;
@@ -188,13 +202,14 @@ function arrange(gallery) {
     ["left", "top", "width", "height"].forEach(function (property) {
       figure.style[property] = place[property].toFixed(2) + "px";
     });
+    loadPhoto(figure.querySelector("img"), place.width);
   });
   gallery.style.height = layout.height.toFixed(2) + "px";
   gallery.classList.add("arranged");
 }
 
-// Lays out the galleries on the page. Resolves when they are in place (the photos may still be loading:
-// a photo's size is known as soon as the first part of the file has arrived).
+// Lays out the galleries on the page. Resolves when they are in place (the photos may still be loading). Usually the
+// server knows every photo's size; if not, it is known as soon as the first part of the file has arrived.
 export function arrangeGalleries() {
   resize_observers.forEach(function (observer) {
     observer.disconnect();

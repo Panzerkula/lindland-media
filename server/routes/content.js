@@ -1,6 +1,7 @@
 // The site's content (read by everyone, saved by logged-in editors) and the generated js/data.js.
 const express = require("express");
 const { saveContent } = require("../data/content");
+const { listSizes } = require("../data/media");
 const { getContent } = require("../content");
 const { LIMITS } = require("../config");
 const { requireAuth } = require("../auth");
@@ -34,9 +35,17 @@ router.put(
 
 router.get("/js/data.js", async (req, res, next) => {
   try {
+    const content = JSON.stringify(await getContent(), null, 2),
+      photo_sizes = {}; // of the photos on the site, so that they can be laid out before they are loaded
+    (await listSizes()).forEach(({ id, width, height }) => {
+      if (content.includes("/media/" + id))
+        photo_sizes["/media/" + id] = [width, height];
+    });
     const script =
       "// Generated from the database – edit content in /admin, not here.\nwindow.SITE_DATA = " +
-      JSON.stringify(await getContent(), null, 2) +
+      content +
+      ";\nwindow.PHOTO_SIZES = " +
+      JSON.stringify(photo_sizes) +
       ";\n";
     res
       .set({

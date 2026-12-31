@@ -12,10 +12,19 @@ import {
   isExternal,
   isVideo,
 } from "./templates.js";
+import {
+  photoSize,
+  coverUrl,
+  containUrl,
+  pageWidth,
+  cardWidth,
+  placeHolder,
+} from "./photos.js";
 
 // The picture on a project card. With a separate light or dark mode version, both are in the page
 // and the stylesheet shows the one that fits (the browser only downloads the one that is shown).
-function cardImage(card_data, alt) {
+// width, height = the size of its box on this screen; fills = it fills the box (otherwise it is shown whole)
+function cardImage(card_data, alt, width, height, fills) {
   var light = card_data.imageLight || card_data.image,
     dark = card_data.imageDark || card_data.image;
   var imageTag = function (src, class_name) {
@@ -23,7 +32,7 @@ function cardImage(card_data, alt) {
       "<img" +
       (class_name ? ' class="' + class_name + '"' : "") +
       ' src="' +
-      escapeHtml(src) +
+      escapeHtml((fills ? coverUrl : containUrl)(src, width, height)) +
       '" alt="' +
       escapeHtml(alt) +
       '" loading="lazy">'
@@ -56,7 +65,22 @@ function bodyHtml(text) {
 }
 
 // A mosaic of photos (arranged by mosaic.js); a click opens them in the photo viewer. class_name = extra class names.
+// data-photo is the uploaded file. If its size is known, mosaic.js picks the version that fits its place, and the
+// browser waits with loading it until it is about to be seen.
 function galleryHtml(photos, alt, class_name) {
+  var is_single = class_name === " one"; // (not arranged by mosaic.js)
+  var photoSource = function (url) {
+    if (is_single)
+      return (
+        ' src="' +
+        escapeHtml(containUrl(url, pageWidth(), window.innerHeight * 0.85)) +
+        '"' +
+        placeHolder(url)
+      );
+    return photoSize(url)
+      ? ' loading="lazy"'
+      : ' src="' + escapeHtml(url) + '"';
+  };
   return (
     '<div class="pf-gallery' +
     (class_name || "") +
@@ -69,9 +93,11 @@ function galleryHtml(photos, alt, class_name) {
             site_content.ui.photoOpen +
               (photo.caption ? ": " + photo.caption : ""),
           ) +
-          '"><img src="' +
+          '"><img data-photo="' +
           escapeHtml(photo.image) +
-          '" alt="' +
+          '"' +
+          photoSource(photo.image) +
+          ' alt="' +
           escapeHtml(photo.caption || alt) +
           '">' +
           (photo.caption
@@ -121,12 +147,20 @@ function cardView(found) {
         ? text + cardPhotosHtml(card_data, title)
         : card_data.pageImage
           ? '<img class="pf-cover full" src="' +
-            escapeHtml(card_data.pageImage) +
-            '" alt="' +
+            escapeHtml(
+              containUrl(
+                card_data.pageImage,
+                pageWidth(),
+                window.innerHeight * 0.85,
+              ),
+            ) +
+            '"' +
+            placeHolder(card_data.pageImage) +
+            ' alt="' +
             escapeHtml(title) +
             '">'
           : '<div class="pf-cover whole">' +
-            cardImage(card_data, title) +
+            cardImage(card_data, title, pageWidth(), 400) +
             "</div>") +
       (several_photos ? "" : text) +
       (isExternal(card_data.link) || isExternal(card_data.repoUrl)
@@ -185,7 +219,8 @@ function projectView(slug) {
     return photo && photo.image;
   });
   var cards = cardsOf(project),
-    card_slugs = slugsOf(cards);
+    card_slugs = slugsOf(cards),
+    card_width = cardWidth(340);
   return section(
     "",
     back_link +
@@ -194,7 +229,9 @@ function projectView(slug) {
       "</h1>" +
       (project.image
         ? '<img class="pf-cover" src="' +
-          escapeHtml(project.image) +
+          escapeHtml(
+            coverUrl(project.image, pageWidth(), (pageWidth() * 10) / 23),
+          ) +
           '" alt="' +
           escapeHtml(project.title) +
           '">'
@@ -218,6 +255,9 @@ function projectView(slug) {
                 cardImage(
                   card_data,
                   card_data.title || card_data.caption || project.title,
+                  card_width,
+                  (card_width * 10) / 16,
+                  project.cardPages === "photos",
                 ) +
                 '<div class="t">' +
                 (card_data.title
@@ -267,10 +307,15 @@ export function notFoundView() {
   );
 }
 
+// The banner is at most 480 pixels high, and its photos zoom in a little.
+function bannerUrl(url) {
+  return coverUrl(url, pageWidth() * 1.08, 480 * 1.08);
+}
+
 export var views = {
   hjem: function () {
     var hero = site_content.hero,
-      slides = heroImages(hero, isMobile()), // phones get each slide's mobile version, where it has one
+      slides = heroImages(hero, isMobile()).map(bannerUrl), // phones get each slide's mobile version, where it has one
       about = site_content.about,
       services = site_content.services,
       quotes = site_content.quote.items.filter(function (quote) {
@@ -284,7 +329,7 @@ export var views = {
         ? '<div class="hero-clip"><div class="hero-bg" data-src="' +
           escapeHtml(slides[0]) +
           '" data-still="' +
-          escapeHtml(heroStill(hero, isMobile())) +
+          escapeHtml(bannerUrl(heroStill(hero, isMobile()))) +
           '" data-interval="' +
           escapeHtml(hero.interval) +
           '" style="--zoom:' +
@@ -318,11 +363,15 @@ export var views = {
             .join("") +
           "</div></div>"
         : "") +
-      '<div class="cap"><h1>' +
-      escapeHtml(hero.title) +
-      "</h1><p>" +
-      escapeHtml(hero.text) +
-      '</p><a class="btn" href="' +
+      '<div class="cap">' +
+      // (a page needs a main heading for search engines and screen readers, also when the banner shows no title)
+      (hero.title
+        ? "<h1>" + escapeHtml(hero.title) + "</h1>"
+        : '<h1 class="unseen">' +
+          escapeHtml(site_content.brand.name) +
+          "</h1>") +
+      (hero.text ? "<p>" + escapeHtml(hero.text) + "</p>" : "") +
+      '<a class="btn" href="' +
       escapeHtml(link(hero.cta.href)) +
       '">' +
       escapeHtml(hero.cta.label) +
@@ -332,7 +381,9 @@ export var views = {
         '<div class="two">' +
           (about.image
             ? '<div class="ph photo"><img src="' +
-              escapeHtml(about.image) +
+              escapeHtml(
+                coverUrl(about.image, isMobile() ? pageWidth() : 344, 300),
+              ) +
               '" alt="' +
               escapeHtml(about.imageAlt) +
               '"></div>'
@@ -368,6 +419,7 @@ export var views = {
                 },
                 "",
                 true,
+                cardWidth(240, services.items.length),
               );
             })
             .join("") +
@@ -437,6 +489,7 @@ export var views = {
               },
               "",
               true,
+              cardWidth(240, portfolio.items.length),
             );
           })
           .join("") +

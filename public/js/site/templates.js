@@ -2,12 +2,14 @@
 import { site_content } from "./state.js";
 import { escapeHtml, link } from "./dom.js";
 import { slugsOf } from "./slugs.js";
+import { coverUrl } from "./photos.js";
 
 // A card with a photo shows only the photo (no title on it); without a photo it shows a coloured box with the title.
-export function cardMedia(item) {
+// width = how wide the card is on this screen
+export function cardMedia(item, width) {
   return item.image
     ? '<div class="ph photo"><img src="' +
-        escapeHtml(item.image) +
+        escapeHtml(coverUrl(item.image, width, (width * 16) / 25)) +
         '" alt="' +
         escapeHtml(item.title) +
         '"></div>'
@@ -25,7 +27,7 @@ function newTab(href) {
   return isExternal(href) ? ' target="_blank" rel="noopener"' : "";
 }
 // whole_card = the entire card is the link (the button then is only a look, since links cannot sit inside links).
-export function card(item, button_label, whole_card) {
+export function card(item, button_label, whole_card, width) {
   var is_link = whole_card && item.href;
   return (
     (is_link
@@ -35,7 +37,7 @@ export function card(item, button_label, whole_card) {
         newTab(item.href) +
         ">"
       : '<div class="card">') +
-    cardMedia(item) +
+    cardMedia(item, width) +
     '<div class="t"><h3>' +
     escapeHtml(item.title) +
     "</h3><p>" +

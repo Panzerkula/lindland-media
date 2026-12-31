@@ -51,6 +51,17 @@ module.exports = {
       maxBytes: "6mb",
       types: ["image/jpeg", "image/png", "image/webp", "image/gif"],
     },
+    // Smaller versions of photos (see server/photos.js). The widths are the same as in public/js/site/photos.js.
+    photo: {
+      types: ["image/jpeg", "image/png", "image/webp"], // (not GIF: it would stop moving)
+      versions: [
+        { width: 480, quality: 82 },
+        { width: 800, quality: 82 },
+        { width: 1200, quality: 84 },
+        { width: 1600, quality: 90 }, // the photo viewer
+      ],
+      worthIt: 0.8, // a version is only kept if it is smaller than this part of the uploaded file
+    },
     // Short banner videos (front page only). They are stored in the database like photos, so keep them small.
     video: {
       maxBytes: "25mb",

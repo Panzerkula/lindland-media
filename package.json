@@ -8,11 +8,12 @@
     "dev": "node -r dotenv/config server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.9"
   },
   "dependencies": {
     "express": "^4.19.2",
-    "pg": "^8.11.5"
+    "pg": "^8.11.5",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "dotenv": "^18.0.10"

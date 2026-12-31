@@ -2,6 +2,7 @@
 import { site_content } from "./state.js";
 import { byId, escapeHtml } from "./dom.js";
 import { preload } from "./effects.js";
+import { photoSize, photoUrl } from "./photos.js";
 
 var viewer = null,
   viewer_photos = [],
@@ -101,7 +102,7 @@ function buildViewer() {
     event.preventDefault();
   });
 }
-// Show the photo with this index. The full uploaded file is used, scaled down only to fit the window.
+// Show the photo with this index, in full size (scaled down only to fit the window).
 function showPhoto(index) {
   var count = viewer_photos.length;
   current_index = (index + count) % count;
@@ -156,8 +157,10 @@ export function galleryClicks() {
     openViewer(
       figures.map(function (item) {
         var caption = item.querySelector("figcaption");
+        var url = item.querySelector("img").getAttribute("data-photo"),
+          size = photoSize(url);
         return {
-          src: item.querySelector("img").getAttribute("src"),
+          src: size ? photoUrl(url, size.width) : url,
           caption: caption ? caption.textContent : "",
         };
       }),

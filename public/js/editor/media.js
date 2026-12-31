@@ -205,7 +205,7 @@ export function refreshLibrary() {
           picture.preload = "metadata";
           picture.setAttribute("playsinline", "");
           picture.src = file.url + "#t=0.1";
-        } else picture.src = file.url;
+        } else picture.src = file.url + "?w=480"; // (a small version, if there is one)
         picture.alt = "";
         if (onLibraryPick)
           picture.onclick = function () {

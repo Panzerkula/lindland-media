@@ -392,6 +392,14 @@ export function guardHero() {
     if (!loaded && hero.isConnected) hero.classList.add("no-img");
   });
 }
+// Resolves when a photo can be shown (or can't be loaded). The browser starts loading it when it is almost in view.
+function photoLoaded(image) {
+  return new Promise(function (resolve) {
+    if (image.complete && image.getAttribute("src")) return resolve();
+    image.addEventListener("load", resolve);
+    image.addEventListener("error", resolve);
+  });
+}
 function fadeIn(element) {
   if (!element.classList.contains("rv")) return; // is showing already
   if (element.classList.contains("card")) {
@@ -493,7 +501,11 @@ export function revealOnScroll(galleries_ready, zoom) {
     ) {
       banner_ready.then(show);
     } else if (element.matches(".pf-gallery figure")) {
-      galleries_ready.then(show);
+      galleries_ready
+        .then(function () {
+          return photoLoaded(element.querySelector("img"));
+        })
+        .then(show);
     } else show();
   });
 }
