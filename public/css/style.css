@@ -626,10 +626,11 @@ main {
 .in-left {
   animation: in-l 0.35s ease-out;
 }
-/* The page you are leaving when you open a card or go back, and the shadow around the page that changes size
+/* The page you are leaving when you open a card or go back, and the sheet of
+   background colour that a card's page grows on
    (see growPage and shrinkPage in js/site/effects.js) */
 .page-zoom,
-.page-zoom-shadow {
+.page-zoom-sheet {
   position: fixed;
   z-index: 4; /* above the new page, below the menu bar */
   left: 0;
@@ -641,19 +642,13 @@ main {
   background: var(--bg);
   min-height: 100vh;
 }
-.page-zoom-shadow {
+.page-zoom-sheet {
+  background: var(--bg);
   bottom: 0;
-  /* the second, tighter shadow is what shows the edge in dark mode */
-  box-shadow:
-    0 10px 50px rgba(0, 0, 0, 0.45),
-    0 0 14px rgba(0, 0, 0, 0.35);
 }
-/* Opening a card: the new page grows on top of the old one, on a sheet of the background colour */
+/* Opening a card: the new page grows on top of the old one */
 .page-opening .page-zoom {
   z-index: 3;
-}
-.page-opening .page-zoom-shadow {
-  background: var(--bg);
 }
 .page-opening #app,
 .page-opening > footer {

@@ -42,22 +42,17 @@ export function liftPage(clicked) {
     place = old_page.getBoundingClientRect(),
     clicked_place = clicked.getBoundingClientRect(),
     new_page = document.createElement("main"),
-    shadow = document.createElement("div"),
     bar_height = document.querySelector("header").offsetHeight;
   old_page.appendChild(document.querySelector("body > footer").cloneNode(true));
   old_page.removeAttribute("id");
   old_page.className = "page-zoom";
   old_page.inert = true;
   old_page.style.top = place.top + "px";
-  old_page.style.width = shadow.style.width = place.width + "px";
-  // (the shadow is an element of its own, since the page is cut to shape and that would cut off its shadow too)
-  shadow.className = "page-zoom-shadow";
-  shadow.style.top = bar_height + "px";
+  old_page.style.width = place.width + "px";
   new_page.id = "app";
-  old_page.before(shadow, new_page);
+  old_page.before(new_page);
   return {
     page: old_page,
-    shadow: shadow,
     top: place.top,
     clicked_place: clicked_place,
     // the part of a page that is on the screen, below the menu bar: only this changes size, not the rest of a long page
@@ -119,9 +114,10 @@ export function startPosition(origin_card) {
   );
 }
 // The movement of a page, whose top is at page_top on the screen, from filling the screen to having the place
-// and shape of a card (or any other rectangle), and that of the shadow around it.
+// and shape of a card (or any other rectangle),
+// and that of a plain sheet with the same shape.
 function shapeSteps(seen, target, page_top) {
-  var steps = { page: [], shadow: [] };
+  var steps = { page: [], sheet: [] };
   for (var step = 0; step <= SHAPE_STEPS; step++) {
     var between = function (name) {
       return seen[name] + ((target[name] - seen[name]) * step) / SHAPE_STEPS;
@@ -160,7 +156,7 @@ function shapeSteps(seen, target, page_top) {
           .join(", ") +
         ")",
     });
-    steps.shadow.push({
+    steps.sheet.push({
       transform:
         "translate(" +
         left +
@@ -189,11 +185,16 @@ export function growPage(lifted) {
   var page = byId("app"),
     footer = document.querySelector("body > footer"),
     page_top = page.getBoundingClientRect().top,
-    steps = shapeSteps(lifted.seen, lifted.clicked_place, page_top);
-  // the new page is on top this time, on a sheet of the background colour
+    steps = shapeSteps(lifted.seen, lifted.clicked_place, page_top),
+    sheet = document.createElement("div");
+  // The new page is on top this time, on a sheet of the background colour (a short page doesn't fill the whole shape).
+  sheet.className = "page-zoom-sheet";
+  sheet.style.top = lifted.seen.top + "px";
+  sheet.style.width = lifted.seen.width + "px";
+  page.before(sheet);
   document.body.classList.add("page-opening");
   play(page, steps.page.reverse(), OPEN_MS, OPEN_EASING);
-  play(lifted.shadow, steps.shadow.reverse(), OPEN_MS, OPEN_EASING);
+  play(sheet, steps.sheet.reverse(), OPEN_MS, OPEN_EASING);
   var appear = [
       { opacity: 0 },
       { opacity: 1, offset: OPEN_FADE_END },
@@ -205,7 +206,7 @@ export function growPage(lifted) {
       { opacity: 0 },
     ];
   play(page, appear, OPEN_MS);
-  play(lifted.shadow, appear, OPEN_MS);
+  play(sheet, appear, OPEN_MS);
   play(lifted.page, disappear, OPEN_MS);
   // (the footer is not part of the growing page, so it waits until the page has reached it)
   play(
@@ -229,7 +230,6 @@ export function shrinkPage(lifted, origin_card) {
     };
   var steps = shapeSteps(seen, target, lifted.top);
   play(lifted.page, steps.page, BACK_MS, BACK_EASING);
-  play(lifted.shadow, steps.shadow, BACK_MS, BACK_EASING);
   var appear = [
       { opacity: 0 },
       { opacity: 0, offset: BACK_FADE_START },
@@ -242,7 +242,6 @@ export function shrinkPage(lifted, origin_card) {
     ];
   play(byId("app"), appear, BACK_MS);
   play(document.querySelector("body > footer"), appear, BACK_MS);
-  play(lifted.shadow, disappear, BACK_MS);
   play(lifted.page, disappear, BACK_MS).onfinish = clearLifted;
   // The card gives way a little when the page lands in it. ("scale" by itself, so that it doesn't get in the way of
   // the card's own movements, which use "transform".)
@@ -264,7 +263,7 @@ export function clearLifted() {
   page_animations = [];
   document.body.classList.remove("page-opening");
   document
-    .querySelectorAll(".page-zoom, .page-zoom-shadow")
+    .querySelectorAll(".page-zoom, .page-zoom-sheet")
     .forEach(function (layer) {
       layer.remove();
     });
