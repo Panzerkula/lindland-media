@@ -646,6 +646,14 @@ main {
   background: var(--bg);
   bottom: 0;
 }
+/* Going to the front page: it starts a little wider than the screen */
+.going-home {
+  overflow-x: clip;
+}
+/* The page you leave gets smaller, but its background keeps covering the whole screen, so that no edge shows */
+.going-home .page-zoom {
+  box-shadow: 0 0 0 100vmax var(--bg);
+}
 /* Opening a card: the new page grows on top of the old one */
 .page-opening .page-zoom {
   z-index: 3;

@@ -12,8 +12,8 @@ import {
   liftPage,
   growPage,
   shrinkPage,
+  stepBackHome,
   findOrigin,
-  startPosition,
   clearLifted,
   revealOnScroll,
   guardHero,
@@ -27,12 +27,20 @@ var previous_position = -1,
   last_page_id = "",
   last_key = "";
 
-// clicked = the link that was clicked to get here, if any: a card, a "back" link and the logo have their own animation
+// clicked = the link that was clicked to get here, if any: a card, a "back" link and links to the front page have
+// their own animation
 export function route(skip_effects, clicked) {
   clearLifted(); // (left over if you move on before a zoom has finished)
   var is_card = !!clicked && clicked.matches(".card"),
+    // the logo and "Hjem" in the menu (a "back" link to the front page goes to the card it came from instead)
+    is_home =
+      !!clicked &&
+      !clicked.matches(".card, .back") &&
+      location.pathname === "/",
     lifted =
-      !reduce_motion && clicked && (is_card || clicked.matches(".back, .logo"))
+      !reduce_motion &&
+      clicked &&
+      (is_card || is_home || clicked.matches(".back"))
         ? liftPage(clicked)
         : null,
     left_page = last_key;
@@ -86,17 +94,14 @@ export function route(skip_effects, clicked) {
   var galleries_ready = arrangeGalleries();
   startSlides();
   startQuotes();
-  var origin_card = lifted && !is_card ? findOrigin(left_page) : null;
-  // The logo always leads to the top of the front page; a "back" link may start further down, at the card.
-  var to_top = !!lifted && clicked.matches(".logo");
-  var zoom = lifted
-    ? { is_opening: is_card, origin_card: to_top ? null : origin_card }
-    : null;
+  // (going home always leads to the top; a "back" link may start further down the page, at the card)
+  var origin_card =
+    lifted && !is_card && !is_home ? findOrigin(left_page) : null;
+  var zoom = lifted ? { is_opening: is_card, origin_card: origin_card } : null;
   // must run before swipe(): swipe forces a layout pass, so the hidden start state has to be in place first
   if (!skip_effects) revealOnScroll(galleries_ready, zoom);
-  if (to_top && origin_card && startPosition(origin_card) > 0)
-    origin_card = null; // (out of sight from the top)
   if (lifted && is_card) growPage(lifted);
+  else if (lifted && is_home) stepBackHome(lifted);
   else if (lifted) shrinkPage(lifted, origin_card);
   else if (direction) swipe(direction);
   document.querySelectorAll("#links a").forEach(function (anchor) {

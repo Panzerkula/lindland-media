@@ -29,9 +29,13 @@ var OPEN_EASING = "cubic-bezier(0.5, 0, 0.15, 1)",
 var SHAPE_STEPS = 24; // the shape is worked out for this many moments along the way
 var LANDING_MS = 380; // the card's little bounce when the page has landed in it
 var READY_MS = 200; // photos that are ready within this time appear together with the page
-// With no card to go back to (e.g. the logo on the contact page) the page just gets smaller and moves a little to the right.
-var PAGE_SCALE = 0.7,
-  PAGE_PAN = 0.12; // (part of the screen's width)
+// ---------- going to the front page: like taking a step back ----------
+// The page you leave gets a little smaller while the front page, which starts a little too big, settles behind it.
+var HOME_MS = 600,
+  HOME_FADE_END = 0.55, // (part of that time)
+  PAGE_SCALE = 0.86, // how small the page you leave gets (also when a "back" link has no card to go to)
+  HOME_SCALE = 1.07; // how big the front page starts
+var HOME_EASING = "cubic-bezier(0.2, 0.6, 0.2, 1)";
 var page_animations = [];
 
 // Takes the page you are leaving out of the flow, but keeps it on screen, and puts an empty one in its place.
@@ -215,19 +219,56 @@ export function growPage(lifted) {
     OPEN_MS,
   ).onfinish = clearLifted;
 }
+// The same rectangle, but smaller, around the same middle.
+function smaller(seen) {
+  return {
+    left: (seen.width * (1 - PAGE_SCALE)) / 2,
+    top: seen.top + (seen.height * (1 - PAGE_SCALE)) / 2,
+    width: seen.width * PAGE_SCALE,
+    height: seen.height * PAGE_SCALE,
+  };
+}
+export function stepBackHome(lifted) {
+  var seen = lifted.seen,
+    home = byId("app"),
+    middle = seen.top + seen.height / 2,
+    appear = [
+      { opacity: 0 },
+      { opacity: 1, offset: HOME_FADE_END },
+      { opacity: 1 },
+    ],
+    disappear = [
+      { opacity: 1 },
+      { opacity: 0, offset: HOME_FADE_END },
+      { opacity: 0 },
+    ];
+  document.documentElement.classList.add("going-home");
+  // (both move around the middle of the screen)
+  home.style.transformOrigin = "50% " + (middle - home.offsetTop) + "px";
+  lifted.page.style.transformOrigin = "50% " + (middle - lifted.top) + "px";
+  play(
+    home,
+    [{ transform: "scale(" + HOME_SCALE + ")" }, { transform: "scale(1)" }],
+    HOME_MS,
+    HOME_EASING,
+  );
+  play(
+    lifted.page,
+    [{ transform: "scale(1)" }, { transform: "scale(" + PAGE_SCALE + ")" }],
+    HOME_MS,
+    HOME_EASING,
+  );
+  play(home, appear, HOME_MS);
+  play(document.querySelector("body > footer"), appear, HOME_MS);
+  play(lifted.page, disappear, HOME_MS).onfinish = clearLifted;
+}
 export function shrinkPage(lifted, origin_card) {
   var seen = lifted.seen,
-    target;
+    target = smaller(seen);
   if (origin_card) {
     target = placeOf(origin_card);
     target.top -= window.scrollY;
-  } else
-    target = {
-      left: seen.width * ((1 - PAGE_SCALE) / 2 + PAGE_PAN),
-      top: seen.top + (seen.height * (1 - PAGE_SCALE)) / 2,
-      width: seen.width * PAGE_SCALE,
-      height: seen.height * PAGE_SCALE,
-    };
+  }
   var steps = shapeSteps(seen, target, lifted.top);
   play(lifted.page, steps.page, BACK_MS, BACK_EASING);
   var appear = [
@@ -262,6 +303,8 @@ export function clearLifted() {
   });
   page_animations = [];
   document.body.classList.remove("page-opening");
+  document.documentElement.classList.remove("going-home");
+  byId("app").style.transformOrigin = "";
   document
     .querySelectorAll(".page-zoom, .page-zoom-sheet")
     .forEach(function (layer) {
