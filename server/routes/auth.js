@@ -103,7 +103,7 @@ router.post(
         role = body.role === "owner" ? "owner" : "editor";
       if (!USERNAME.test(name))
         return res.status(400).json({
-          error: "Username: 3–32 characters, a–z, 0–9, dot, dash or underscore",
+          error: "Username: 3-32 characters, a-z, 0-9, dot, dash or underscore",
         });
       if (name === "admin")
         return res

@@ -113,22 +113,22 @@ export function route(skip_effects, clicked) {
     return page.id === page_id;
   })[0];
   var title_start = !found
-    ? site_content.seo.notFoundTitle + " – "
+    ? site_content.seo.notFoundTitle + " - "
     : menu_entry && page_id !== "hjem"
-      ? menu_entry.label + " – "
+      ? menu_entry.label + " - "
       : "";
   if (page_id === "portefolje" && param) {
     var index = slugsOf(site_content.portfolio.items).indexOf(param),
       found_card = findCard(site_content.portfolio.items, param);
     if (found_card)
-      title_start = (found_card.card.title || found_card.project.title) + " – ";
+      title_start = (found_card.card.title || found_card.project.title) + " - ";
     else if (index >= 0)
-      title_start = site_content.portfolio.items[index].title + " – ";
+      title_start = site_content.portfolio.items[index].title + " - ";
   }
   document.title =
     page_id === "hjem"
       ? site_content.brand.name +
-        (site_content.brand.tagline ? " – " + site_content.brand.tagline : "")
+        (site_content.brand.tagline ? " - " + site_content.brand.tagline : "")
       : title_start + site_content.brand.name; // (the server sends the same titles)
   if (page_id === "kontakt") bindForm();
   if (!lifted) window.scrollTo(0, 0); // (otherwise revealOnScroll has done it)

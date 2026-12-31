@@ -2,8 +2,8 @@
 window.SITE_DATA = {
   brand: {
     name: "Lindland Media",
-    tagline: "grafisk design · foto · video",
-    footer: "© Lindland Media",
+    tagline: "grafisk design - foto - video",
+    footer: "(c) Lindland Media",
     logoLight: "",
     logoDark: "",
     logoAlt: "Lindland Media",
@@ -19,7 +19,7 @@ window.SITE_DATA = {
 
   hero: {
     title: "Even Lindland",
-    text: "Multimedieprodusent – grafisk design, foto, video og webutvikling.",
+    text: "Multimedieprodusent - grafisk design, foto, video og webutvikling.",
     image: "",
     mobileImage: "",
     images: [],

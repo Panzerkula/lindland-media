@@ -69,7 +69,7 @@ function pageMeta(content, id, slug, card_slug) {
   };
   if (id === "404")
     return {
-      title: seo.notFoundTitle + " – " + name,
+      title: seo.notFoundTitle + " - " + name,
       description: (content.ui || {}).notFoundText || "",
       image: "",
       status: 404,
@@ -78,7 +78,7 @@ function pageMeta(content, id, slug, card_slug) {
     const index = slugsOf(items).indexOf(slug);
     if (index < 0)
       return {
-        title: seo.notFoundTitle + " – " + name,
+        title: seo.notFoundTitle + " - " + name,
         description: "",
         image: hero || logo,
         status: 404,
@@ -89,21 +89,21 @@ function pageMeta(content, id, slug, card_slug) {
         card = cards[slugsOf(cards).indexOf(card_slug)];
       return card
         ? {
-            title: (card.title || item.title) + " – " + name,
+            title: (card.title || item.title) + " - " + name,
             description: shorten(card.body || card.caption, 200),
             image:
               (item.cardPages !== "photos" && card.pageImage) || card.image,
             status: 200,
           }
         : {
-            title: seo.notFoundTitle + " – " + name,
+            title: seo.notFoundTitle + " - " + name,
             description: "",
             image: hero || logo,
             status: 404,
           };
     }
     return {
-      title: item.title + " – " + name,
+      title: item.title + " - " + name,
       description: shorten(item.body || item.text, 200),
       image:
         item.image ||
@@ -115,7 +115,7 @@ function pageMeta(content, id, slug, card_slug) {
   }
   if (id === "portefolje")
     return {
-      title: label("portefolje") + " – " + name,
+      title: label("portefolje") + " - " + name,
       description: shorten(
         (content.portfolio && content.portfolio.intro) ||
           items.map((item) => item.title).join(", "),
@@ -126,13 +126,13 @@ function pageMeta(content, id, slug, card_slug) {
     };
   if (id === "kontakt")
     return {
-      title: label("kontakt") + " – " + name,
+      title: label("kontakt") + " - " + name,
       description: shorten(
         seo.contactIntro +
           " " +
           name +
           (content.contact && content.contact.email
-            ? " – " + content.contact.email
+            ? " - " + content.contact.email
             : "") +
           (content.contact && content.contact.phone
             ? ", " + content.contact.phone
@@ -143,7 +143,7 @@ function pageMeta(content, id, slug, card_slug) {
       status: 200,
     };
   return {
-    title: name + (brand.tagline ? " – " + brand.tagline : ""),
+    title: name + (brand.tagline ? " - " + brand.tagline : ""),
     description: shorten(
       (content.hero && content.hero.text) || aboutText(content),
       200,

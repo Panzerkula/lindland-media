@@ -432,11 +432,11 @@ export var views = {
               quotes
                 .map(function (quote) {
                   return (
-                    "<blockquote>“" +
+                    '<blockquote>"' +
                     escapeHtml(quote.text) +
-                    "”" +
+                    '"' +
                     (quote.author
-                      ? "<br><b>– " + escapeHtml(quote.author) + "</b>"
+                      ? "<br><b>- " + escapeHtml(quote.author) + "</b>"
                       : "") +
                     "</blockquote>"
                   );
@@ -526,7 +526,7 @@ export var views = {
               "</a>"
             );
           })
-          .join(" · ") +
+          .join(" | ") +
         "</p></div>" +
         '<div class="x"><label>' +
         escapeHtml(form.name) +

@@ -85,5 +85,5 @@ export function status(message) {
   byId("status").textContent =
     message ||
     (isDirty() ? "Unsaved changes" : "Saved") +
-      (is_online ? "" : " · data.js ≈ " + kilobytes + " KB");
+      (is_online ? "" : " - data.js about " + kilobytes + " KB");
 }

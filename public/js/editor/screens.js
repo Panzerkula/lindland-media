@@ -233,7 +233,7 @@ function startPage(form) {
     createElement(
       "p",
       "note",
-      "Choose a part of the site. Visitors don\u2019t see your changes until you save them at the top of the screen.",
+      "Choose a part of the site. Visitors don't see your changes until you save them at the top of the screen.",
     ),
   );
   groups().forEach(function (group) {
@@ -259,7 +259,7 @@ function crumbs(levels) {
     }),
   );
   levels.forEach(function (level, index) {
-    nav.appendChild(createElement("span", 0, "\u203a"));
+    nav.appendChild(createElement("span", 0, ">"));
     var is_last = index === levels.length - 1;
     var crumb = is_last
       ? createElement("b")
@@ -280,7 +280,7 @@ function warning(levels, tab) {
     opensOtherSite(levels[1].entry) &&
     !(levels.length === 2 && tab.view === "list")
   )
-    return "Not in use right now: this project\u2019s card opens another website (see the tab \u201cOn the portfolio page\u201d).";
+    return "Not in use right now: this project's card opens another website (see the tab 'On the portfolio page').";
   if (levels.length === 3 && !current_level.entry.image)
     return levels[1].entry.galleryStyle === "cards"
       ? "This card has no picture yet. The card and its page appear on the site once it has one."

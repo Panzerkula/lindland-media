@@ -1,4 +1,4 @@
-// Lindland Media – tiny CMS server: serves the site, stores content + images in Postgres.
+// Lindland Media - tiny CMS server: serves the site, stores content + images in Postgres.
 // The pieces live in server/ (settings in server/config.js, one file per group of routes in server/routes/,
 // one file per database table in server/data/).
 const express = require("express");

@@ -31,7 +31,7 @@ export var SECTIONS = {
 };
 // One line about each section, on the start page and at the top of its screen.
 export var ABOUT = {
-  brand: "The site\u2019s name, logo, footer text and the icon in the browser tab.",
+  brand: "The site's name, logo, footer text and the icon in the browser tab.",
   nav: "The words in the menu at the top of every page.",
   hero: "The big photo or video at the top of the front page, with its text and button.",
   about: "The portrait and text under the banner.",
@@ -39,7 +39,7 @@ export var ABOUT = {
   quote: "What customers say, at the bottom of the front page.",
   portfolio: "The projects, their pages, photos, cards and buttons.",
   contact: "Phone, e-mail, links and the contact form.",
-  ui: "Words that screen readers read out, and the \u201cpage not found\u201d text.",
+  ui: "Words that screen readers read out, and the 'page not found' text.",
   seo: "Words used by Google and when someone shares a link to the site.",
 };
 // The menu at the left and the start page: [heading, sections].
@@ -70,7 +70,7 @@ export var LABELS = {
   paragraphs: "Paragraphs",
   image: "Image",
   mobileImage: "Mobile version",
-  stillImage: "Still image (if a video can\u2019t play)",
+  stillImage: "Still image (if a video can't play)",
   stillMobileImage: "Still image: mobile version",
   imageLight: "Light mode version",
   imageDark: "Dark mode version",
@@ -104,14 +104,14 @@ export var LABELS = {
   slug: "Page address",
   externalUrl: "Link to another website",
   galleryStyle: "Photo style",
-  cardPages: "What the cards\u2019 pages look like",
+  cardPages: "What the cards' pages look like",
   photos: "Photos on the page",
-  ownPhoto: "The card\u2019s own picture",
+  ownPhoto: "The card's own picture",
   link: "Website the button opens",
   pageImage: "Picture at the top of the page",
-  visitLabel: "Button to a card\u2019s website",
+  visitLabel: "Button to a card's website",
   repoUrl: "GitHub repository",
-  repoLabel: "Button to a card\u2019s GitHub repository",
+  repoLabel: "Button to a card's GitHub repository",
   linkLabel: "Button text (under the content)",
   linkUrl: "Button link (under the content)",
   body: "Page text",
@@ -168,7 +168,7 @@ export var PATH_LABELS = {
   "portfolio.items.gallery.imageDark": "Picture on the card: dark mode version",
   "portfolio.items.linkLabel": "Button text",
   "portfolio.items.linkUrl": "Button address",
-  "portfolio.visitLabel": "Button to a card\u2019s website (standard text)",
+  "portfolio.visitLabel": "Button to a card's website (standard text)",
 };
 // Lists whose entries each open on a screen of their own, and what an entry is called.
 export var FOLD = {
@@ -192,7 +192,7 @@ export var TABS = {
     },
     { name: "Text and button", fields: ["title", "text", "cta"] },
     {
-      name: "If a video can\u2019t play",
+      name: "If a video can't play",
       note: "Some phones refuse to play videos on their own. They show this photo instead.",
       fields: ["stillImage", "stillMobileImage"],
     },
@@ -225,12 +225,12 @@ export var TABS = {
     },
     {
       name: "Text, top photo and videos",
-      note: "What visitors see on this project\u2019s page, above the photos.",
+      note: "What visitors see on this project's page, above the photos.",
       fields: ["body", "image", "videos", "slug"],
     },
     {
       name: "Button",
-      note: "An extra button at the bottom of this project\u2019s page.",
+      note: "An extra button at the bottom of this project's page.",
       fields: ["linkLabel", "linkUrl"],
     },
     {
@@ -249,13 +249,13 @@ export var TABS = {
       fields: ["title", "caption", "image", "imageLight", "imageDark"],
     },
     {
-      name: "The card\u2019s page",
+      name: "The card's page",
       note: "The page that opens when a visitor clicks the card.",
       fields: ["pageImage", "body", "photos", "ownPhoto", "slug"],
     },
     {
       name: "Buttons",
-      note: "The buttons at the bottom of the card\u2019s page.",
+      note: "The buttons at the bottom of the card's page.",
       fields: ["link", "visitLabel", "repoUrl"],
     },
   ],
@@ -283,7 +283,7 @@ export var CARDS_ONLY = {
 };
 export var HINTS = {
   faviconLight:
-    "The little icon in the browser tab, used when the visitor\u2019s browser is in light mode. Square image, at least 256 px; a PNG with a transparent background works best. Trim away empty space around the logo so it stays readable at 16 px.",
+    "The little icon in the browser tab, used when the visitor's browser is in light mode. Square image, at least 256 px; a PNG with a transparent background works best. Trim away empty space around the logo so it stays readable at 16 px.",
   faviconDark:
     "Same, for browsers in dark mode (usually a light-coloured icon). If you only set one, it is used for both.",
   slug: "Short name used in the web address, e.g. webutvikling. Leave empty to create it from the title.",
@@ -292,11 +292,11 @@ export var HINTS = {
   "portfolio.items.gallery.title":
     "The heading on the card, and on its page.",
   "portfolio.items.gallery.link":
-    "Optional. A full address starting with https://. Shows a button at the bottom of the card\u2019s page that opens it in a new tab.",
+    "Optional. A full address starting with https://. Shows a button at the bottom of the card's page that opens it in a new tab.",
   "portfolio.items.gallery.pageImage":
     "Optional. Shown whole, as wide as the page, so a wide picture works best. Leave empty to use the picture from the card.",
   "portfolio.items.gallery.body":
-    "The text on the card\u2019s page. Leave a blank line between paragraphs. If empty, the short text from the card is shown.",
+    "The text on the card's page. Leave a blank line between paragraphs. If empty, the short text from the card is shown.",
   "portfolio.items.gallery.photos":
     "Shown under the text, in this order. Visitors can click a photo to see it larger.",
   "portfolio.items.gallery.photos.image": "", // (no hint: the list has one)
@@ -307,31 +307,31 @@ export var HINTS = {
   cardPages:
     "What visitors see when they click a card. Applies to all the cards of this project.",
   "portfolio.items.gallery.slug":
-    "Last part of the page\u2019s web address, e.g. my-project. Leave empty to create it from the title.",
+    "Last part of the page's web address, e.g. my-project. Leave empty to create it from the title.",
   repoUrl:
-    "Optional. The full address of this project\u2019s own repository, starting with https://. Shows a GitHub button at the bottom of the card\u2019s page. Leave empty for no button.",
+    "Optional. The full address of this project's own repository, starting with https://. Shows a GitHub button at the bottom of the card's page. Leave empty for no button.",
   repoLabel:
-    "The words on the GitHub button at the bottom of a card\u2019s own page.",
+    "The words on the GitHub button at the bottom of a card's own page.",
   visitLabel:
-    "The words on the website button at the bottom of the cards\u2019 own pages. Each card can have its own text instead.",
+    "The words on the website button at the bottom of the cards' own pages. Each card can have its own text instead.",
   "portfolio.items.gallery.visitLabel":
-    "Optional. The words on this page\u2019s website button. Leave empty for the standard text, shown in grey.",
+    "Optional. The words on this page's website button. Leave empty for the standard text, shown in grey.",
   linkUrl:
     "Optional. A full address starting with https://. Shows a button under the videos and photos that opens this address in a new tab, e.g. your YouTube channel.",
   linkLabel: "Optional. The words on that button.",
   externalUrl:
     "Optional. A full address starting with https://. If filled in, the cards for this project open that site in a new tab instead of the project page, and the page, text, photos and videos below are not used.",
-  body: "The text on this project\u2019s page. Leave a blank line between paragraphs.",
+  body: "The text on this project's page. Leave a blank line between paragraphs.",
   videos: "Paste YouTube or Vimeo links.",
-  gallery: "Photos shown on this project\u2019s page, in this order.",
+  gallery: "Photos shown on this project's page, in this order.",
   images:
     "Add more photos here and the banner fades between them (together with image 1).",
-  interval: "How long each photo is shown, 2–60 seconds.",
+  interval: "How long each photo is shown, 2-60 seconds.",
   href: "Where the button goes, e.g. /kontakt (a page on this site) or https://example.com",
   image:
     "Optional. A photo used as the background of the box (the title is shown on top).",
   "hero.image":
-    "The first photo or short video in the front-page banner. A video plays muted on a loop (MP4 or WebM, max 25 MB; about 10\u201315 seconds at 1080p works well).",
+    "The first photo or short video in the front-page banner. A video plays muted on a loop (MP4 or WebM, max 25 MB; about 10-15 seconds at 1080p works well).",
   "hero.images.image":
     "Another banner photo or short video. It fades in after the one before it.",
   "hero.mobileImage":
@@ -339,30 +339,30 @@ export var HINTS = {
   "hero.images.mobileImage":
     "Optional. What phones show instead of this banner photo or video. Leave empty to use the same file everywhere.",
   "hero.stillImage":
-    "Optional. A photo shown when a visitor\u2019s phone or browser doesn\u2019t play the banner video, e.g. an iPhone in Low Power Mode. It is used for all the videos in the banner. A frame from the video works well.",
+    "Optional. A photo shown when a visitor's phone or browser doesn't play the banner video, e.g. an iPhone in Low Power Mode. It is used for all the videos in the banner. A frame from the video works well.",
   "hero.stillMobileImage":
     "Optional. What phones show instead of the still image, e.g. a taller one that matches the mobile video. Leave empty to use the same photo everywhere.",
   "quote.interval":
-    "The quotes move along on their own when there are more than fit: two show at a time, one on phones. 3\u201360 seconds.",
+    "The quotes move along on their own when there are more than fit: two show at a time, one on phones. 3-60 seconds.",
   "quote.items.text":
     "Without quotation marks; the site adds them. A quote with no text is not shown.",
   "quote.items.author":
     "Name, title and company, e.g. Kari Nordmann, designer i Firma AS. The site adds the dash.",
   "about.image": "The portrait shown next to the About text.",
   "portfolio.items.text":
-    "Short line shown on this project\u2019s card in the portfolio list. It is not shown on the project\u2019s own page.",
+    "Short line shown on this project's card in the portfolio list. It is not shown on the project's own page.",
   "portfolio.items.image":
-    "Optional. The wide photo at the top of this project\u2019s own page. The project\u2019s card uses the photo of the service with the same title (under Services), and only this one if that has none.",
+    "Optional. The wide photo at the top of this project's own page. The project's card uses the photo of the service with the same title (under Services), and only this one if that has none.",
   "services.items.image":
     "Optional. Shown on the card on the front page, and on the matching card on the portfolio page.",
   "portfolio.items.gallery.image":
-    "A photo on this project\u2019s page. Visitors can click it to see it larger. Uploads are shrunk to " +
+    "A photo on this project's page. Visitors can click it to see it larger. Uploads are shrunk to " +
     IMAGE.maxPx +
     " px on the longest side.",
   "portfolio.items.gallery.image@cards":
     "Often a logo or a screenshot. Shown whole, in a box.",
   "portfolio.items.gallery.caption@cards":
-    "One or two lines under the title. The longer text goes in the tab \u201cThe card\u2019s page\u201d.",
+    "One or two lines under the title. The longer text goes in the tab 'The card's page'.",
   "portfolio.items.gallery.imageLight":
     "Optional. Shown instead of the image above when the site is in light mode, e.g. a dark version of a white logo.",
   "portfolio.items.gallery.imageDark":
@@ -443,10 +443,10 @@ export var DEFAULTS = {
   },
   quote: { interval: "7" },
   portfolio: {
-    backLabelHome: "\u2190 Hjem",
-    backLabel: "\u2190 Portef\u00f8lje",
+    backLabelHome: "< Hjem",
+    backLabel: "< Portefoelje",
     notFound: "Fant ikke dette prosjektet.",
-    visitLabel: "Bes\u00f8k nettsiden",
+    visitLabel: "Besoek nettsiden",
     repoLabel: "GitHub >",
   },
 };

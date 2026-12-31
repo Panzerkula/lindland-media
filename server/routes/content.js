@@ -42,7 +42,7 @@ router.get("/js/data.js", async (req, res, next) => {
         photo_sizes["/media/" + id] = [width, height];
     });
     const script =
-      "// Generated from the database – edit content in /admin, not here.\nwindow.SITE_DATA = " +
+      "// Generated from the database - edit content in /admin, not here.\nwindow.SITE_DATA = " +
       content +
       ";\nwindow.PHOTO_SIZES = " +
       JSON.stringify(photo_sizes) +

@@ -12,7 +12,7 @@ const shorten = (text, max_length) => {
     .replace(/\s+/g, " ")
     .trim();
   return text.length > max_length
-    ? text.slice(0, max_length - 1).replace(/\s+\S*$/, "") + "…"
+    ? text.slice(0, max_length - 1).replace(/\s+\S*$/, "") + "..."
     : text;
 };
 

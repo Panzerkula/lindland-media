@@ -19,13 +19,13 @@ function buildViewer() {
     '<div class="lb-stage"><img alt="" draggable="false"></div>' +
     '<button type="button" class="lb-x" aria-label="' +
     escapeHtml(site_content.ui.close) +
-    '">\u00d7</button>' +
+    '">X</button>' +
     '<button type="button" class="lb-nav lb-prev" aria-label="' +
     escapeHtml(site_content.ui.prevPhoto) +
-    '">\u2039</button>' +
+    '">&lt;</button>' +
     '<button type="button" class="lb-nav lb-next" aria-label="' +
     escapeHtml(site_content.ui.nextPhoto) +
-    '">\u203a</button>' +
+    '">&gt;</button>' +
     '<div class="lb-cap" aria-live="polite"><span class="lb-n"></span><span class="lb-t"></span></div>';
   document.body.appendChild(viewer);
   viewer.querySelector(".lb-x").onclick = closeViewer;

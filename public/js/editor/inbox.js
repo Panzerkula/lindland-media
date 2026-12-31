@@ -37,7 +37,7 @@ export function openMessages() {
               "div",
               "mmeta",
               message.email +
-                " \u00b7 " +
+                " - " +
                 new Date(message.created_at).toLocaleString("nb-NO"),
             ),
           );

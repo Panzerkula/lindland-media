@@ -68,7 +68,7 @@ export function uploadFile(file, allow_video) {
             Math.round(file.size / 1048576) +
             " MB; the limit is " +
             VIDEO.maxMB +
-            " MB. Shorten or compress it first (e.g. 1080p, 10\u201315 seconds, no sound).",
+            " MB. Shorten or compress it first (e.g. 1080p, 10-15 seconds, no sound).",
         ),
       );
   }
@@ -102,8 +102,8 @@ export function pickAndUpload(onUrl, allow_video) {
     if (!file_input.files[0]) return;
     status(
       /^video\//.test(file_input.files[0].type)
-        ? "Uploading video…"
-        : "Uploading…",
+        ? "Uploading video..."
+        : "Uploading...",
     );
     uploadFile(file_input.files[0], allow_video)
       .then(onUrl)
@@ -128,7 +128,7 @@ export function pickSeveral(onUrl) {
       .reduce(function (before, file, index) {
         return before.then(function () {
           status(
-            "Uploading photo " + (index + 1) + " of " + files.length + "…",
+            "Uploading photo " + (index + 1) + " of " + files.length + "...",
           );
           return uploadFile(file).then(onUrl, function () {
             failed.push(file.name);
@@ -147,7 +147,7 @@ export function pickSeveral(onUrl) {
 // ---- media library (online only) ----
 var onLibraryPick = null,
   library_allows_video = false;
-// where = what the picture is for, shown at the top ("Webutvikling › Photo 2 › Image").
+// where = what the picture is for, shown at the top ("Webutvikling > Photo 2 > Image").
 export function openLibrary(onPick, allow_video, where) {
   byId("libt").textContent = where ? "Choose for: " + where : "Media library";
   onLibraryPick = onPick || null;

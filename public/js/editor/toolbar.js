@@ -30,7 +30,7 @@ export function download() {
 }
 export function save() {
   if (!is_online) return download();
-  status("Saving…");
+  status("Saving...");
   var sent_content = clone(edited_content); // what is being saved; more may be typed before the server answers
   fetch("/api/content", {
     method: "PUT",
@@ -49,7 +49,7 @@ export function save() {
       try {
         localStorage.removeItem(DRAFT);
       } catch (error) {}
-      status("Saved ✓ – the live site is updated");
+      status("Saved, the live site is updated");
     })
     .catch(function () {
       status("Could not save. Check your connection and try again.");

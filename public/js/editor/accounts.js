@@ -118,7 +118,7 @@ export function openUsers() {
         var form = createElement("form"),
           username_input = createInput(
             "text",
-            "Username (a–z, 0–9, . - _)",
+            "Username (a-z, 0-9, . - _)",
             "off",
           ),
           password_input = createInput(

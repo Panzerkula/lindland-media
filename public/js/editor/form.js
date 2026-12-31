@@ -169,9 +169,9 @@ export function buildField(parent, key, path, label, owner) {
           return entryName(level.path, level.entry, level.index, level.parent);
         })
         .concat(trail);
-    // What this picture belongs to, for the media library: "Webutvikling › Nettbutikk › Light mode version".
+    // What this picture belongs to, for the media library: "Webutvikling > Nettbutikk > Light mode version".
     var target = function () {
-      return names.concat(label_text).join(" \u203a ");
+      return names.concat(label_text).join(" > ");
     };
     wrapper.classList.add("pic");
     var picture_box = createElement("div", "img");
@@ -244,7 +244,7 @@ export function buildField(parent, key, path, label, owner) {
       );
       address_input.type = "text";
       address_input.value = value || "";
-      address_input.placeholder = "/media/\u2026 or img/photo.jpg";
+      address_input.placeholder = "/media/... or img/photo.jpg";
       address_input.setAttribute("aria-label", label_text + ": address");
       address_input.oninput = function () {
         parent[key] = address_input.value;
@@ -277,7 +277,7 @@ export function buildField(parent, key, path, label, owner) {
     if (name === "id") input.readOnly = true;
     if (path === "portfolio.items.gallery.visitLabel")
       input.placeholder =
-        edited_content.portfolio.visitLabel || "Bes\u00f8k nettsiden"; // what an empty field gives
+        edited_content.portfolio.visitLabel || "Besoek nettsiden"; // what an empty field gives
     input.oninput = function () {
       parent[key] = input.value;
       refresh();
@@ -363,18 +363,14 @@ export function buildList(parent, key, path, label) {
         header.appendChild(button);
         return button;
       };
-      addTool("\u2191", "g", "Move up", function () {
+      addTool("Up", "g", "Move up", function () {
         move(index, index - 1);
       }).disabled = index === 0;
-      addTool("\u2193", "g", "Move down", function () {
+      addTool("Down", "g", "Move down", function () {
         move(index, index + 1);
       }).disabled = index === entries.length - 1;
       addTool("Delete", "d", "Delete", function () {
-        if (
-          !confirm(
-            "Delete \u201c" + entryName(path, item, index, parent) + "\u201d?",
-          )
-        )
+        if (!confirm("Delete '" + entryName(path, item, index, parent) + "'?"))
           return;
         entries.splice(index, 1);
         rebuild();
