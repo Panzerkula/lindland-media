@@ -132,7 +132,7 @@ function cardView(found) {
       card_data.body || (card_data.title ? card_data.caption : ""),
     );
   // The back link names the project page, with the same arrow as the other back links.
-  var arrow = /^[^\p{L}\p{N}]*/u.exec(portfolio.backLabel || "← ")[0];
+  var arrow = /^[^\p{L}\p{N}]*/u.exec(portfolio.backLabel || "< ")[0];
   return section(
     "",
     '<a class="back" href="/portefolje/' +
@@ -194,10 +194,10 @@ function projectView(slug) {
   // Back goes to the front page if the visitor came from there, otherwise to the portfolio list.
   var back_link = from_home
     ? '<a class="back" href="/">' +
-      escapeHtml(portfolio.backLabelHome || "← Hjem") +
+      escapeHtml(portfolio.backLabelHome || "< Hjem") +
       "</a>"
     : '<a class="back" href="/portefolje">' +
-      escapeHtml(portfolio.backLabel || "← Portefølje") +
+      escapeHtml(portfolio.backLabel || "< Portefølje") +
       "</a>";
   if (index < 0)
     return section(
@@ -302,7 +302,7 @@ export function notFoundView() {
       "</h1><p>" +
       escapeHtml(site_content.ui.notFoundText) +
       '</p><a class="btn" href="/">' +
-      escapeHtml(site_content.portfolio.backLabelHome || "← Hjem") +
+      escapeHtml(site_content.portfolio.backLabelHome || "< Hjem") +
       "</a>",
   );
 }

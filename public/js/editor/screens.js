@@ -306,7 +306,7 @@ export function rebuild() {
       goTo(parent_level.hash);
     });
     keepFresh(function () {
-      back_button.textContent = "\u2190 " + nameOf(parent_level);
+      back_button.textContent = "< " + nameOf(parent_level);
     });
     header.appendChild(back_button);
   }
